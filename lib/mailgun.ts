@@ -25,6 +25,32 @@ function getMg() {
 function getDomain() { return process.env.MAILGUN_DOMAIN || ''; }
 function getFromEmail() { return process.env.MAILGUN_FROM_EMAIL || 'booking@egypt-excursionsonline.com'; }
 
+/**
+ * The sender address every message actually carries.
+ *
+ * Mail leaves through one verified sending domain (MAILGUN_DOMAIN), which signs
+ * it. A brand address such as noreply@luxorexcursions.com is not covered by
+ * that signature or by the brand domain's SPF record, so receiving servers see
+ * an unauthenticated sender and file booking mail as spam (seen on live mail,
+ * 30 Nov and 2 Dec 2026). A requested address is kept only when it sits on the
+ * sending domain or a parent of it (relaxed DMARC alignment); otherwise the
+ * verified default is used and the brand keeps its own display name.
+ */
+export function alignedSenderEmail(requested: string | undefined, sendingDomain: string, fallback: string): string {
+  const address = String(requested ?? '').trim().toLowerCase();
+  const at = address.lastIndexOf('@');
+  const host = sendingDomain.trim().toLowerCase();
+  if (!address || at < 1 || !host || /[\s<>",;]/.test(address)) return fallback;
+  const fromDomain = address.slice(at + 1);
+  const aligned = fromDomain === host || host.endsWith(`.${fromDomain}`);
+  return aligned ? address : fallback;
+}
+
+/** A display name sits in a header: no line breaks or address delimiters. */
+function headerSafeName(value: string): string {
+  return value.replace(/[\r\n<>"]/g, ' ').trim().slice(0, 78) || 'Excursions Online';
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -64,14 +90,14 @@ interface EmailOptions {
 export async function sendEmail(options: EmailOptions): Promise<void> {
   try {
     // Use tenant-specific from name/email if provided, otherwise fall back to defaults
-    const senderName = options.fromName || 'Excursions Online';
-    const senderEmail = options.fromEmail || getFromEmail();
+    const senderName = headerSafeName(options.fromName || 'Excursions Online');
     const domain = getDomain();
     
     if (!domain) {
       console.error(`❌ [Mailgun] MAILGUN_DOMAIN is not set! Cannot send email.`);
       throw new Error('MAILGUN_DOMAIN environment variable is not set');
     }
+    const senderEmail = alignedSenderEmail(options.fromEmail, domain, getFromEmail());
 
     console.log(`📧 [Mailgun] Preparing email: type=${options.type}, domain=${domain}`);
 
