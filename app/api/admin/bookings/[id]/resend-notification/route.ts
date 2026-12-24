@@ -1,3 +1,4 @@
+import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/resend-notification/route.ts
 // Admin-initiated resend of a booking's notification emails (customer +
@@ -85,7 +86,7 @@ async function POSTHandler(
           customerPhone: user.phone,
           bookingTime: booking.time,
           participants: `${totalGuests} participant${totalGuests !== 1 ? 's' : ''}`,
-          totalPrice: `$${Number(booking.totalPrice || 0).toFixed(2)}`,
+          totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
           bookingOption: booking.selectedBookingOption?.title,
           specialRequests: booking.specialRequests,
           hotelPickupDetails: booking.hotelPickupDetails,
@@ -128,7 +129,7 @@ async function POSTHandler(
         newStatus: booking.status,
         changedBy: `${auth.email || 'Admin'} (manual resend)`,
         changedAt: new Date().toISOString(),
-        totalPrice: `$${Number(booking.totalPrice || 0).toFixed(2)}`,
+        totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
         paymentMethod: booking.paymentMethod,
         baseUrl,
         adminCcEmail: tenantBranding?.contactEmail,

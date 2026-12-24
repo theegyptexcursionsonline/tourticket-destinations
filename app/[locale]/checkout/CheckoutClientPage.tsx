@@ -28,7 +28,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import AuthModal from '@/components/AuthModal';
-import StripePaymentForm from '@/components/StripePaymentForm';
+import StripePaymentForm, { ChargedAmount } from '@/components/StripePaymentForm';
 import HotelPickupMap from '@/components/HotelPickupMap';
 import { useSettings } from '@/hooks/useSettings';
 import { useCart } from '@/hooks/useCart';
@@ -42,6 +42,7 @@ import { formatBookingDate as formatDateInLanguage } from '@/lib/i18n/bookingDat
 import type { PaymentExperience } from '@/lib/checkout/paymentExperience';
 import { lineAddOnQuantity, lineGuestBreakdown, lineTotal } from '@/lib/checkout/lineTotals';
 import type { AuthoritativePriceQuote } from '@/lib/cart/authoritativeCart';
+import { CATALOGUE_CURRENCY, CATALOGUE_CURRENCY_SYMBOL, formatChargedAmount } from '@/lib/checkout/catalogueCurrency';
 import { shouldRedirectEmptyCheckout } from '@/lib/checkout/cartReadiness';
 import { AccountsUnavailableCheckoutNote } from '@/components/auth/AccountsUnavailableNotice';
 import { customerAccountsEnabled } from '@/lib/auth/customerAccounts';
@@ -303,6 +304,7 @@ const BookingSummary = ({ pricing, promoCode, setPromoCode, applyPromoCode, isPr
           <p className="text-xs sm:text-sm text-slate-600">{t('checkout.total')}</p>
           <p className="text-base sm:text-lg font-bold text-rose-600">{formatPrice(pricing.total)}</p>
         </div>
+        <ChargedAmount total={pricing.total} className="mt-1 text-end text-xs font-semibold text-slate-600" />
       </div>
 
       <div className="mt-4">
@@ -730,7 +732,8 @@ const ThankYouPage = ({
   receiptToken?: string;
   discount?: number;
 }) => {
-  const { formatPrice } = useSettings();
+  // The order is confirmed in the currency the card was charged, line by line.
+  const formatPrice = (amount: number) => formatChargedAmount(amount, locale);
   const { tenant } = useTenant();
   const router = useRouter();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -1167,7 +1170,7 @@ const TrustIndicators = () => {
 
 export default function CheckoutPage() {
   const { cart, clearCart, acceptAuthoritativePriceQuote, isReady: isCartReady } = useCart();
-  const { formatPrice, selectedCurrency } = useSettings();
+  const { formatPrice } = useSettings();
   const { user } = useAuth();
   const { tenant } = useTenant();
   const router = useRouter();
@@ -1234,10 +1237,11 @@ export default function CheckoutPage() {
     tax,
     total,
     discount,
-    currency: selectedCurrency?.code ?? 'USD',
-    symbol: selectedCurrency?.symbol ?? '$',
+    // The amounts above are catalogue figures: the display currency is only a conversion.
+    currency: CATALOGUE_CURRENCY,
+    symbol: CATALOGUE_CURRENCY_SYMBOL,
   };
-}, [cart, discount, selectedCurrency]);
+}, [cart, discount]);
 
   // Set customer type based on authentication status
   useEffect(() => {
@@ -1496,6 +1500,7 @@ export default function CheckoutPage() {
             <span className="text-slate-600">{t('checkout.total')}:</span>
             <span className="font-bold text-xl text-rose-600">{formatPrice(pricing.total)}</span>
           </div>
+          <ChargedAmount total={pricing.total} className="mb-3 -mt-2 text-end text-xs font-semibold text-slate-600" />
           <button 
             type="submit" 
             form="checkout-form" 

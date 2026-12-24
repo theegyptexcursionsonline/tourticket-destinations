@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useSettings } from '@/hooks/useSettings';
+import { CATALOGUE_CURRENCY, formatChargedAmount } from '@/lib/checkout/catalogueCurrency';
 import { checkoutErrorMessage } from '@/lib/checkout/visitorErrors';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -103,12 +104,37 @@ function PriceChangeReview({
   );
 }
 
+/** Says which amount the card is charged when prices are read in another currency. */
+export function ChargeNotice({ total }: { total: number }) {
+  const t = useTranslations('checkoutPayment');
+  const locale = useLocale();
+  const { selectedCurrency } = useSettings();
+  if (selectedCurrency.code === CATALOGUE_CURRENCY) return null;
+  return (
+    <p data-testid="charge-currency-notice" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <strong>{t('currencyNoticeTitle')}</strong>{' '}
+      {t('currencyNotice', { amount: formatChargedAmount(total, locale), currency: selectedCurrency.code })}
+    </p>
+  );
+}
+
+/** The exact card amount under a converted total, wherever a total is read before paying. */
+export function ChargedAmount({ total, className = 'mt-1 text-xs font-semibold' }: { total: number; className?: string }) {
+  const t = useTranslations('checkoutPayment');
+  const locale = useLocale();
+  const { selectedCurrency } = useSettings();
+  if (selectedCurrency.code === CATALOGUE_CURRENCY) return null;
+  return <p data-testid="card-charge" className={className}>{t('cardCharge', { amount: formatChargedAmount(total, locale) })}</p>;
+}
+
 function PaymentFields({
+  total,
   onSuccess,
   onError,
   processing,
   setProcessing,
 }: {
+  total: number;
   onSuccess: (paymentIntentId: string) => void;
   onError: (message: string) => void;
   processing: boolean;
@@ -153,7 +179,7 @@ function PaymentFields({
         className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
       >
         {processing ? <Loader2 className="animate-spin" size={20} /> : <Lock size={18} />}
-        {processing ? t('processing') : t('complete')}
+        {processing ? t('processing') : t('payAmount', { amount: formatChargedAmount(total, locale) })}
       </button>
       <p className="text-center text-xs text-slate-500">{t('noCardStored')}</p>
     </div>
@@ -324,7 +350,7 @@ function PaymentPanel({
 
   return (
     <Elements stripe={stripePromise} options={options}>
-      <PaymentFields onSuccess={onSuccess} onError={onError} processing={processing} setProcessing={setBusy} />
+      <PaymentFields total={Number(pricing.total ?? 0)} onSuccess={onSuccess} onError={onError} processing={processing} setProcessing={setBusy} />
     </Elements>
   );
 }
@@ -416,8 +442,10 @@ function HostedLauncher({ amount, customer, cart, pricing, discountCode, onError
         <div className="shrink-0 sm:text-end">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{t('totalDue')}</p>
           <p className="mt-1 text-2xl font-black text-slate-950">{total}</p>
+          <ChargedAmount total={Number(pricing.total ?? amount ?? 0)} className="mt-1 text-xs font-semibold text-slate-600" />
         </div>
       </div>
+      <div className="mt-4"><ChargeNotice total={Number(pricing.total ?? amount ?? 0)} /></div>
       <button
         type="button"
         onClick={() => void start()}
@@ -425,7 +453,7 @@ function HostedLauncher({ amount, customer, cart, pricing, discountCode, onError
         className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
       >
         {redirecting ? <Loader2 className="animate-spin" size={19} /> : <Lock size={18} />}
-        {redirecting ? t('hostedOpening') : t('hostedPay')}
+        {redirecting ? t('hostedOpening') : t('payAmount', { amount: formatChargedAmount(Number(pricing.total ?? amount ?? 0), locale) })}
         {!redirecting && <ArrowRight size={18} />}
       </button>
       {!valid && <p className="mt-3 text-center text-sm text-slate-500">{t('completeContact')}</p>}
@@ -482,14 +510,14 @@ export default function StripePaymentForm(props: StripePaymentFormProps) {
                 <p className="mt-2 max-w-md text-sm leading-6 text-slate-300">{t('inlineHint')}</p>
               </div>
             </div>
-            <div className="rounded-2xl bg-white/10 px-4 py-3 sm:text-end"><p className="text-xs uppercase tracking-wider text-slate-400">{t('totalDue')}</p><p className="mt-1 text-2xl font-black">{total}</p></div>
+            <div className="rounded-2xl bg-white/10 px-4 py-3 sm:text-end"><p className="text-xs uppercase tracking-wider text-slate-400">{t('totalDue')}</p><p className="mt-1 text-2xl font-black">{total}</p><ChargedAmount total={Number(pricing.total ?? amount ?? 0)} className="mt-1 text-xs font-semibold text-slate-200" /></div>
           </div>
           <div className="relative mt-5 flex flex-wrap gap-4 border-t border-white/10 pt-4 text-xs text-slate-300">
             <span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} className="text-emerald-400" /> {t('stripeProtected')}</span>
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-400" /> {t('totalConfirmed')}</span>
           </div>
         </header>
-        <div className="bg-slate-50/80 p-3 sm:p-5"><div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"><PaymentPanel {...props} experience="inline" onProcessingChange={setProcessing} /></div></div>
+        <div className="bg-slate-50/80 p-3 sm:p-5"><div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"><ChargeNotice total={Number(pricing.total ?? amount ?? 0)} /><PaymentPanel {...props} experience="inline" onProcessingChange={setProcessing} /></div></div>
       </section>
     );
   }
@@ -501,7 +529,7 @@ export default function StripePaymentForm(props: StripePaymentFormProps) {
           <div className="flex items-start gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white"><Lock size={18} /></div><div><h2 id="secure-payment-title" className="text-xl font-extrabold text-slate-950">{t('windowTitle')}</h2><p className="mt-0.5 text-sm text-slate-500">{t('windowSummary', { total, count: cart.length })}</p></div></div>
           <button ref={closeButtonRef} type="button" onClick={() => { if (!processing) setOpen(false); }} disabled={processing} aria-label={t('close')} className="flex h-11 w-11 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 disabled:opacity-40"><X size={22} /></button>
         </header>
-        <div data-testid="modal-payment-content" className="overflow-y-auto px-5 py-5 sm:px-6"><PaymentPanel {...props} experience="modal" onProcessingChange={setProcessing} /></div>
+        <div data-testid="modal-payment-content" className="overflow-y-auto px-5 py-5 sm:px-6"><ChargeNotice total={Number(pricing.total ?? amount ?? 0)} /><PaymentPanel {...props} experience="modal" onProcessingChange={setProcessing} /></div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-500 sm:px-6"><span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} /> {t('protected')}</span><span>{t('neverStores')}</span></footer>
       </section>
     </div>, document.body) : null;
@@ -511,7 +539,7 @@ export default function StripePaymentForm(props: StripePaymentFormProps) {
       <section data-testid="modal-payment-experience" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600"><CreditCard size={23} /></div><div><h3 className="text-lg font-extrabold text-slate-950">{t('nextStepTitle')}</h3><p className="mt-1 text-sm leading-6 text-slate-500">{t('nextStepHint')}</p></div></div>
-          <div className="sm:text-end"><p className="text-xs uppercase tracking-wider text-slate-400">{t('totalDue')}</p><p className="mt-1 text-2xl font-black text-slate-950">{total}</p></div>
+          <div className="sm:text-end"><p className="text-xs uppercase tracking-wider text-slate-400">{t('totalDue')}</p><p className="mt-1 text-2xl font-black text-slate-950">{total}</p><ChargedAmount total={Number(pricing.total ?? amount ?? 0)} className="mt-1 text-xs font-semibold text-slate-600" /></div>
         </div>
         <button ref={openButtonRef} type="button" onClick={() => { if (valid) setOpen(true); }} disabled={!valid} className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-4 text-base font-extrabold text-white shadow-md hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"><Lock size={17} /> {t('continue')} <ArrowRight size={18} /></button>
         {!valid && <p className="mt-3 text-center text-sm text-slate-500">{t('completeContact')}</p>}

@@ -95,7 +95,7 @@ describe('Stripe price-change recovery', () => {
     const onPriceChanged = jest.fn().mockResolvedValue(false);
     render(<StripePaymentForm {...props(onPriceChanged)} experience="hosted" />);
 
-    fireEvent.click(screen.getByRole('button', { name: /pay securely with stripe/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^pay \$/i }));
     expect(await screen.findByText('Your price was updated')).toBeInTheDocument();
     expect(window.location.href).not.toContain('checkout.stripe.com');
 

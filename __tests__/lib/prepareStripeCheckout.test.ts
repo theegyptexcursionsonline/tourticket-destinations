@@ -47,7 +47,7 @@ describe('prepareStripeCheckout', () => {
     mockGetTenant.mockResolvedValue('brand-one');
     mockGetTenantConfig.mockResolvedValue({
       name: 'Brand One', domain: 'brand-one.example',
-      payments: { supportedPaymentMethods: ['card'], paymentExperience: 'hosted', currency: 'USD' },
+      payments: { supportedPaymentMethods: ['card'], paymentExperience: 'hosted', currency: 'EUR' },
     });
     mockResolveMethods.mockReturnValue(['card']);
     mockCalculatePricing.mockResolvedValue({

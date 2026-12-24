@@ -1,3 +1,4 @@
+import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { completePaidReplay } from '@/lib/checkout/completePaidReplay';
 import { readDepartureSnapshot, resolveCheckoutDepartureDeadlines, assertFutureDeparture } from '@/lib/bookings/departureAdmission';
 // app/api/webhooks/stripe/route.ts
@@ -220,7 +221,8 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
   const tenantConfig = await getTenantConfigCached(tenantId);
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
   const tenantBranding = getTenantEmailBrandingFromConfig(tenantConfig, baseUrl);
-  const currencySymbol = tenantConfig?.payments?.currencySymbol || '$';
+  // The symbol follows the currency the payment was taken in, not the brand's setting.
+  const currencySymbol = paidCurrencySymbol(paymentIntent.currency);
   const formatMoney = (value: number) => formatCurrencyValue(value, currencySymbol);
   const contactNumber = tenantConfig?.contact?.phone || '+20 000 000 0000';
   const hostedCheckout = metadata.checkout_experience === 'hosted';

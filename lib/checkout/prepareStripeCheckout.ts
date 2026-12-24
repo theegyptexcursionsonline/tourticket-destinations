@@ -15,6 +15,7 @@ import {
   checkoutFingerprint,
 } from '@/lib/security/checkoutPricing';
 import { PriceUnavailableError } from '@/lib/checkout/priceUnavailable';
+import { CATALOGUE_CURRENCY } from '@/lib/checkout/catalogueCurrency';
 import { getTenantConfigCached, getTenantFromRequest } from '@/lib/tenant';
 
 type CheckoutCustomer = {
@@ -195,7 +196,9 @@ export async function prepareStripeCheckout(
     }
     throw error;
   }
-  const currency = String(tenantConfig.payments?.currency || 'USD').toLowerCase();
+  // Catalogue prices are dollars on every brand: charging that figure in the brand's
+  // display currency would take a different amount than the one shown.
+  const currency = CATALOGUE_CURRENCY.toLowerCase();
   const pricing = { ...validated.pricing, currency: currency.toUpperCase() };
   const fingerprint = checkoutFingerprint(validated.cart, tenantId, currency);
   const customerRef = checkoutCustomerRef(customer.email);

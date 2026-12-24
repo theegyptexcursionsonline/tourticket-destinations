@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY_SYMBOL, paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { completePaidReplay } from '@/lib/checkout/completePaidReplay';
 import { readDepartureSnapshot, resolveCheckoutDepartureDeadlines, assertFutureDeparture, DepartureAdmissionError } from '@/lib/bookings/departureAdmission';
 // app/api/checkout/route.ts (With booking reference generation)
@@ -366,7 +367,7 @@ export async function POST(request: Request) {
     const pricing = {
       ...validatedCheckout.pricing,
       currency: paidCurrency,
-      symbol: tenantConfig?.payments?.currencySymbol || '$',
+      symbol: paidCurrencySymbol(paidCurrency),
     };
     if (
       paidMetadata.checkout_fingerprint !== checkoutFingerprint(cart, tenantId, paidCurrency)
@@ -458,7 +459,7 @@ export async function POST(request: Request) {
               .lean();
 
             const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-            const currencySymbol = tenantConfig?.payments?.currencySymbol || '$';
+            const currencySymbol = CATALOGUE_CURRENCY_SYMBOL;
 
             const tourRecommendations = recommendedTours.map((tour: any) => ({
               title: tour.title,

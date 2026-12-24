@@ -1,3 +1,4 @@
+import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/cancel/route.ts
 import { NextRequest, NextResponse } from 'next/server';
@@ -108,7 +109,7 @@ async function POSTHandler(
           tourTitle: tour.title,
           bookingDate: formatBookingDate(booking.date),
           bookingId: (booking._id as any).toString(),
-          refundAmount: refundAmount > 0 ? `$${refundAmount.toFixed(2)}` : undefined,
+          refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
           refundProcessingDays: refundAmount > 0 ? 5 : undefined,
           cancellationReason: reason || 'Cancelled by administrator',
           baseUrl,
@@ -138,7 +139,7 @@ async function POSTHandler(
         newStatus: 'Cancelled',
         changedBy: auth.email || 'Admin',
         changedAt: new Date().toISOString(),
-        totalPrice: `$${Number(booking.totalPrice || 0).toFixed(2)}`,
+        totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
         paymentMethod: booking.paymentMethod,
         baseUrl,
         adminCcEmail: tenantBranding?.contactEmail,

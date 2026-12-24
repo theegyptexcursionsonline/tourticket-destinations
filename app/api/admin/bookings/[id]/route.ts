@@ -1,3 +1,4 @@
+import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/route.ts (Fixed - with correct EmailService)
 import { NextRequest, NextResponse } from 'next/server';
@@ -317,7 +318,7 @@ async function PATCHHandler(
             tourTitle,
             bookingDate,
             bookingId,
-            refundAmount: refundAmount > 0 ? `$${refundAmount.toFixed(2)}` : undefined,
+            refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(updatedBooking.currency)}${refundAmount.toFixed(2)}` : undefined,
             refundProcessingDays: refundAmount > 0 ? 5 : undefined,
             cancellationReason: 'Status changed to cancelled by administrator',
             baseUrl: process.env.NEXT_PUBLIC_BASE_URL || '',
@@ -374,7 +375,7 @@ async function PATCHHandler(
           newStatus: normalizedStatus,
           changedBy: auth.email || 'Admin',
           changedAt: new Date().toISOString(),
-          totalPrice: `$${Number(updatedBooking.totalPrice || 0).toFixed(2)}`,
+          totalPrice: `${paidCurrencySymbol(updatedBooking.currency)}${Number(updatedBooking.totalPrice || 0).toFixed(2)}`,
           paymentMethod: updatedBooking.paymentMethod,
           adminDashboardLink,
           baseUrl,

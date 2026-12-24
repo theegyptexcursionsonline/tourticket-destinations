@@ -1,5 +1,6 @@
 // app/api/bookings/[id]/cancel/route.ts
 // User-facing booking cancellation endpoint with ownership verification
+import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
@@ -118,7 +119,7 @@ export async function POST(
           tourTitle: tour.title,
           bookingDate: formatBookingDate(booking.date),
           bookingId: (booking._id as any).toString(),
-          refundAmount: refundAmount > 0 ? `$${refundAmount.toFixed(2)}` : undefined,
+          refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
           refundProcessingDays: refundAmount > 0 ? 5 : undefined,
           cancellationReason: reason || 'Cancelled by customer',
           baseUrl,

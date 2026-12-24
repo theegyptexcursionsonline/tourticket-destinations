@@ -84,6 +84,37 @@ describe('checkout words', () => {
   });
 });
 
+describe('the amount the card is charged', () => {
+  it('is named in dollars when prices are read in another currency', async () => {
+    mockLocale = 'de'; mockCurrency = 'EUR';
+    render(payment({ experience: 'hosted' }));
+    const notice = screen.getByTestId('charge-currency-notice');
+    expect(notice.textContent).toContain('129,60');
+    expect(notice.textContent).toContain('$');
+    // The total itself reads like every other price on the page, never "€129.60".
+    expect(screen.getAllByText('~129.60').length).toBeGreaterThan(0);
+  });
+
+  it.each(SITE_LOCALES)('%s: every payment route shows it beside the converted total', async (locale) => {
+    mockLocale = locale; mockCurrency = 'EUR';
+    for (const experience of ['inline', 'modal', 'hosted'] as const) {
+      const part = render(payment({ experience, customer: experience === 'modal' ? customer : { ...customer, firstName: '' } }));
+      await act(async () => {});
+      expect(screen.getAllByTestId('card-charge')[0].textContent).toMatch(/129[.,]60/);
+      expect(screen.getAllByTestId('card-charge')[0].textContent).toContain('$');
+      if (experience === 'modal') fireEvent.click(screen.getByRole('button', { name: wordsOf(locale)['checkoutPayment.continue'] }));
+      expect(screen.getByTestId('charge-currency-notice').textContent).toMatch(/129[.,]60/);
+      if (experience === 'hosted') expect(screen.getByRole('button').textContent).toMatch(/129[.,]60/);
+      part.unmount();
+    }
+  });
+
+  it('needs no notice when prices are already read in dollars', () => {
+    render(payment({ experience: 'hosted' }));
+    expect(screen.queryByTestId('charge-currency-notice')).not.toBeInTheDocument();
+  });
+});
+
 describe('pickup address', () => {
   it('keeps what the guest typed when no suggestion can be picked', () => {
     const typed = jest.fn();
