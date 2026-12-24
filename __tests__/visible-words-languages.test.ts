@@ -53,6 +53,12 @@ describe('words a visitor reads or hears outside checkout', () => {
     expect(formatDuration('8 hours', 'es')).toBe('8 horas');
   });
 
+  it('says which currency the card is charged in, as checkout does', () => {
+    expect(JSON.stringify(faqsFor('en'))).toContain('charged in US dollars');
+    expect(JSON.stringify(faqsFor('de'))).toContain('in US-Dollar belastet');
+    expect(JSON.stringify([faqsFor('en'), faqsFor('de')])).not.toMatch(/in your chosen currency|von Ihnen gewählten Währung/);
+  });
+
   it('shows German questions in German, and marks the English ones as English elsewhere', () => {
     expect(faqsFor('de').language).toBe('de');
     expect(faqsFor('ar').language).toBe('en');

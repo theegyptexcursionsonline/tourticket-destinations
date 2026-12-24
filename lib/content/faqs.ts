@@ -63,7 +63,7 @@ const ENGLISH: FaqCategory[] = [
       },
       {
         question: "Can I pay with a different currency?",
-        answer: "Yes, our website supports multiple currencies. You can change your preferred currency at the top of the page. The final payment will be processed in your chosen currency at the prevailing exchange rate."
+        answer: "Yes, our website supports multiple currencies. You can change your preferred currency at the top of the page. Your card is charged in US dollars; the exact dollar amount is shown at checkout before you pay."
       },
       {
         question: "Are there any hidden fees?",
@@ -235,7 +235,7 @@ const GERMAN: FaqCategory[] = [
       },
       {
         question: "Kann ich in einer anderen Währung bezahlen?",
-        answer: "Ja, unsere Website unterstützt mehrere Währungen. Sie können Ihre bevorzugte Währung oben auf der Seite ändern. Die endgültige Zahlung wird in der von Ihnen gewählten Währung zum aktuellen Wechselkurs verarbeitet."
+        answer: "Ja, unsere Website unterstützt mehrere Währungen. Sie können Ihre bevorzugte Währung oben auf der Seite ändern. Ihre Karte wird in US-Dollar belastet; den genauen Betrag sehen Sie an der Kasse, bevor Sie bezahlen."
       },
       {
         question: "Gibt es versteckte Gebühren?",
