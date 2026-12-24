@@ -1,4 +1,5 @@
 // app/categories/[slug]/page.tsx
+import { pageTitle } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
 import TourModel from '@/lib/models/Tour';
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       || `Explore ${localizedCategory.name} tours and activities`;
 
     return {
-      title,
+      title: pageTitle(title, tenantConfig),
       description,
       keywords: Array.isArray(localizedCategory.keywords)
         ? localizedCategory.keywords.join(', ')

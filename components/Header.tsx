@@ -1086,7 +1086,9 @@ const SearchSuggestion: FC<{
   icon: React.ElementType;
   onSelect: (term: string) => void;
   onRemove?: (term: string) => void;
-}> = React.memo(({ term, icon: Icon, onSelect, onRemove }) => (
+}> = React.memo(({ term, icon: Icon, onSelect, onRemove }) => {
+  const ui = useTranslations('ui');
+  return (
   <div className="group relative">
     <button
       onClick={() => onSelect(term)}
@@ -1108,7 +1110,8 @@ const SearchSuggestion: FC<{
       </button>
     )}
   </div>
-));
+  );
+});
 
 const TourResultSkeleton = () => (
   <div className="flex animate-pulse items-center gap-3 px-3 py-2">
@@ -1256,7 +1259,6 @@ MegaMenu.displayName = 'MegaMenu';
 // --- USER MENU ---
 // =================================================================
 const UserMenu: FC<{ user: any; onLogout: () => void }> = ({ user, onLogout }) => {
-  const ui = useTranslations('ui');
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
@@ -1318,6 +1320,7 @@ const MobileMenu: FC<{
   categories: Category[];
   tenantId?: string;
 }> = React.memo(({ isOpen, onClose, onOpenSearch, onOpenAuth: _onOpenAuth, destinations, categories, tenantId }) => {
+  const ui = useTranslations('ui');
   const menuRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuth();
   const t = useTranslations();

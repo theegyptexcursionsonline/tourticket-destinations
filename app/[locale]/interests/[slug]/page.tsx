@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
@@ -99,7 +100,7 @@ export async function generateMetadata(
   }
 
   return {
-    title: `${interest.name} Tours | ${siteName}`,
+    title: pageTitle(`${interest.name} Tours | ${siteName}`, tenant),
     description: `Discover the best ${interest.name.toLowerCase()} tours and experiences with ${siteName}. ${interest.totalTours} amazing tours available.`,
     keywords: [interest.name, 'tours', 'travel', siteName].join(', '),
     openGraph: {

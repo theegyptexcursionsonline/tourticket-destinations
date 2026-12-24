@@ -1,4 +1,5 @@
 // app/destinations/[slug]/page.tsx
+import { pageTitle } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
 import DestinationModel from '@/lib/models/Destination';
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       || `Discover the best tours and activities in ${destination.name} with ${siteName}`;
 
     return {
-      title,
+      title: pageTitle(title, tenant),
       description,
       openGraph: {
         title: metaTitle || namePart,

@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import React from 'react';
 import { Metadata } from 'next';
 import { Globe, RefreshCw, MousePointerClick } from 'lucide-react';
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     if (tenant) {
       return {
-        title: `Egypt Trip Cost Calculator — Free Embeddable Widget | ${tenant.name}`,
+        title: pageTitle(`Egypt Trip Cost Calculator — Free Embeddable Widget | ${tenant.name}`, tenant),
         description: `Estimate a full Egypt trip budget in seconds — and embed the calculator on your own website or blog with one line of code, free on ${tenant.name}.`,
         openGraph: {
           title: `Egypt Trip Cost Calculator | ${tenant.name}`,

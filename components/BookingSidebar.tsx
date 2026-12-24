@@ -254,7 +254,6 @@ const StepsIndicator: React.FC<{
   onStepClick?: (step: number) => void;
   isClickable?: boolean;
 }> = ({ currentStep, onStepClick, isClickable = false }) => {
-  const ui = useTranslations('ui');
   const t = useTranslations();
   return (
     <div
@@ -348,6 +347,7 @@ const CalendarWidget: React.FC<{
   // doesn't briefly render as "available".
   hasLoadedStopSales?: boolean;
 }> = ({ selectedDate, onDateSelect, availabilityData = {}, availableDays, hasLoadedStopSales = true }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations();
   const locale = useLocale();
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -562,7 +562,6 @@ const CalendarWidget: React.FC<{
  * customer is asked to choose an option instead.
  */
 export const BookingFooterTotal: React.FC<{ total: number; totalSavings: number }> = ({ total, totalSavings }) => {
-  const ui = useTranslations('ui');
   const t = useTranslations();
   const { formatPrice } = useSettings();
   if (!isRealPrice(total)) {
@@ -1114,6 +1113,7 @@ const AddOnCard: React.FC<{
   onQuantityChange: (id: string, quantity: number) => void;
   guestCount: number;
 }> = ({ addOn, quantity, onQuantityChange, guestCount }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations();
   const { formatPrice } = useSettings();
   const IconComponent = addOn.icon || Gift;
@@ -1211,7 +1211,7 @@ const AddOnCard: React.FC<{
                   <div className="inline-flex items-center rounded-full border border-red-200 bg-white" role="group" aria-label={`${addOn.title} quantity`}>
                     <button
                       type="button"
-                      aria-label={ui('fewer', { name: addOn.title })}
+                      aria-label={ui('fewer', { name: addOn.title ?? '' })}
                       disabled={calculatedQuantity <= 1}
                       onClick={(event) => stepQuantity(event, -1)}
                       className="h-8 w-8 rounded-full text-base font-bold text-red-600 disabled:opacity-40"
@@ -1221,7 +1221,7 @@ const AddOnCard: React.FC<{
                     <span className="min-w-[1.5rem] text-center text-sm font-bold text-gray-900" aria-live="polite">{calculatedQuantity}</span>
                     <button
                       type="button"
-                      aria-label={ui('more', { name: addOn.title })}
+                      aria-label={ui('more', { name: addOn.title ?? '' })}
                       disabled={calculatedQuantity >= quantityLimit}
                       onClick={(event) => stepQuantity(event, 1)}
                       className="h-8 w-8 rounded-full text-base font-bold text-red-600 disabled:opacity-40"

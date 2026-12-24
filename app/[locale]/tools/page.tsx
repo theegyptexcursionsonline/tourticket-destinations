@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import React from 'react';
 import { Metadata } from 'next';
 import { Calculator, ArrowRight } from 'lucide-react';
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     if (tenant) {
       return {
-        title: `Free Travel Tools | ${tenant.name}`,
+        title: pageTitle(`Free Travel Tools | ${tenant.name}`, tenant),
         description: `Free planning tools for your Egypt trip from ${tenant.name} — budget calculators and more.`,
       };
     }

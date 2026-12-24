@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
@@ -96,7 +97,7 @@ export async function generateMetadata({ params }: AttractionPageProps): Promise
     description: page.metaDescription || page.description,
     keywords: page.keywords?.join(', '),
     openGraph: {
-      title: page.metaTitle || page.title,
+      title: pageTitle(page.metaTitle || page.title, tenant),
       description: page.metaDescription || page.description,
       images: page.heroImage ? [page.heroImage] : (tenant?.seo.ogImage ? [tenant.seo.ogImage] : []),
       type: 'website',

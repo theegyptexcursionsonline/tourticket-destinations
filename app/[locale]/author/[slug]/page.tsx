@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -148,7 +149,7 @@ export async function generateMetadata({
   const canonicalSlug = data?.author.slug || known?.slug || slug;
 
   return {
-    title: `${name} | ${siteName}`,
+    title: pageTitle(`${name} | ${siteName}`, tenantConfig),
     description: bio,
     alternates: getSeoAlternates(`/author/${canonicalSlug}`),
     openGraph: {

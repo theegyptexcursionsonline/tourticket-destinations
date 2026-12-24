@@ -1,18 +1,19 @@
 // app/api/attractions-interests/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
+import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
+import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 import AttractionPage from '@/lib/models/AttractionPage';
 
 export async function GET(request: NextRequest) {
   try {
     await dbConnect();
 
+    // Without a brand (or with "all") this answers for the site being visited, never for every brand.
     const requestedTenantId = (request.nextUrl.searchParams.get('tenantId') || '').trim();
-    const tenantFilter = requestedTenantId && requestedTenantId !== 'all'
-      ? { tenantId: requestedTenantId }
-      : {};
+    const tenantId = requestedTenantId && requestedTenantId !== 'all' ? requestedTenantId : await getTenantFromRequest();
 
-    const pages = await AttractionPage.find({ isPublished: true, ...tenantFilter })
+    const pages = await AttractionPage.find(buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId))
       .select('_id title slug pageType')
       .sort({ title: 1 })
       .lean();

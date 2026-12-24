@@ -53,6 +53,14 @@ describe('public page lists', () => {
   });
 });
 
+describe('attraction and interest names', () => {
+  it.each([['', 'brand-one'], ['?tenantId=all', 'brand-one'], ['?tenantId=brand-two', 'brand-two']])('%s answers for one brand', async (query, tenantId) => {
+    const { GET } = await import('@/app/api/attractions-interests/route');
+    expect((await GET(get(`/api/attractions-interests${query}`))).status).toBe(200);
+    expect(mockPageFind.mock.calls[0][0]).toEqual({ isPublished: true, archivedAt: null, tenantId });
+  });
+});
+
 describe('malformed ids', () => {
   it.each(['not-an-id', 'twelve-chars', '1'])('answer 400 before any lookup: %s', async (id) => {
     const params = { params: Promise.resolve({ tourId: id }) };

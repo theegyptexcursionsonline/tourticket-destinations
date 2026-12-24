@@ -3,6 +3,8 @@ import path from 'node:path';
 import { flattenMessages, messagesFor, SITE_LOCALES, strictTranslator } from '@/test-support/realIntl';
 import { getAuthorRouteSlug } from '@/lib/blogAuthors';
 
+import { pageTitle } from '@/lib/seo/pageTitle';
+
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const PAGES = ['tours', 'contact', 'privacy', 'terms', 'destinations', 'about', 'search', 'blog', 'faqs', 'careers', 'interests', 'login', 'signup', 'forgot', 'checkout'];
 
@@ -44,5 +46,13 @@ describe('page titles, headings and lists in every site language', () => {
     }
     expect(getAuthorRouteSlug({ name: 'EEO Editorial Team' })).toMatch(/^[a-z0-9-]+$/);
     expect(read('app/[locale]/blog/[slug]/BlogPostClient.tsx')).toContain('getAuthorRouteSlug(author)');
+  });
+
+  it('names the brand once in a content page title, however the brand is stored', () => {
+    const brand = { name: 'Hurghada Speedboat Adventures', seo: { titleSuffix: ' | Hurghada Speedboat' } };
+    expect(pageTitle('Dolphin Tours | Hurghada Speedboat Adventures', brand)).toEqual({ absolute: 'Dolphin Tours | Hurghada Speedboat Adventures' });
+    expect(pageTitle('Dolphin trips by HURGHADA SPEEDBOAT', brand)).toEqual({ absolute: 'Dolphin trips by HURGHADA SPEEDBOAT' });
+    expect(pageTitle('Dolphin Tours', brand)).toBe('Dolphin Tours');
+    expect(pageTitle('Dolphin Tours', null)).toBe('Dolphin Tours');
   });
 });
