@@ -162,6 +162,7 @@ function getSafeTourImage(image?: string | null): string {
 
 // Enhanced Lightbox Component
 const Lightbox = ({ images, selectedIndex, onClose }: { images: string[], selectedIndex: number, onClose: () => void }) => {
+  const ui = useTranslations('ui');
   const [currentIndex, setCurrentIndex] = useState(selectedIndex);
 
   const nextImage = (e?: React.MouseEvent) => {
@@ -200,7 +201,7 @@ const Lightbox = ({ images, selectedIndex, onClose }: { images: string[], select
       <button
         onClick={onClose}
         className="absolute top-4 end-4 text-white hover:text-red-500 transition-colors z-50"
-        aria-label="Close lightbox"
+        aria-label={ui('closeLightbox')}
       >
         <X size={32} />
       </button>
@@ -224,7 +225,7 @@ const Lightbox = ({ images, selectedIndex, onClose }: { images: string[], select
       <button
         onClick={prevImage}
         className="absolute start-4 top-1/2 -translate-y-1/2 p-2 bg-white/20 rounded-full text-white hover:bg-white/40 transition-colors"
-        aria-label="Previous image"
+        aria-label={ui('previousImage')}
       >
         <ChevronLeft size={28} />
       </button>
@@ -232,7 +233,7 @@ const Lightbox = ({ images, selectedIndex, onClose }: { images: string[], select
       <button
         onClick={nextImage}
         className="absolute end-4 top-1/2 -translate-y-1/2 p-2 bg-white/20 rounded-full text-white hover:bg-white/40 transition-colors"
-        aria-label="Next image"
+        aria-label={ui('nextImage')}
       >
         <ChevronRight size={28} />
       </button>
@@ -266,6 +267,7 @@ function useScrollDirection() {
 }
 
 const TabNavigation = ({ activeTab, tabs, scrollToSection, isHeaderVisible }: TabNavigationProps) => {
+  const ui = useTranslations('ui');
   const stickyTop = isHeaderVisible ? 'top-16 md:top-20' : 'top-0';
   const navRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -339,7 +341,7 @@ const TabNavigation = ({ activeTab, tabs, scrollToSection, isHeaderVisible }: Ta
         <div className="relative">
           <button
             aria-hidden={!canScrollLeft}
-            aria-label="Scroll tabs left"
+            aria-label={ui('scrollLeft')}
             onClick={() => scrollBy(-160)}
             className={`absolute start-0 top-1/2 -translate-y-1/2 z-20 p-1 rounded-full bg-white shadow-sm transition-opacity ${canScrollLeft ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             type="button"
@@ -351,7 +353,7 @@ const TabNavigation = ({ activeTab, tabs, scrollToSection, isHeaderVisible }: Ta
             ref={navRef}
             className="flex gap-2 overflow-x-auto scrollbar-hide px-8 py-2 scroll-smooth"
             role="tablist"
-            aria-label="Tour sections"
+            aria-label={ui('tourSections')}
           >
             {tabs.map((tab) => (
               <a
@@ -378,7 +380,7 @@ const TabNavigation = ({ activeTab, tabs, scrollToSection, isHeaderVisible }: Ta
 
           <button
             aria-hidden={!canScrollRight}
-            aria-label="Scroll tabs right"
+            aria-label={ui('scrollRight')}
             onClick={() => scrollBy(160)}
             className={`absolute end-0 top-1/2 -translate-y-1/2 z-20 p-1 rounded-full bg-white shadow-sm transition-opacity ${canScrollRight ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             type="button"
@@ -534,6 +536,7 @@ const ItinerarySection = ({ itinerary, tourLocation, tourTitle, sectionRef }: { 
 };
 
 const PracticalInfoSection = ({ enhancement, sectionRef }: { enhancement: TourEnhancement, sectionRef: React.RefObject<HTMLDivElement | null> }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations('tour');
   return (
   <div ref={sectionRef} id="practical" className="space-y-8 scroll-mt-24">
@@ -593,7 +596,7 @@ const PracticalInfoSection = ({ enhancement, sectionRef }: { enhancement: TourEn
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:items-start">
         {enhancement.notSuitableFor && enhancement.notSuitableFor.length > 0 && (
           <div className="bg-rose-50 p-6 rounded-xl border border-rose-200">
-            <h4 className="font-bold text-rose-900 mb-4">Not suitable for</h4>
+            <h4 className="font-bold text-rose-900 mb-4">{ui('notSuitableFor')}</h4>
             <ul className="space-y-2">
               {enhancement.notSuitableFor.map((item, index) => (
                 <li key={index} className="flex items-start gap-2 text-sm text-rose-800">
@@ -606,7 +609,7 @@ const PracticalInfoSection = ({ enhancement, sectionRef }: { enhancement: TourEn
         )}
         {enhancement.needToKnow && enhancement.needToKnow.length > 0 && (
           <div className="bg-amber-50 p-6 rounded-xl border border-amber-200">
-            <h4 className="font-bold text-amber-900 mb-4">Need to know</h4>
+            <h4 className="font-bold text-amber-900 mb-4">{ui('needToKnow')}</h4>
             <ul className="space-y-2">
               {enhancement.needToKnow.map((item, index) => (
                 <li key={index} className="flex items-start gap-2 text-sm text-amber-900">
@@ -815,7 +818,7 @@ const EnhancedFAQ = ({ faqs, sectionRef }: { faqs: FAQ[], sectionRef: React.RefO
 
   const faqsToShow = faqs && faqs.length > 0 ? faqs : [
     {
-      question: "What happens if I&apos;m late for the departure?",
+      question: "What happens if I'm late for the departure?",
       answer: "Please arrive 15 minutes before departure. Late arrivals cannot be accommodated due to strict departure schedules. No refunds are provided for missed departures due to tardiness."
     },
     {
@@ -953,8 +956,8 @@ const ReviewsSection = ({ tour, reviews, onReviewSubmitted, sectionRef, onBookNo
 };
 
 const ExperienceDescription = ({ html }: { html: string }) => {
+  const ui = useTranslations('ui');
   const [isExpanded, setIsExpanded] = useState(false);
-  const isGerman = useLocale() === 'de';
 
   return (
     <div className="mb-8 w-full">
@@ -971,7 +974,7 @@ const ExperienceDescription = ({ html }: { html: string }) => {
         className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] focus:ring-offset-2"
         aria-expanded={isExpanded}
       >
-        {isExpanded ? (isGerman ? 'Weniger anzeigen' : 'Show less') : (isGerman ? 'Vollständige Beschreibung lesen' : 'Read full description')}
+        {isExpanded ? ui('showLess') : ui('readFull')}
       </button>
     </div>
   );
@@ -1088,13 +1091,14 @@ interface TourPageClientProps {
 
 // Main TourPageClient component
 export default function TourPageClient({ tour, relatedTours, initialReviews = [], initialStopSaleDates }: TourPageClientProps) {
+  const ui = useTranslations('ui');
   const { formatPrice } = useSettings();
   const { tenant } = useTenant();
   const locale = useLocale();
   const t = useTranslations('tour');
   const tCommon = useTranslations('common');
   const tWishlist = useTranslations('wishlist');
-  const breadcrumbs = buildContentBreadcrumbs({ currentTitle: tour.title, breadcrumbLabel: tour.breadcrumbLabel, parentPage: tour.parentPage, rootLabel: t('tours'), rootHref: '/search' });
+  const breadcrumbs = buildContentBreadcrumbs({ currentTitle: tour.title, breadcrumbLabel: tour.breadcrumbLabel, parentPage: tour.parentPage, rootLabel: t('tours'), rootHref: '/search', homeLabel: ui('home') });
   const tourHeadlinePrice = bookableTripPrice(tour);
   const meetingMapHref = meetingPointMapUrl(tour.meetingPoint);
   const meetingMapEmbed = meetingPointEmbedUrl(tour.meetingPoint);
@@ -1329,7 +1333,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                                 ? 'border-red-600 scale-105 shadow'
                                 : 'border-slate-200 hover:border-slate-300'
                         }`}
-                        aria-label={`View image ${index + 1}`}
+                        aria-label={ui('viewImage', { number: index + 1 })}
                       >
                         <SafeImage
                           src={image}

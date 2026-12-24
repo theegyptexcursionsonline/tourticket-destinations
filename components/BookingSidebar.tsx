@@ -254,6 +254,7 @@ const StepsIndicator: React.FC<{
   onStepClick?: (step: number) => void;
   isClickable?: boolean;
 }> = ({ currentStep, onStepClick, isClickable = false }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations();
   return (
     <div
@@ -530,7 +531,7 @@ const CalendarWidget: React.FC<{
         // Full-calendar skeleton while availability is loading. We hide the
         // legend (meaningless without data) and render one pulsing circle
         // per day cell so the entire calendar reads as "loading".
-        <div aria-busy="true" aria-label="Loading availability">
+        <div aria-busy="true" aria-label={ui('loadingAvailability')}>
           <div className="flex items-center justify-center mb-4">
             <div className="h-3 w-56 bg-gray-100 rounded-full animate-pulse" />
           </div>
@@ -561,6 +562,7 @@ const CalendarWidget: React.FC<{
  * customer is asked to choose an option instead.
  */
 export const BookingFooterTotal: React.FC<{ total: number; totalSavings: number }> = ({ total, totalSavings }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations();
   const { formatPrice } = useSettings();
   if (!isRealPrice(total)) {
@@ -1209,7 +1211,7 @@ const AddOnCard: React.FC<{
                   <div className="inline-flex items-center rounded-full border border-red-200 bg-white" role="group" aria-label={`${addOn.title} quantity`}>
                     <button
                       type="button"
-                      aria-label={`Remove one ${addOn.title}`}
+                      aria-label={ui('fewer', { name: addOn.title })}
                       disabled={calculatedQuantity <= 1}
                       onClick={(event) => stepQuantity(event, -1)}
                       className="h-8 w-8 rounded-full text-base font-bold text-red-600 disabled:opacity-40"
@@ -1219,7 +1221,7 @@ const AddOnCard: React.FC<{
                     <span className="min-w-[1.5rem] text-center text-sm font-bold text-gray-900" aria-live="polite">{calculatedQuantity}</span>
                     <button
                       type="button"
-                      aria-label={`Add one ${addOn.title}`}
+                      aria-label={ui('more', { name: addOn.title })}
                       disabled={calculatedQuantity >= quantityLimit}
                       onClick={(event) => stepQuantity(event, 1)}
                       className="h-8 w-8 rounded-full text-base font-bold text-red-600 disabled:opacity-40"
@@ -1483,6 +1485,7 @@ interface BookingSidebarProps {
 }
 
 const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, initialStopSaleDates }) => {
+  const ui = useTranslations('ui');
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -2774,7 +2777,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                           </div>
                           <div className="flex items-center gap-2">
                             <motion.button
-                              aria-label="Decrease adults" onClick={() => handleParticipantChange('adults', false)}
+                              aria-label={ui('fewer', { name: t('booking.adults') })} onClick={() => handleParticipantChange('adults', false)}
                               disabled={bookingData.adults <= 1}
                               className="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center disabled:opacity-50 text-sm"
                             >
@@ -2782,7 +2785,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                             </motion.button>
                             <span className="w-6 text-center font-bold text-sm">{bookingData.adults}</span>
                             <motion.button
-                              aria-label="Increase adults" onClick={() => handleParticipantChange('adults', true)}
+                              aria-label={ui('more', { name: t('booking.adults') })} onClick={() => handleParticipantChange('adults', true)}
                               className="w-8 h-8 rounded-full border-2 border-red-500 text-red-500 flex items-center justify-center text-sm"
                             >
                               <Plus size={14} />
@@ -2797,7 +2800,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                           </div>
                           <div className="flex items-center gap-2">
                             <motion.button
-                              aria-label="Decrease children" onClick={() => handleParticipantChange('children', false)}
+                              aria-label={ui('fewer', { name: t('booking.children') })} onClick={() => handleParticipantChange('children', false)}
                               disabled={bookingData.children <= 0}
                               className="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center disabled:opacity-50 text-sm"
                             >
@@ -2805,7 +2808,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                             </motion.button>
                             <span className="w-6 text-center font-bold text-sm">{bookingData.children}</span>
                             <motion.button
-                              aria-label="Increase children" onClick={() => handleParticipantChange('children', true)}
+                              aria-label={ui('more', { name: t('booking.children') })} onClick={() => handleParticipantChange('children', true)}
                               className="w-8 h-8 rounded-full border-2 border-red-500 text-red-500 flex items-center justify-center text-sm"
                             >
                               <Plus size={14} />
@@ -2820,7 +2823,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                           </div>
                           <div className="flex items-center gap-2">
                             <motion.button
-                              aria-label="Decrease infants" onClick={() => handleParticipantChange('infants', false)}
+                              aria-label={ui('fewer', { name: t('booking.infants') })} onClick={() => handleParticipantChange('infants', false)}
                               disabled={bookingData.infants <= 0}
                               className="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center disabled:opacity-50 text-sm"
                             >
@@ -2828,7 +2831,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                             </motion.button>
                             <span className="w-6 text-center font-bold text-sm">{bookingData.infants}</span>
                             <motion.button
-                              aria-label="Increase infants" onClick={() => handleParticipantChange('infants', true)}
+                              aria-label={ui('more', { name: t('booking.infants') })} onClick={() => handleParticipantChange('infants', true)}
                               className="w-8 h-8 rounded-full border-2 border-red-500 text-red-500 flex items-center justify-center text-sm"
                             >
                               <Plus size={14} />

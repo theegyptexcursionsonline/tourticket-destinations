@@ -614,6 +614,7 @@ const TourSlider = ({ tours }: { tours: any[] }) => {
 
 // Mobile Inline Search Component with AI
 const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.memo(({ isOpen, onClose }) => {
+  const ui = useTranslations('ui');
   const { tenant, getSiteName } = useTenant();
   const tenantId = tenant?.tenantId || 'default';
   const tenantName = getSiteName();
@@ -887,12 +888,12 @@ const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.m
                         {isGenerating ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Stop</span>
+                            <span>{ui('stop')}</span>
                           </>
                         ) : (
                           <>
                             <Send className="w-3.5 h-3.5" />
-                            <span>Send</span>
+                            <span>{ui('send')}</span>
                           </>
                         )}
                       </motion.button>
@@ -915,7 +916,7 @@ const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.m
                         setSearchQuery('');
                       }}
                       className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                      aria-label="Close search"
+                      aria-label={ui('closeSearch')}
                     >
                       <X className="w-5 h-5 text-gray-400" />
                     </button>
@@ -1015,7 +1016,7 @@ const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.m
                   ) : searchQuery ? (
                     <>
                       {isTourSearching ? (
-                        <div className="space-y-2 border-b border-slate-100 p-3" aria-label="Searching tours">
+                        <div className="space-y-2 border-b border-slate-100 p-3" aria-label={ui('searching')}>
                           {[0, 1].map((item) => <TourResultSkeleton key={item} />)}
                         </div>
                       ) : (
@@ -1101,7 +1102,7 @@ const SearchSuggestion: FC<{
           onRemove(term);
         }}
         className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-slate-300"
-        aria-label={`Remove ${term}`}
+        aria-label={ui('removeTerm', { term })}
       >
         <X size={14} />
       </button>
@@ -1255,6 +1256,7 @@ MegaMenu.displayName = 'MegaMenu';
 // --- USER MENU ---
 // =================================================================
 const UserMenu: FC<{ user: any; onLogout: () => void }> = ({ user, onLogout }) => {
+  const ui = useTranslations('ui');
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
@@ -1457,7 +1459,7 @@ const MobileMenu: FC<{
               </div>
 
               <div className="flex items-center justify-between px-6 pt-5">
-                <span className="font-semibold text-slate-700">Appearance</span>
+                <span className="font-semibold text-slate-700">{ui('appearance')}</span>
                 <ThemeToggle />
               </div>
               <div className="p-6 border-t">
@@ -1506,6 +1508,7 @@ export default function Header({
   initialDestinations,
   initialCategories
 }: HeaderProps) {
+  const ui = useTranslations('ui');
   const [isMegaMenuOpen, setMegaMenuOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -1609,7 +1612,7 @@ export default function Header({
         <button
           onClick={openWishlistSidebar}
           className="relative group p-2 md:p-2 active:scale-95 transition-transform"
-          aria-label="View your wishlist"
+          aria-label={ui('wishlist')}
         >
           <Heart size={24} className={`${headerText} ${linkHoverColor} transition-colors`} />
           {wishlist?.length > 0 && (
@@ -1622,7 +1625,7 @@ export default function Header({
         <button
           onClick={openCart}
           className="relative group p-2 md:p-2 active:scale-95 transition-transform"
-          aria-label="Open cart"
+          aria-label={ui('openCart')}
         >
           <ShoppingCart size={24} className={`${headerText} ${linkHoverColor} transition-colors`} />
           {totalItems > 0 && (
@@ -1632,7 +1635,7 @@ export default function Header({
           )}
         </button>
 
-        <button onClick={handleMobileSearchOpen} className={`${headerText} ${linkHoverColor} lg:hidden group p-2`} aria-label="Open search">
+        <button onClick={handleMobileSearchOpen} className={`${headerText} ${linkHoverColor} lg:hidden group p-2`} aria-label={ui('openSearch')}>
           <Search size={22} className="group-hover:text-[var(--primary-color)]" />
         </button>
 
@@ -1646,7 +1649,7 @@ export default function Header({
           </div>
         ))}
 
-        <button onClick={handleMobileMenuOpen} className="md:hidden p-2" aria-label="Open menu">
+        <button onClick={handleMobileMenuOpen} className="md:hidden p-2" aria-label={ui('openMenu')}>
           <Menu size={24} className={`${headerText} ${linkHoverColor}`} />
         </button>
       </div>

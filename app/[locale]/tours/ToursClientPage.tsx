@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
@@ -24,6 +24,9 @@ interface ToursClientPageProps {
 }
 
 const TourCard = ({ tour }: { tour: TourWithDetails }) => {
+  const ui = useTranslations('ui');
+  const tPages = useTranslations('sitePages');
+  const tTour = useTranslations('tour');
   const locale = useLocale();
   const { formatPrice } = useSettings();
   const { tenantId } = useTenant();
@@ -43,7 +46,7 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
         <div className="relative h-56 overflow-hidden">
           <Image
             src={tour.image || '/images/placeholder.png'}
-            alt={`Image of ${tour.title}`}
+            alt={ui('imageOf', { name: tour.title })}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
@@ -60,7 +63,7 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
           {/* Discount Badge */}
           {discountPercent > 0 && (
             <div className="absolute top-3 end-3 rounded-full bg-[var(--primary-color)] px-3 py-1.5 text-white shadow-lg">
-              <span className="text-xs font-bold">-{discountPercent}% OFF</span>
+              <span className="text-xs font-bold">{ui('percentOff', { percent: discountPercent })}</span>
             </div>
           )}
 
@@ -68,7 +71,7 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
           {tour.isFeatured && (
             <div className="absolute bottom-3 start-3 flex items-center gap-1 rounded-full bg-slate-950/90 px-3 py-1.5 text-white shadow-lg backdrop-blur-sm">
               <Star className="w-3 h-3 fill-current" />
-              <span className="text-xs font-bold">Featured</span>
+              <span className="text-xs font-bold">{tPages('featured')}</span>
             </div>
           )}
         </div>
@@ -121,11 +124,11 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
                 <span className="text-2xl font-bold text-[var(--primary-color)]">
                   <ListingPrice value={fromPrice?.price} formatPrice={formatPrice} />
                 </span>
-                {fromPrice && <span className="text-xs text-slate-500">per person</span>}
+                {fromPrice && <span className="text-xs text-slate-500">{tTour('perPerson')}</span>}
               </div>
             </div>
             <span className="rounded-lg bg-[var(--primary-color)] px-4 py-2 text-sm font-semibold text-white transition-opacity group-hover:opacity-90">
-              View Details
+              {ui('viewDetails')}
             </span>
           </div>
         </div>
@@ -135,6 +138,8 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
 };
 
 export default function ToursClientPage({ tours }: ToursClientPageProps) {
+  const ui = useTranslations('ui');
+  const tPages = useTranslations('sitePages');
   const { tenantId } = useTenant();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDestination, setSelectedDestination] = useState<string>('all');
@@ -209,10 +214,10 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
             className="text-center"
           >
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-4">
-              Explore All Tours
+              {tPages('allTours')}
             </h1>
             <p className="text-lg sm:text-xl text-slate-200 max-w-3xl mx-auto mb-8">
-              Discover {tours.length} handpicked experiences across {destinations.length} destinations. Your next adventure starts here!
+              {ui('toursText', { tours: tours.length, places: destinations.length })}
             </p>
 
             {/* Search Bar */}
@@ -221,7 +226,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                 <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search tours by name or description..."
+                  placeholder={ui('toursSearch')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full ps-12 pe-12 py-4 rounded-2xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-white/20 shadow-2xl text-base"
@@ -251,7 +256,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                 className="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200 hover:border-slate-400 hover:shadow-md transition-all font-medium text-slate-700"
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                <span>Filters</span>
+                <span>{ui('filters')}</span>
                 {activeFiltersCount > 0 && (
                   <span className="bg-[var(--primary-color)] text-white text-xs font-bold px-2 py-0.5 rounded-full">
                     {activeFiltersCount}
@@ -267,22 +272,22 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                   }}
                   className="text-sm text-[var(--primary-color)] hover:opacity-80 font-medium"
                 >
-                  Clear all
+                  {ui('clearAll')}
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <label className="text-sm font-medium text-slate-600 whitespace-nowrap">Sort by:</label>
+              <label className="text-sm font-medium text-slate-600 whitespace-nowrap">{ui('sortBy')}</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="flex-1 sm:flex-none bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)] text-sm font-medium text-slate-700"
               >
-                <option value="newest">Newest First</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
+                <option value="newest">{ui('sortNewest')}</option>
+                <option value="price-low">{ui('sortPriceLow')}</option>
+                <option value="price-high">{ui('sortPriceHigh')}</option>
+                <option value="rating">{ui('sortRating')}</option>
               </select>
             </div>
           </div>
@@ -302,7 +307,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                   <div>
                     <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
                       <MapPin className="w-4 h-4 text-[var(--primary-color)]" />
-                      Destination
+                      {ui('destination')}
                     </label>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -313,7 +318,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
-                        All Destinations
+                        {ui('allDestinations')}
                       </button>
                       {destinations.map(dest => (
                         <button
@@ -335,7 +340,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                   <div>
                     <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
                       <Tag className="w-4 h-4 text-[var(--primary-color)]" />
-                      Category
+                      {ui('category')}
                     </label>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -346,7 +351,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
-                        All Categories
+                        {ui('allCategories')}
                       </button>
                       {categories.map(cat => (
                         <button
@@ -372,7 +377,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
         {/* Results Count */}
         <div className="mb-6">
           <p className="text-slate-600 font-medium">
-            Showing <span className="text-[var(--primary-color)] font-bold">{filteredTours.length}</span> of <span className="font-bold">{tours.length}</span> tours
+            {ui('showingTours', { shown: filteredTours.length, total: tours.length })}
           </p>
         </div>
 
@@ -392,8 +397,8 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Search className="w-10 h-10 text-slate-400" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">No tours found</h3>
-            <p className="text-slate-500 mb-6">Try adjusting your filters or search query</p>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">{ui('noTours')}</h3>
+            <p className="text-slate-500 mb-6">{ui('noToursHint')}</p>
             <button
               onClick={() => {
                 setSearchQuery('');
@@ -402,7 +407,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
               }}
               className="bg-[var(--primary-color)] text-white px-6 py-3 rounded-lg font-semibold transition-opacity hover:opacity-90"
             >
-              Clear All Filters
+              {ui('clearFilters')}
             </button>
           </motion.div>
         )}

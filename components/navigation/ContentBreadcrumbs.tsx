@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { BreadcrumbItem } from '@/lib/content/breadcrumbs';
@@ -11,9 +12,10 @@ export default function ContentBreadcrumbs({
   items: BreadcrumbItem[];
   tone?: 'light' | 'dark';
 }) {
+  const ui = useTranslations('ui');
   const dark = tone === 'dark';
   return (
-    <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1.5 text-sm ${dark ? 'text-white/80' : 'text-slate-600'}`}>
+    <nav aria-label={ui('breadcrumb')} className={`flex flex-wrap items-center gap-1.5 text-sm ${dark ? 'text-white/80' : 'text-slate-600'}`}>
       {items.map((item, index) => {
         const current = index === items.length - 1;
         return (

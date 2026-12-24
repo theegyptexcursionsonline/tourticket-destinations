@@ -21,7 +21,7 @@ import {
   tenantMegaMenuDestinations,
 } from '@/lib/tenantNavigation';
 import { filterTourSearchHitsByTenant } from '@/lib/tenantSearchHitFilter';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { InstantSearch, Index, useSearchBox, useHits, Configure } from 'react-instantsearch';
 import 'instantsearch.css/themes/satellite.css';
@@ -85,6 +85,7 @@ function useScrollDirection() {
 }
 
 const MegaMenu: FC<{ isOpen: boolean; onClose: () => void; destinations: Destination[]; categories: Category[]; tenantId?: string; }> = React.memo(({ isOpen, onClose, destinations, categories, tenantId }) => {
+  const tHeader = useTranslations('header');
     const menuRef = useRef<HTMLDivElement>(null);
     useOnClickOutside(menuRef, onClose);
 
@@ -118,7 +119,7 @@ const MegaMenu: FC<{ isOpen: boolean; onClose: () => void; destinations: Destina
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
                             <div className="md:col-span-2">
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">Top Destinations</h3>
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">{tHeader('destinations')}</h3>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                     {effectiveDestinations.slice(0, 6).map(dest => (
                                         <a href={getTenantDestinationHref(dest)} key={dest._id} className="group block">
@@ -133,7 +134,7 @@ const MegaMenu: FC<{ isOpen: boolean; onClose: () => void; destinations: Destina
                                 </div>
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">Activity Types</h3>
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4">{tHeader('activities')}</h3>
                                 <ul className="space-y-3">
                                     {effectiveCategories.slice(0, 9).map(activity => {
                                         const Icon = activityIcons[activity.slug] || Ticket;
@@ -143,9 +144,9 @@ const MegaMenu: FC<{ isOpen: boolean; onClose: () => void; destinations: Destina
                                 </ul>
                             </div>
                             <div className="bg-gray-50 rounded-lg p-6 flex flex-col justify-center items-center text-center">
-                                <Star size={32} className="text-yellow-500 mb-2" /><h3 className="font-bold text-lg text-gray-800">Special Offers</h3>
+                                <Star size={32} className="text-yellow-500 mb-2" /><h3 className="font-bold text-lg text-gray-800">{tHeader('specialOffers')}</h3>
                                 <p className="text-sm text-gray-600 my-2">Save up to 20% on combi deals and city passes!</p>
-                                <Link href="/search" className="mt-2 bg-red-500 text-white font-bold py-2 px-4 rounded-full hover:bg-red-600 text-sm">View Deals</Link>
+                                <Link href="/search" className="mt-2 bg-red-500 text-white font-bold py-2 px-4 rounded-full hover:bg-red-600 text-sm">{tHeader('deals')}</Link>
                             </div>
                         </div>
                     </div>
@@ -158,6 +159,7 @@ MegaMenu.displayName = 'MegaMenu';
 
 
 const UserMenu: FC<{ user: any; onLogout: () => void; }> = ({ user, onLogout }) => {
+  const tHeader = useTranslations('header');
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -204,21 +206,21 @@ const UserMenu: FC<{ user: any; onLogout: () => void; }> = ({ user, onLogout }) 
                 className="flex items-center gap-3 px-4 py-2 text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <User size={16} />
-                <span>My Profile</span>
+                <span>{tHeader('myProfile')}</span>
               </Link>
               <Link
                 href="/user/bookings"
                 className="flex items-center gap-3 px-4 py-2 text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <Calendar size={16} />
-                <span>My Bookings</span>
+                <span>{tHeader('myBookings')}</span>
               </Link>
               <Link
                 href="/user/favorites"
                 className="flex items-center gap-3 px-4 py-2 text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <Star size={16} />
-                <span>Favorites</span>
+                <span>{tHeader('favorites')}</span>
               </Link>
             </div>
 
@@ -228,7 +230,7 @@ const UserMenu: FC<{ user: any; onLogout: () => void; }> = ({ user, onLogout }) 
                 className="flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors w-full text-start"
               >
                 <LogOut size={16} />
-                <span>Sign Out</span>
+                <span>{tHeader('signOut')}</span>
               </button>
             </div>
           </motion.div>
@@ -239,6 +241,8 @@ const UserMenu: FC<{ user: any; onLogout: () => void; }> = ({ user, onLogout }) 
 };
 
 const MobileMenu: FC<{ isOpen: boolean; onClose: () => void; onOpenSearch: () => void; onOpenAuth: (state: 'login' | 'signup') => void; destinations: Destination[]; categories: Category[]; tenantId?: string; }> = React.memo(({ isOpen, onClose, onOpenSearch, onOpenAuth: _onOpenAuth, destinations, categories, tenantId }) => {
+  const ui = useTranslations('ui');
+  const tHeader = useTranslations('header');
   const menuRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuth();
   const { getLogo, getSiteName } = useTenant();
@@ -376,7 +380,7 @@ const MobileMenu: FC<{ isOpen: boolean; onClose: () => void; onOpenSearch: () =>
                 </button>
 
                 <div>
-                  <h3 className="font-bold text-lg text-slate-800 mb-4">Destinations</h3>
+                  <h3 className="font-bold text-lg text-slate-800 mb-4">{tHeader('destinations')}</h3>
                   <div className="space-y-2">
                     {effectiveDestinations.map(dest => (
                       <a key={dest._id} href={getTenantDestinationHref(dest)} className="block py-2 text-slate-700 hover:text-red-500" onClick={onClose}>
@@ -387,7 +391,7 @@ const MobileMenu: FC<{ isOpen: boolean; onClose: () => void; onOpenSearch: () =>
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-lg text-slate-800 mb-4">Activities</h3>
+                  <h3 className="font-bold text-lg text-slate-800 mb-4">{tHeader('activities')}</h3>
                   <div className="space-y-2">
                     {effectiveCategories.map(activity => {
                       const Icon = activityIcons[activity.slug] || Ticket;
@@ -403,7 +407,7 @@ const MobileMenu: FC<{ isOpen: boolean; onClose: () => void; onOpenSearch: () =>
               </div>
 
               <div className="flex items-center justify-between px-6 pt-5">
-                <span className="font-semibold text-slate-700">Appearance</span>
+                <span className="font-semibold text-slate-700">{ui('appearance')}</span>
                 <ThemeToggle />
               </div>
               <div className="p-6 border-t">
@@ -535,6 +539,7 @@ function TourHits({
 
 // Mobile Inline Search Component
 const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.memo(({ isOpen, onClose }) => {
+  const ui = useTranslations('ui');
   const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const { tenant, getSiteName } = useTenant();
@@ -596,7 +601,7 @@ const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.m
                   <button
                     onClick={onClose}
                     className="absolute end-4 top-1/2 transform -translate-y-1/2 p-2 hover:bg-gray-100 rounded-full transition-colors"
-                    aria-label="Close search"
+                    aria-label={ui('closeSearch')}
                   >
                     <X className="w-5 h-5 text-gray-400" />
                   </button>
@@ -680,6 +685,8 @@ HeaderSearchBar.displayName = 'HeaderSearchBar';
 // --- MAIN HEADER COMPONENT (EXPORTED) ---
 // =================================================================
 export default function Header({ startSolid = false }: { startSolid?: boolean; }) {
+  const ui = useTranslations('ui');
+  const tHeader = useTranslations('header');
   const [isMegaMenuOpen, setMegaMenuOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -770,7 +777,7 @@ const linkHoverColor = 'hover:text-red-500';
                     </Link>
                     <nav className="hidden md:flex items-center relative">
                         <button onClick={handleMegaMenuToggle} className={`${headerText} ${linkHoverColor} flex items-center gap-1 font-semibold group text-sm lg:text-base`}>
-                            <span>EXPLORE</span>
+                            <span>{tHeader('explore')}</span>
                             <motion.div animate={{ rotate: isMegaMenuOpen ? 180 : 0 }} transition={{ duration: 0.3 }}><ChevronDown size={20} /></motion.div>
                         </button>
                     </nav>
@@ -785,7 +792,7 @@ const linkHoverColor = 'hover:text-red-500';
                       isTransparent={isTransparent}
                     />
                     <ThemeToggle transparent={isTransparent} className="hidden md:inline-flex" />
-                    <button onClick={openWishlistSidebar} className="relative group p-2" aria-label="View your wishlist">
+                    <button onClick={openWishlistSidebar} className="relative group p-2" aria-label={ui('wishlist')}>
                         <Star size={24} className={`${headerText} ${linkHoverColor}`} />
                         {wishlist.length > 0 && (
                             <span className="absolute -top-2 -end-2 bg-red-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center font-bold border-2 border-white">
@@ -798,7 +805,7 @@ const linkHoverColor = 'hover:text-red-500';
                         {totalItems > 0 && <span className="absolute -top-2 -end-2 bg-red-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center font-bold border-2 border-white">{totalItems}</span>}
                     </button>
 
-                    <button onClick={handleMobileSearchOpen} className={`${headerText} ${linkHoverColor} lg:hidden group p-2`} aria-label="Open search">
+                    <button onClick={handleMobileSearchOpen} className={`${headerText} ${linkHoverColor} lg:hidden group p-2`} aria-label={ui('openSearch')}>
                         <Search size={22} className="group-hover:text-red-500" />
                     </button>
 
@@ -822,7 +829,7 @@ const linkHoverColor = 'hover:text-red-500';
                       </div>
                     ))}
 
-                    <button onClick={handleMobileMenuOpen} className="md:hidden p-2" aria-label="Open menu">
+                    <button onClick={handleMobileMenuOpen} className="md:hidden p-2" aria-label={ui('openMenu')}>
                         <Menu size={24} className={`${headerText} ${linkHoverColor}`} />
                     </button>
                 </div>

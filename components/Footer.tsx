@@ -47,6 +47,7 @@ const cardPaymentMethods = [
 // --- FOOTER COMPONENT ---
 // =================================================================
 export default function Footer() {
+  const ui = useTranslations('ui');
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -486,7 +487,7 @@ export default function Footer() {
                   type="button"
                   onClick={() => setShowAppModal(false)}
                   className="absolute right-4 top-4 text-slate-400 transition-colors hover:text-slate-700"
-                  aria-label="Close"
+                  aria-label={ui('close')}
                 >
                   <X size={20} />
                 </button>
@@ -694,7 +695,7 @@ export default function Footer() {
                     type="button"
                     onClick={openChatbot}
                     className="text-sm font-semibold text-slate-900 transition-colors cursor-pointer text-start hover:text-[var(--primary-color)]"
-                    aria-label="Open chat"
+                    aria-label={ui('openChat')}
                   >
                     {t('footer.chatWithUs')}
                   </button>
@@ -751,7 +752,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-[var(--primary-light)] text-[var(--primary-color)] transition-colors hover:bg-[var(--primary-color)] hover:text-white"
-                    aria-label={`Follow us on social media`}
+                    aria-label={ui('followUs')}
                   >
                     <Icon size={18} />
                   </a>

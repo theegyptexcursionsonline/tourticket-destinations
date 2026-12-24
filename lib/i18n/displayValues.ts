@@ -11,6 +11,9 @@ type Forms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 const LABEL_PREFIX = /^\s*duration\s*[:\-–]?\s*/i;
 const UNIT_PATTERN = /^\s*(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|days?|stunden?|std\.?|minuten?|tage?)\s*$/i;
 
+// "5-6 hours", "2 to 3 days": the second figure decides the plural form.
+const RANGE_PATTERN = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|to|bis)\s*(\d+(?:[.,]\d+)?\s*\S+)\s*$/i;
+
 const FORMS: Record<string, Record<Unit, Forms>> = {
   en: {
     hour: { one: '{n} hour', other: '{n} hours' },
@@ -47,6 +50,13 @@ const FORMS: Record<string, Record<Unit, Forms>> = {
 export function formatDuration(raw: string | null | undefined, locale: string): string {
   if (!raw) return '';
   const unlabelled = raw.replace(LABEL_PREFIX, '');
+  const range = RANGE_PATTERN.exec(unlabelled);
+  if (range && UNIT_PATTERN.test(range[2]) && Number(range[1].replace(',', '.')) > 0) {
+    const upper = formatDuration(range[2], locale);
+    const lower = new Intl.NumberFormat(locale === 'ar' ? 'en' : locale, { maximumFractionDigits: 2 }).format(Number(range[1].replace(',', '.')));
+    // Arabic writes "two hours" as one word, so a range up to two keeps its figures.
+    return /\d/.test(upper) ? upper.replace(/\d+(?:[.,]\d+)?/, (figure) => `${lower}-${figure}`) : unlabelled;
+  }
   const match = UNIT_PATTERN.exec(unlabelled);
   if (!match) return unlabelled;
   const amount = Number(match[1].replace(',', '.'));

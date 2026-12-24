@@ -61,7 +61,7 @@ describe('typed durations and guide languages in the page language', () => {
   });
 
   it('operator text that is not a plain duration is shown as written', () => {
-    expect(formatDuration('2 - 5 hours', 'ru')).toBe('2 - 5 hours');
+    expect(formatDuration('2 hours or more', 'ru')).toBe('2 hours or more');
     expect(formatDuration('Ganztägig', 'ru')).toBe('Ganztägig');
     expect(formatDuration('', 'ru')).toBe('');
   });

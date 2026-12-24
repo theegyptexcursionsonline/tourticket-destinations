@@ -1,6 +1,7 @@
 // components/RelatedInterests.tsx
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
@@ -149,6 +150,7 @@ const getIconForInterest = (name: string, _slug: string) => {
 };
 
 const InterestCard = ({ interest }: { interest: Interest }) => {
+  const ui = useTranslations('ui');
   const linkUrl =
     interest.type === 'attraction' ? `/attraction/${interest.slug}` : `/interests/${interest.slug}`;
   const fallbackImageUrl = getInterestImage(interest.name);
@@ -162,7 +164,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
   return (
     <Link
       href={linkUrl}
-      aria-label={`Open ${interest.name}`}
+      aria-label={ui('openItem', { name: interest.name })}
       className="group relative block overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
     >
       {/* Image Container */}
@@ -202,7 +204,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
                   : 'bg-blue-100 text-blue-700'
               }`}
             >
-              {interest.type === 'attraction' ? 'Attraction' : 'Category'}
+              {ui(interest.type === 'attraction' ? 'attraction' : 'category')}
             </span>
           </div>
 
@@ -210,7 +212,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
             {interest.name}
           </h3>
           <p className="text-sm text-slate-700 font-medium">
-            {interest.products} {interest.products === 1 ? 'experience' : 'experiences'}
+            {ui('experienceCount', { count: interest.products })}
           </p>
         </div>
       </div>
@@ -230,9 +232,10 @@ const RelatedInterests: React.FC<RelatedInterestsProps> = ({
   initialInterests,
   currentSlug,
   limit = 6,
-  title = 'Explore More Interests',
-  subtitle = 'Discover other amazing experiences you might enjoy',
+  title,
+  subtitle,
 }) => {
+  const ui = useTranslations('ui');
   const [interests, setInterests] = useState<Interest[]>([]);
   const [loading, setLoading] = useState(!initialInterests);
   const { tenant } = useTenant();
@@ -332,12 +335,12 @@ const RelatedInterests: React.FC<RelatedInterestsProps> = ({
         >
           <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
             <Sparkles className="w-4 h-4" />
-            Related Interests
+            {ui('relatedTitle')}
           </div>
           <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
-            {title}
+            {title ?? ui('relatedTitle')}
           </h2>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">{subtitle}</p>
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">{subtitle ?? ui('relatedText')}</p>
         </motion.div>
 
         {/* Grid */}
@@ -366,7 +369,7 @@ const RelatedInterests: React.FC<RelatedInterestsProps> = ({
             href="/interests"
             className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
           >
-            View All Interests
+            {ui('viewAllInterests')}
             <ArrowRight className="w-5 h-5" />
           </Link>
         </motion.div>
