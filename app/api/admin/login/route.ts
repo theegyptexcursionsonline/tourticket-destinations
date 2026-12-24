@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
       const updatedUser = await User.findOneAndUpdate(
         { _id: user._id },
         { $inc: { failedLoginAttempts: 1 } },
-        { new: true, select: '+failedLoginAttempts' },
+        { returnDocument: 'after', select: '+failedLoginAttempts' },
       );
       const updatedAttempts = updatedUser?.failedLoginAttempts
         ?? (user.failedLoginAttempts || 0) + 1;
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
         const updatedUser = await User.findOneAndUpdate(
           { _id: user._id },
           { $inc: { failedLoginAttempts: 1 } },
-          { new: true, select: '+failedLoginAttempts' },
+          { returnDocument: 'after', select: '+failedLoginAttempts' },
         );
         const updatedAttempts = updatedUser?.failedLoginAttempts
           ?? (user.failedLoginAttempts || 0) + 1;

@@ -285,7 +285,7 @@ CategorySchema.index({ tenantId: 1, featured: 1, isPublished: 1 });
 CategorySchema.index({ tenantId: 1, order: 1 });
 
 // Pre-save middleware
-CategorySchema.pre('save', function(next) {
+CategorySchema.pre('save', function() {
   // Auto-generate slug from name if not provided
   if (this.isModified('name') && !this.isModified('slug')) {
     this.slug = this.name
@@ -305,8 +305,6 @@ CategorySchema.pre('save', function(next) {
   if (!this.metaDescription && this.description) {
     this.metaDescription = this.description.length > 160 ? this.description.substring(0, 157) + '...' : this.description;
   }
-  
-  next();
 });
 
 // Post-save hook to sync to Algolia

@@ -1,5 +1,6 @@
 // app/api/interests/[slug]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
+import type { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import Category from '@/lib/models/Category';
 import Tour from '@/lib/models/Tour';

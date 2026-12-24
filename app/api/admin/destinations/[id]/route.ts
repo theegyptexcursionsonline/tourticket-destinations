@@ -95,7 +95,7 @@ async function PUTHandler(
       const restored = await Destination.findOneAndUpdate(
         { _id: id, tenantId: targetTenantId },
         { $set: { archivedAt: null, archivedBy: null, isPublished: false } },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (!restored) {
         return NextResponse.json({ success: false, error: 'Destination not found' }, { status: 404 });
@@ -223,7 +223,7 @@ async function PUTHandler(
       findFilter,
       updateData,
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         context: 'query'
       }
@@ -303,7 +303,7 @@ async function DELETEHandler(
     const destination = await Destination.findOneAndUpdate(
       deleteFilter,
       { $set: { isPublished: false, archivedAt: new Date(), archivedBy: auth.userId ?? null } },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!destination) {

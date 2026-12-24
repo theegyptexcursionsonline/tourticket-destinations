@@ -168,7 +168,7 @@ describe('POST /api/checkout/create-checkout-session', () => {
         }),
         $setOnInsert: expect.objectContaining({ paymentExperience: 'hosted' }),
       }),
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
   });
 

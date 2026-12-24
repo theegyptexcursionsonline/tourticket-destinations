@@ -1,4 +1,5 @@
 // app/search/page.tsx
+import { pageWords } from '@/lib/seo/pageWords';
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import SearchClient from './SearchClient';
@@ -27,12 +28,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('search', tenant.name);
       return {
-        title: `Search Tours & Activities | ${tenant.name}`,
-        description: `Search and filter through our extensive collection of tours and experiences. Find your perfect adventure with ${tenant.name}.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Search Tours & Activities | ${tenant.name}`,
-          description: 'Search and filter through our extensive collection of tours and experiences.',
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
           images: [tenant.seo.ogImage],

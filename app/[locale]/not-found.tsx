@@ -1,7 +1,9 @@
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 
 export default async function NotFoundPage() {
+  const t = await getTranslations('sitePages');
   // Get tenant info for branding
   let siteName = 'our team';
   try {
@@ -51,13 +53,10 @@ export default async function NotFoundPage() {
           404
         </h1>
         <p className="text-2xl md:text-3xl font-bold mt-4">
-          Looks like you&apos;re off the beaten path.
+          {t('notFoundTitle')}
         </p>
         <p className="text-gray-500 mt-4 mb-8 text-md md:text-lg">
-          The travel itinerary you&apos;re looking for might be on a secret expedition,
-          or perhaps it never existed. Don&apos;t worry! The{' '}
-          <span className="font-semibold text-gray-700">{siteName}</span> crew
-          is here to get you back on track.
+          {t('notFoundText', { brand: siteName })}
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -65,13 +64,13 @@ export default async function NotFoundPage() {
             href="/"
             className="w-full sm:w-auto inline-block px-8 py-3 text-lg font-semibold text-white bg-[var(--primary-color,#dc2626)] rounded-md shadow-lg transform hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--primary-color,#dc2626)] transition-all duration-300 ease-in-out"
           >
-            Back to Homepage
+            {t('backHome')}
           </Link>
           <Link
             href="/tours"
             className="w-full sm:w-auto inline-block px-8 py-3 text-lg font-semibold text-[var(--primary-color,#dc2626)] bg-transparent border-2 border-[var(--primary-color,#dc2626)] rounded-md transform hover:scale-105 hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--primary-color,#dc2626)] transition-all duration-300 ease-in-out"
           >
-            Explore All Tours
+            {t('allTours')}
           </Link>
         </div>
       </div>

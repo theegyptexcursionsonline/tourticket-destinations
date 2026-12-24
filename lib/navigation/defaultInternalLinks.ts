@@ -1,4 +1,4 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 import AttractionPage from "@/lib/models/AttractionPage";
 import Category from "@/lib/models/Category";
 import Destination from "@/lib/models/Destination";
@@ -50,7 +50,7 @@ function items(
 }
 
 export async function buildDefaultInternalLinks(
-  tenantFilter: FilterQuery<unknown>,
+  tenantFilter: QueryFilter<unknown>,
 ): Promise<InternalLinkBlockValue> {
   const [destinations, categories, attractionPages, categoryPages, tours] =
     await Promise.all([

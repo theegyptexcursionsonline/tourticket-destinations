@@ -524,8 +524,8 @@ export async function autoTranslateTour(tourId: string): Promise<void> {
   const tour = await Tour.findById(tourId).lean();
   if (!tour) throw new Error('Tour not found');
 
-  const fields = extractFields(tour as Record<string, unknown>, tourTranslationFields);
-  const structuredContent = extractStructuredTourContent(tour as Record<string, unknown>);
+  const fields = extractFields(tour as unknown as Record<string, unknown>, tourTranslationFields);
+  const structuredContent = extractStructuredTourContent(tour as unknown as Record<string, unknown>);
   const translations = await translateLocalesSettled(
     (locale) => translateTourContentForLocale(fields, structuredContent, locale)
   );
@@ -584,8 +584,8 @@ export async function autoTranslateAttractionPage(pageId: string): Promise<void>
   const page = await AttractionPage.findById(pageId).lean();
   if (!page) throw new Error('Page not found');
 
-  const fields = extractFields(page as Record<string, unknown>, attractionPageTranslationFields);
-  const structured = extractStructuredSpecContent(page as Record<string, unknown>, attractionPageStructuredFields);
+  const fields = extractFields(page as unknown as Record<string, unknown>, attractionPageTranslationFields);
+  const structured = extractStructuredSpecContent(page as unknown as Record<string, unknown>, attractionPageStructuredFields);
   const translations = await translateLocalesSettled(async (locale) => {
     const [flat, blocks] = await Promise.all([
       translateEntityFieldsForLocale(fields, attractionPageTranslationFields, 'landing page', locale),

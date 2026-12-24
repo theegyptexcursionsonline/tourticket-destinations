@@ -174,6 +174,7 @@ describe('tenant-scoped durable pricing search projection', () => {
     expect(mockUpdateOne).toHaveBeenCalledWith(
       expect.objectContaining({ _id: 'tour-1', tenantId: 'brand-a' }),
       [expect.objectContaining({ $set: expect.objectContaining({ pricingSearchProjections: expect.any(Object) }) })],
+      { updatePipeline: true },
     );
     errorSpy.mockRestore();
   });

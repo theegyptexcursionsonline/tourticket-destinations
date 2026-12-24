@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
     const rawBlog = await Blog.findOne(buildStrictTenantQuery({ slug, status: 'published' }, tenantId)).lean();
 
     if (!rawBlog) return { title: 'Blog Post Not Found' };
-    const blog = localizeBlogRecord(rawBlog as Record<string, unknown>, locale) as typeof rawBlog;
+    const blog = localizeBlogRecord(rawBlog as unknown as Record<string, unknown>, locale) as unknown as typeof rawBlog;
 
     return {
       title: blog.metaTitle || `${blog.title} | ${siteName}`,

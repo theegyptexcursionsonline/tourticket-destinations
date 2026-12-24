@@ -359,7 +359,7 @@ async function seedOne(post: PostSeed, index: number) {
   await Blog.findOneAndUpdate(
     { tenantId: TENANT_ID, slug: post.slug },
     { $set: doc },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
 }
 

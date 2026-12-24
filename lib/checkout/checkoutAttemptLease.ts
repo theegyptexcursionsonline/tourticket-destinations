@@ -35,7 +35,7 @@ export async function acquireCheckoutAttemptLease(
         $set: { leaseToken, leaseExpiresAt: new Date(now.getTime() + CHECKOUT_ATTEMPT_LEASE_MS) },
         $setOnInsert: { tenantId, checkoutAttemptId },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     ).lean<{ leaseToken?: string } | null>();
     return lease?.leaseToken === leaseToken ? leaseToken : null;
   } catch (error) {

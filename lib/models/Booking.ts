@@ -2,20 +2,35 @@
  
 import mongoose, { Document, Schema, Model } from 'mongoose';
 
+export type BookingStatus =
+  | 'Confirmed'
+  | 'Pending'
+  | 'Completed'
+  | 'Cancelled'
+  | 'Refunded'
+  | 'Partial Refunded'
+  // Backward compatibility if any records stored codes
+  | 'confirmed'
+  | 'pending'
+  | 'completed'
+  | 'cancelled'
+  | 'refunded'
+  | 'partial_refunded';
+
 export interface IBooking extends Document {
   // Multi-tenant support
   tenantId: string;
   
   bookingReference: string;
-  tour: mongoose.Schema.Types.ObjectId;
-  user: mongoose.Schema.Types.ObjectId;
+  tour: mongoose.Types.ObjectId;
+  user: mongoose.Types.ObjectId;
   // Booking source tracking
   source?: 'online' | 'manual' | 'app';
-  createdBy?: mongoose.Schema.Types.ObjectId; // Admin user who created manual booking
+  createdBy?: mongoose.Types.ObjectId; // Admin user who created manual booking
 
   // Customer contact (snapshot at booking time; user profile may change)
-  customerPhone?: string;
-  customerCountry?: string;
+  customerPhone?: string | null;
+  customerCountry?: string | null;
 
   date: Date;
   dateString?: string; // YYYY-MM-DD format - timezone-safe for display
@@ -24,20 +39,7 @@ export interface IBooking extends Document {
   totalPrice: number;
   /** ISO-4217 currency frozen with the booking; legacy rows may omit it. */
   currency?: string;
-  status:
-    | 'Confirmed'
-    | 'Pending'
-    | 'Completed'
-    | 'Cancelled'
-    | 'Refunded'
-    | 'Partial Refunded'
-    // Backward compatibility if any records stored codes
-    | 'confirmed'
-    | 'pending'
-    | 'completed'
-    | 'cancelled'
-    | 'refunded'
-    | 'partial_refunded';
+  status: BookingStatus;
   paymentId?: string;
   paymentItemIndex?: number;
   confirmationSentAt?: Date;
@@ -50,6 +52,12 @@ export interface IBooking extends Document {
   paymentMethod?: string;
   paymentStatus?: 'paid' | 'pending' | 'pay_on_arrival';
   amountPaid?: number;
+  /** When the provider reported the payment as settled. */
+  paymentConfirmedAt?: Date;
+  paymentConfirmedBy?: string;
+  /** Discount applied to this line at checkout. */
+  discountCode?: string;
+  discountAmount?: number;
   specialRequests?: string;
   emergencyContact?: string;
   hotelPickupDetails?: string;
@@ -243,6 +251,10 @@ const BookingSchema: Schema<IBooking> = new Schema({
     required: true,
     min: 0,
   },
+  paymentConfirmedAt: { type: Date },
+  paymentConfirmedBy: { type: String, trim: true, maxlength: 255 },
+  discountCode: { type: String, maxlength: 50 },
+  discountAmount: { type: Number, min: 0 },
   currency: {
     type: String,
     uppercase: true,

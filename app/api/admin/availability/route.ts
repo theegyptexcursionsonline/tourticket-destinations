@@ -1,6 +1,7 @@
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/availability/route.ts
 import { NextRequest, NextResponse } from 'next/server';
+import type { Types } from 'mongoose';
 import { revalidatePath } from 'next/cache';
 import dbConnect from '@/lib/dbConnect';
 import Availability from '@/lib/models/Availability';
@@ -255,7 +256,7 @@ async function POSTHandler(request: NextRequest) {
         tenantId,
         notes: notes || '',
       },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
 
     // Mirror legacy tour-level stopSale boolean into StopSale model (all options)

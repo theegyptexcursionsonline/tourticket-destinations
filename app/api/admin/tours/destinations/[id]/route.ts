@@ -36,7 +36,7 @@ async function PUTHandler(
       { _id: id, tenantId },
       data, 
       { 
-        new: true, 
+        returnDocument: 'after', 
         runValidators: true 
       }
     );

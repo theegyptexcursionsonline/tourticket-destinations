@@ -66,7 +66,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<Pa
         userName: review.userName, // Keep existing userName
         userEmail: review.userEmail // Keep existing userEmail
       },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).populate('user', 'firstName lastName name picture') as any;
 
     if (!updatedReview) {

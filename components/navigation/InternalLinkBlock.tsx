@@ -3,13 +3,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { LocalizedInternalLinkBlock } from '@/lib/navigation/internalLinks';
+
+// The titles a block gets when staff have not written their own; staff wording is never replaced.
+const DEFAULT_TITLES: Record<string, 'destinations' | 'topCategories' | 'popularAttractions' | 'topAttractions' | 'toursInEgypt' | 'thingsToDo'> = {
+  Destinations: 'destinations',
+  'Top attraction categories': 'topCategories',
+  'Popular attractions': 'popularAttractions',
+  'Top Attractions in Egypt': 'topAttractions',
+  'Tours in Egypt': 'toursInEgypt',
+  'Things to do in Egypt': 'thingsToDo',
+};
 
 const cache = new Map<string, LocalizedInternalLinkBlock | null>();
 
 export default function InternalLinkBlock() {
   const locale = useLocale();
+  const t = useTranslations('sitePages');
   const [block, setBlock] = useState<LocalizedInternalLinkBlock | null>(() => cache.get(locale) || null);
   const [activeId, setActiveId] = useState('');
 
@@ -46,15 +57,15 @@ export default function InternalLinkBlock() {
       <div className="container mx-auto px-4 py-8 sm:py-10">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">Discover more</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">{t('discoverMore')}</p>
             <h2 id="internal-links-heading" className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {block.heading || 'Explore Egypt'}
+              {!block.heading || block.heading === 'Explore Egypt' ? t('exploreEgypt') : block.heading}
             </h2>
           </div>
         </div>
 
         <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div role="tablist" aria-label="Explore links" className="flex min-w-max gap-2">
+          <div role="tablist" aria-label={t('discoverMore')} className="flex min-w-max gap-2">
             {block.groups.map((group) => (
               <button
                 key={group.id}
@@ -68,7 +79,7 @@ export default function InternalLinkBlock() {
                     : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500 hover:text-slate-950'
                 }`}
               >
-                {group.title}
+                {DEFAULT_TITLES[group.title] ? t(DEFAULT_TITLES[group.title]) : group.title}
               </button>
             ))}
           </div>

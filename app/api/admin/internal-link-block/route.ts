@@ -75,7 +75,7 @@ async function PUTHandler(request: NextRequest) {
       { tenantId },
       { $set: { ...value, tenantId } },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,

@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import React from 'react';
 import { Metadata } from 'next';
 import dbConnect from '@/lib/dbConnect';
@@ -21,12 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   
   const siteName = tenantConfig?.name || 'Egypt Excursions Online';
   
+  const words = await pageWords('destinations', siteName);
   return {
-    title: `All Destinations | ${siteName}`,
-    description: `Explore amazing destinations. Discover tours and activities with ${siteName}.`,
+    title: words.title,
+    description: words.description,
     openGraph: {
-      title: `All Destinations | ${siteName}`,
-      description: `Explore amazing destinations with ${siteName}.`,
+      title: words.shareTitle,
+      description: words.description,
       type: 'website',
     },
   };

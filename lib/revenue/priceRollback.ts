@@ -88,7 +88,7 @@ export async function rollbackPriceExecution(
         $set: commonSet,
         $push: { events: { type: 'rollback_started', at: now.toISOString() } },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean<IRevenuePriceExecution | null>();
   } else {
     claimed = await RevenuePriceExecution.findOneAndUpdate(
@@ -107,7 +107,7 @@ export async function rollbackPriceExecution(
         $set: commonSet,
         $push: { events: { type: 'rollback_resumed', at: now.toISOString() } },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean<IRevenuePriceExecution | null>();
   }
 
@@ -145,7 +145,7 @@ export async function rollbackPriceExecution(
         revertedAt: new Date(),
       },
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean<{ prices: GuestPrices; version: number; executionId: string } | null>();
 
   let recovered = false;
@@ -170,7 +170,7 @@ export async function rollbackPriceExecution(
       $unset: { rollbackClaimToken: 1, rollbackClaimExpiresAt: 1, ...(updated ? { rollbackFailureReason: 1 } : {}) },
       $push: { events: { type: state, recovered, reason: failureReason, at: new Date().toISOString() } },
     },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean<IRevenuePriceExecution | null>();
   if (!finalized) return latestResult(claimed._id);
   return updated

@@ -47,7 +47,7 @@ async function PUTHandler(
       updateFilter,
       data,
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true
       }
     );

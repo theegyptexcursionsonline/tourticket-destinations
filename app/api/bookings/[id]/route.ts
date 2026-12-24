@@ -1,4 +1,5 @@
 // app/api/bookings/[id]/route.ts
+import { isRecordId } from '@/lib/utils/recordId';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
@@ -25,6 +26,9 @@ export async function GET(
     const userId = String(authentication.user._id);
 
     const { id } = await params;
+    if (!isRecordId(id)) {
+      return NextResponse.json({ success: false, message: 'A valid booking ID is required' }, { status: 400 });
+    }
 
     const booking = await Booking.findById(id)
       .populate({

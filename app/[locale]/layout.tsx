@@ -113,7 +113,8 @@ export async function generateMetadata({
         metadataBase,
         title: {
           default: tenantConfig.seo.defaultTitle,
-          template: `%s | ${tenantConfig.seo.titleSuffix}`,
+          // Some brands store the suffix with its own separator (" | Brand").
+          template: `%s | ${tenantConfig.seo.titleSuffix.replace(/^[\s|–-]+/, '') || tenantConfig.name}`,
         },
         description: tenantConfig.seo.defaultDescription,
         openGraph: {

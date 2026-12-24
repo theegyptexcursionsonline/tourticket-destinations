@@ -399,7 +399,7 @@ DestinationSchema.virtual('coordinateString').get(function() {
 });
 
 // Pre-save middleware to ensure slug is generated
-DestinationSchema.pre('save', function(next) {
+DestinationSchema.pre('save', function() {
   // Auto-generate slug from name if not provided
   if (this.isModified('name') && !this.isModified('slug')) {
     this.slug = this.name
@@ -409,8 +409,6 @@ DestinationSchema.pre('save', function(next) {
       .replace(/-+/g, '-')
       .trim();
   }
-  
-  next();
 });
 
 // Post-save hook to sync to Algolia

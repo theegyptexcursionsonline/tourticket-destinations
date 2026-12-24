@@ -109,6 +109,6 @@ describe('complete translation workflow', () => {
 
   it('keeps the English page picker deduplicated and free of German legacy rows', () => {
     const route = read('app/api/admin/pages/options/route.ts');
-    expect(route).toContain("localizeAndDedupeTours(tours as Array<Record<string, unknown>>, 'en')");
+    expect(route).toContain("localizeAndDedupeTours(tours as unknown as Array<Record<string, unknown>>, 'en')");
   });
 });

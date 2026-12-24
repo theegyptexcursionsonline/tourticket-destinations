@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { MapPin, Search, X, Check, Building2, Navigation, Clock, Phone } from 'lucide-react';
 
 interface HotelPickupLocation {
@@ -15,6 +16,8 @@ interface HotelPickupMapProps {
   onLocationSelect: (location: HotelPickupLocation | null) => void;
   initialLocation?: HotelPickupLocation;
   tourLocation?: string;
+  /** What the guest typed when no suggestion was picked, so it still reaches the booking. */
+  onAddressTyped?: (address: string) => void;
 }
 
 declare global {
@@ -22,20 +25,22 @@ declare global {
     google: any;
     googleMapsScriptLoaded?: boolean;
     googleMapsCallback?: () => void;
+    gm_authFailure?: () => void;
   }
 }
 
 // Popular areas in Egypt for quick selection
 const POPULAR_AREAS = [
-  { name: 'Giza (Pyramids Area)', lat: 29.9792, lng: 31.1342 },
-  { name: 'Downtown Cairo', lat: 30.0444, lng: 31.2357 },
-  { name: 'Zamalek', lat: 30.0609, lng: 31.2194 },
-  { name: 'Nasr City', lat: 30.0511, lng: 31.3656 },
-  { name: 'Maadi', lat: 29.9602, lng: 31.2569 },
-  { name: 'Heliopolis', lat: 30.0866, lng: 31.3225 },
-];
+  { key: 'giza', name: 'Giza (Pyramids Area)', lat: 29.9792, lng: 31.1342 },
+  { key: 'downtown', name: 'Downtown Cairo', lat: 30.0444, lng: 31.2357 },
+  { key: 'zamalek', name: 'Zamalek', lat: 30.0609, lng: 31.2194 },
+  { key: 'nasrCity', name: 'Nasr City', lat: 30.0511, lng: 31.3656 },
+  { key: 'maadi', name: 'Maadi', lat: 29.9602, lng: 31.2569 },
+  { key: 'heliopolis', name: 'Heliopolis', lat: 30.0866, lng: 31.3225 },
+] as const;
 
-export default function HotelPickupMap({ onLocationSelect, initialLocation, tourLocation: _tourLocation = 'Cairo, Egypt' }: HotelPickupMapProps) {
+export default function HotelPickupMap({ onLocationSelect, initialLocation, tourLocation = '', onAddressTyped }: HotelPickupMapProps) {
+  const t = useTranslations('checkoutPickup');
   const [pickupOption, setPickupOption] = useState<'now' | 'later' | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialLocation?.address || '');
   const [selectedLocation, setSelectedLocation] = useState<HotelPickupLocation | null>(initialLocation || null);
@@ -56,6 +61,9 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
   const isInitializing = useRef(false);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // These areas are all in greater Cairo: a Red Sea or Upper Egypt trip never collects there.
+  const popularAreas = /cairo|kairo|giza|gizeh|gise|القاهرة|الجيزة|el cairo|le caire|каир|гиза/i.test(tourLocation) ? POPULAR_AREAS : [];
+
   const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
   // Load Google Maps script
@@ -65,6 +73,9 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
       setMapError(true);
       return;
     }
+
+    // Google calls this when it refuses the key; show our own message, not its grey box.
+    window.gm_authFailure = () => setMapError(true);
 
     if (window.google && window.google.maps) {
       setScriptLoaded(true);
@@ -204,6 +215,10 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
+    // Typing replaces an earlier pick; the words themselves are the pickup address until
+    // a suggestion is chosen (the map service may be unavailable).
+    setSelectedLocation(null);
+    onAddressTyped?.(value.trim());
 
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
@@ -270,7 +285,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
     );
   };
 
-  const handleQuickAreaSelect = (area: typeof POPULAR_AREAS[0]) => {
+  const handleQuickAreaSelect = (area: (typeof POPULAR_AREAS)[number]) => {
     const location: HotelPickupLocation = {
       address: area.name + ', Egypt',
       lat: area.lat,
@@ -303,7 +318,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
       {pickupOption === null && (
         <div className="space-y-3">
           <p className="text-base font-medium text-slate-800 mb-3">
-            Where should we pick you up?
+            {t('question')}
           </p>
 
           <button
@@ -316,8 +331,8 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 <MapPin className="text-red-600" size={20} />
               </div>
               <div>
-                <div className="font-semibold text-slate-900">Enter pickup location</div>
-                <div className="text-sm text-slate-500">Search for your hotel or address</div>
+                <div className="font-semibold text-slate-900">{t('enterTitle')}</div>
+                <div className="text-sm text-slate-500">{t('enterHint')}</div>
               </div>
             </div>
           </button>
@@ -332,8 +347,8 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 <Clock className="text-blue-600" size={20} />
               </div>
               <div>
-                <div className="font-semibold text-slate-900">I'll provide it later</div>
-                <div className="text-sm text-slate-500">We'll contact you before the tour</div>
+                <div className="font-semibold text-slate-900">{t('laterTitle')}</div>
+                <div className="text-sm text-slate-500">{t('laterHint')}</div>
               </div>
             </div>
           </button>
@@ -348,9 +363,9 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
               <Check className="text-white" size={16} />
             </div>
             <div className="flex-1">
-              <p className="font-medium text-blue-900">No problem!</p>
+              <p className="font-medium text-blue-900">{t('laterConfirmedTitle')}</p>
               <p className="text-sm text-blue-700 mt-1">
-                We'll contact you via WhatsApp or email 24 hours before your tour to confirm your pickup location.
+                {t('laterConfirmedText')}
               </p>
             </div>
             <button
@@ -358,7 +373,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
               onClick={() => setPickupOption(null)}
               className="text-blue-600 hover:text-blue-800 text-sm font-medium"
             >
-              Change
+              {t('change')}
             </button>
           </div>
         </div>
@@ -377,13 +392,14 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 onFocus={() => predictions.length > 0 && setShowPredictions(true)}
-                placeholder="Search hotel name or address..."
+                placeholder={t('searchPlaceholder')}
                 className="w-full ps-10 pe-10 py-3.5 bg-white border-2 border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all text-base"
               />
               {(searchQuery || selectedLocation) && (
                 <button
                   type="button"
                   onClick={handleClear}
+                  aria-label={t('clear')}
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
                 >
                   <X size={18} />
@@ -426,7 +442,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                   <Check className="text-white" size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-green-900">Pickup location set</p>
+                  <p className="font-medium text-green-900">{t('locationSet')}</p>
                   <p className="text-sm text-green-700 mt-0.5 break-words">
                     {selectedLocation.name || selectedLocation.address}
                   </p>
@@ -434,6 +450,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 <button
                   type="button"
                   onClick={handleClear}
+                  aria-label={t('clear')}
                   className="text-green-600 hover:text-green-800"
                 >
                   <X size={18} />
@@ -443,18 +460,18 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
           )}
 
           {/* Quick Select Areas - show when no location selected */}
-          {!selectedLocation && !showPredictions && (
+          {!selectedLocation && !showPredictions && popularAreas.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-slate-600">Popular areas:</p>
+              <p className="text-sm font-medium text-slate-600">{t('popularAreas')}</p>
               <div className="flex flex-wrap gap-2">
-                {POPULAR_AREAS.map((area) => (
+                {popularAreas.map((area) => (
                   <button
                     key={area.name}
                     type="button"
                     onClick={() => handleQuickAreaSelect(area)}
                     className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm rounded-full transition-colors"
                   >
-                    {area.name}
+                    {t(`areas.${area.key}`)}
                   </button>
                 ))}
               </div>
@@ -469,7 +486,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
                   <div className="text-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-2 border-red-600 border-t-transparent mx-auto mb-2"></div>
-                    <p className="text-sm text-slate-500">Loading map...</p>
+                    <p className="text-sm text-slate-500">{t('loadingMap')}</p>
                   </div>
                 </div>
               )}
@@ -477,7 +494,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
                 <div className="absolute bottom-3 start-3 end-3 bg-white/95 backdrop-blur-sm rounded-lg px-3 py-2 text-center">
                   <p className="text-xs text-slate-600">
                     <Navigation className="inline-block me-1" size={12} />
-                    Click on the map to select a location
+                    {t('mapHint')}
                   </p>
                 </div>
               )}
@@ -487,9 +504,9 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
               <div className="flex items-start gap-3">
                 <Phone className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
                 <div>
-                  <p className="font-medium text-amber-900">Map unavailable</p>
+                  <p className="font-medium text-amber-900">{t('mapUnavailable')}</p>
                   <p className="text-sm text-amber-700 mt-1">
-                    Please type your hotel name or address above, or choose "I'll provide it later" and we'll contact you.
+                    {t('mapUnavailableHint')}
                   </p>
                 </div>
               </div>
@@ -505,7 +522,7 @@ export default function HotelPickupMap({ onLocationSelect, initialLocation, tour
             }}
             className="text-sm text-slate-500 hover:text-slate-700 transition-colors"
           >
-            ← Choose different option
+            <span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {t('chooseDifferent')}
           </button>
         </div>
       )}

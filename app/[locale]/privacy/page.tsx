@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import PrivacyClientPage from './PrivacyClientPage';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
@@ -12,12 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
 
     if (tenant) {
+      const words = await pageWords('privacy', tenant.name);
       return {
-        title: `Privacy Policy | ${tenant.name}`,
-        description: `Read the privacy policy for ${tenant.name}. We are committed to protecting your personal data and ensuring a safe booking experience.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Privacy Policy | ${tenant.name}`,
-          description: `Our commitment to protecting your personal data.`,
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
         },

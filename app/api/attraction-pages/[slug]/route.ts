@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import AttractionPage from '@/lib/models/AttractionPage';
 import Category from '@/lib/models/Category';
@@ -42,7 +43,7 @@ export async function GET(
       resolveAttractionPageTours(page, tenantId),
       resolveLinkedPageCards(page, tenantId, locale),
     ]);
-    const tourIds = tours.map((tour) => tour._id);
+    const tourIds = tours.map((tour) => tour._id as Types.ObjectId);
     const [reviews, reviewStats] = tourIds.length > 0
       ? await Promise.all([
           Review.find({ tour: { $in: tourIds } })

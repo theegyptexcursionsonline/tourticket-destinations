@@ -3,6 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import StripePaymentForm from '@/components/StripePaymentForm';
 import type { AuthoritativePriceQuote } from '@/lib/cart/authoritativeCart';
 
+jest.mock('next-intl', () => jest.requireActual('@/test-support/realIntl').realIntl(() => 'en'));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ formatPrice: (price: number) => `$${price.toFixed(2)}`, selectedCurrency: { code: 'USD' } }),
+}));
 jest.mock('@stripe/stripe-js', () => ({ loadStripe: jest.fn(() => ({})) }));
 jest.mock('@stripe/react-stripe-js', () => ({
   Elements: ({ children }: { children: React.ReactNode }) => <>{children}</>,

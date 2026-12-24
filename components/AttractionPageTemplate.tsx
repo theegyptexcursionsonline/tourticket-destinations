@@ -498,7 +498,7 @@ export default function AttractionPageTemplate({ page, linkedPages = [] }: Attra
     breadcrumbLabel: page.breadcrumbLabel,
     parentPage: page.parentPage,
     rootLabel: 'Categories',
-    rootHref: '/categories',
+    rootHref: '/interests',
   });
 
   return (

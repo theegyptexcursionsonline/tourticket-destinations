@@ -1,3 +1,4 @@
+import { isRecordId } from '@/lib/utils/recordId';
 import { futureCatalogueTimes, DepartureConfigurationError } from '@/lib/bookings/departureAdmission';
 // app/api/availability/[tourId]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
@@ -20,8 +21,11 @@ function toDateKey(d: Date) {
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ tourId: string }> }) {
   try {
-    await dbConnect();
     const { tourId } = await params;
+    if (!isRecordId(tourId)) {
+      return NextResponse.json({ success: false, error: 'A valid tour ID is required' }, { status: 400 });
+    }
+    await dbConnect();
 
     const { searchParams } = new URL(request.url);
     const tenantId = (searchParams.get('tenantId') || (await getTenantFromRequest()) || 'default').trim();

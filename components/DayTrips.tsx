@@ -1,6 +1,7 @@
 // components/DayTrips.tsx
 'use client';
 
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useRef, useState, useEffect } from 'react';
 import { Star, ChevronLeft, ChevronRight, Heart, ShoppingCart, Image as ImageIcon } from 'lucide-react';
 import BookingSidebar from '@/components/BookingSidebar';
@@ -72,6 +73,8 @@ const DayTripCard = ({
   trip: Tour;
   onAddToCartClick: (trip: Tour) => void;
 }) => {
+  const tPages = useTranslations('sitePages');
+  const locale = useLocale();
   const { formatPrice } = useSettings();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const tourIsWishlisted = isWishlisted(trip._id || '');
@@ -135,7 +138,7 @@ const DayTripCard = ({
         </h3>
         
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          {trip.duration || 'Duration not specified'}
+          {trip.duration ? formatDuration(trip.duration, locale) : tPages('durationUnknown')}
         </p>
         
         <div className="flex items-center mt-2 text-xs sm:text-sm">

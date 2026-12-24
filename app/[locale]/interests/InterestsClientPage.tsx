@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React, { useState, useMemo } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Tag, Search, Star } from 'lucide-react';
@@ -48,6 +49,7 @@ function getCategoryImage(category: CategoryWithCount): string {
 }
 
 const CategoryCard = ({ category }: { category: CategoryWithCount }) => {
+  const t = useTranslations('sitePages');
   const fallbackImage = getCategoryFallbackImage(category);
   const image = getCategoryImage(category);
 
@@ -66,7 +68,7 @@ const CategoryCard = ({ category }: { category: CategoryWithCount }) => {
         {category.featured && (
           <div className="absolute top-3 start-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-lg">
             <Star size={12} className="fill-current" />
-            Featured
+            {t('featured')}
           </div>
         )}
       </div>
@@ -84,7 +86,7 @@ const CategoryCard = ({ category }: { category: CategoryWithCount }) => {
         )}
         <div className="flex items-center text-sm text-slate-500 mt-2">
           <Tag size={14} className="me-1.5" />
-          <span>{category.tourCount} {category.tourCount === 1 ? 'experience' : 'experiences'} available</span>
+          <span>{t('experiences', { count: category.tourCount })}</span>
         </div>
       </div>
     </Link>
@@ -92,6 +94,7 @@ const CategoryCard = ({ category }: { category: CategoryWithCount }) => {
 };
 
 export default function InterestsClientPage({ categories }: InterestsClientPageProps) {
+  const t = useTranslations('sitePages');
   const [query, setQuery] = useState('');
 
   // Filter categories based on search query
@@ -110,10 +113,10 @@ export default function InterestsClientPage({ categories }: InterestsClientPageP
     <div className="container mx-auto px-4 py-12">
       <div className="text-center mb-12">
         <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
-          Explore All Categories & Interests
+          {t('interestsTitle')}
         </h1>
         <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-          Discover amazing tours and experiences organized by interest. From adventure activities to cultural experiences, find your perfect Egyptian adventure.
+          {t('interestsText')}
         </p>
 
         {/* Search Bar */}
@@ -124,7 +127,7 @@ export default function InterestsClientPage({ categories }: InterestsClientPageP
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search categories..."
+                placeholder={t('interestsSearch')}
                 className="w-full ps-14 md:ps-16 pe-4 py-4 text-sm md:text-base text-gray-900 placeholder:text-gray-400/70 placeholder:font-normal font-medium bg-transparent outline-none rounded-full relative z-10"
               />
               <div className="absolute start-4 md:start-5 top-1/2 transform -translate-y-1/2 z-10">
@@ -142,7 +145,7 @@ export default function InterestsClientPage({ categories }: InterestsClientPageP
               animate={{ opacity: 1, y: 0 }}
               className="mt-3 text-sm text-slate-600"
             >
-              Found {filteredCategories.length} {filteredCategories.length === 1 ? 'category' : 'categories'}
+              {t('interestsFound', { count: filteredCategories.length })}
             </motion.p>
           )}
         </div>
@@ -175,17 +178,17 @@ export default function InterestsClientPage({ categories }: InterestsClientPageP
           {query ? (
             <>
               <p className="text-slate-500 mb-4">
-                No categories found matching "{query}"
+                {t('interestsNoMatch', { query })}
               </p>
               <button
                 onClick={() => setQuery('')}
                 className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors"
               >
-                Clear Search
+                {t('clearSearch')}
               </button>
             </>
           ) : (
-            <p className="text-slate-500">No categories are currently available. Please check back later.</p>
+            <p className="text-slate-500">{t('interestsNone')}</p>
           )}
         </motion.div>
       )}

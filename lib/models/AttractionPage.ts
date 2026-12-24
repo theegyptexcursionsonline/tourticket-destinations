@@ -52,7 +52,7 @@ export interface IAttractionPage extends Document {
   // Page Type
   pageType: 'attraction' | 'category';
   pageTemplate?: PageTemplate;
-  categoryId?: mongoose.Schema.Types.ObjectId;
+  categoryId?: mongoose.Types.ObjectId;
   urlType?: UrlType;
   breadcrumbLabel?: string;
   parentPage?: { id?: string; slug: string; label: string; kind: 'destination' | 'attraction' | 'category' | 'category-2' | 'landing'; href?: string } | null;
@@ -172,8 +172,10 @@ const AttractionPageSchema: Schema<IAttractionPage> = new Schema({
     },
     validate: {
       validator: function(v: any) {
+        // Runs when a page document is validated, so `this` is the page.
+        const page = this as unknown as Pick<IAttractionPage, 'pageType'>;
         // If pageType is 'attraction', categoryId can be undefined/null
-        if (this.pageType === 'attraction') {
+        if (page.pageType === 'attraction') {
           return v === undefined || v === null || mongoose.Types.ObjectId.isValid(v);
         }
         // If pageType is 'category', categoryId is required and must be valid
@@ -328,7 +330,7 @@ AttractionPageSchema.index({ tenantId: 1, featured: 1, isPublished: 1 });
 AttractionPageSchema.index({ tenantId: 1, isPublished: 1 });
 
 // Pre-save middleware
-AttractionPageSchema.pre('save', function(next) {
+AttractionPageSchema.pre('save', function() {
   // Auto-generate slug from name if not provided
   if (this.isModified('title') && !this.isModified('slug')) {
     this.slug = this.title
@@ -348,8 +350,6 @@ AttractionPageSchema.pre('save', function(next) {
   if (!this.metaDescription && this.description) {
     this.metaDescription = this.description.length > 160 ? this.description.substring(0, 157) + '...' : this.description;
   }
-  
-  next();
 });
 
 // Static methods (with multi-tenant support)

@@ -482,7 +482,7 @@ describe('DayTripsSection', () => {
       }, { timeout: 2000 })
 
       // Should show default values
-      expect(screen.getByText('Duration not specified')).toBeInTheDocument()
+      expect(screen.getByText(/durationUnknown|Duration not specified|Dauer nicht angegeben/)).toBeInTheDocument()
       expect(screen.getByText('0.0')).toBeInTheDocument()
       // #2727: a tour with no price says so; it never advertises $0.00.
       expect(screen.getByText('price.onRequest')).toBeInTheDocument()

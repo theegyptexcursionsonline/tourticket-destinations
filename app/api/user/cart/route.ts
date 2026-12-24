@@ -177,7 +177,7 @@ export async function PUT(request: NextRequest) {
     const user = await User.findByIdAndUpdate(
       authResult.user!._id,
       { cart: cartItems },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('cart');
 
     if (!user) {
@@ -258,14 +258,14 @@ export async function POST(request: NextRequest) {
             [`cart.${existingIndex}`]: mergedCartItem,
           },
         },
-        { new: true }
+        { returnDocument: 'after' }
       ).select('cart');
     } else {
       // Add new item
       updatedUser = await User.findByIdAndUpdate(
         authResult.user!._id,
         { $push: { cart: cartItem } },
-        { new: true }
+        { returnDocument: 'after' }
       ).select('cart');
     }
 
@@ -310,14 +310,14 @@ export async function DELETE(request: NextRequest) {
       user = await User.findByIdAndUpdate(
         authResult.user!._id,
         { cart: [] },
-        { new: true }
+        { returnDocument: 'after' }
       ).select('cart');
     } else if (uniqueId) {
       // Remove specific item
       user = await User.findByIdAndUpdate(
         authResult.user!._id,
         { $pull: { cart: { uniqueId } } },
-        { new: true }
+        { returnDocument: 'after' }
       ).select('cart');
     } else {
       return NextResponse.json(

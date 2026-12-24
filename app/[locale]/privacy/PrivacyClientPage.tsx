@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React from "react";
 import Image from "next/image";
 
@@ -12,6 +13,7 @@ import Footer from "@/components/Footer";
 // Reusing this component to maintain consistent styling.
 // =================================================================
 function DarkHero() {
+  const t = useTranslations('sitePages');
   return (
     <div className="relative h-96 bg-slate-900 flex items-center justify-center text-white text-center px-4 overflow-hidden">
       <div className="absolute inset-0 z-0 opacity-20">
@@ -24,10 +26,10 @@ function DarkHero() {
       </div>
       <div className="relative z-10">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight">
-          Your Best Travel Buddy
+          {t('heroTitle')}
         </h1>
         <p className="mt-4 text-lg sm:text-xl max-w-2xl mx-auto opacity-80">
-          Discover hidden gems and unforgettable experiences with our expert guidance.
+          {t('heroText')}
         </p>
       </div>
     </div>

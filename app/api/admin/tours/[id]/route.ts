@@ -254,7 +254,7 @@ async function PUTHandler(
                 $or: [{ tenantId: scope }, { tenantIds: scope }] },
                 { $set: { bookingCutoffMinutes: body.bookingCutoffMinutes,
                     updatedBy: auditStamp({ id: auth.userId, name: auth.name, email: auth.email }) } },
-                { new: true, runValidators: true });
+                { returnDocument: 'after', runValidators: true });
             if (!saved) return NextResponse.json({ success: false, error: 'Tour not found' }, { status: 404 });
             revalidateTourStorefront();
             return NextResponse.json({ success: true, data: saved });
@@ -432,7 +432,7 @@ async function PUTHandler(
             updateFilter,
             { $set: body },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true,
                 upsert: false,
                 strict: false
@@ -560,7 +560,7 @@ async function DELETEHandler(
         const archivedTour = await Tour.findOneAndUpdate(
             archiveFilter,
             { $set: archivePatch },
-            { new: true },
+            { returnDocument: 'after' },
         );
 
         if (!archivedTour) {

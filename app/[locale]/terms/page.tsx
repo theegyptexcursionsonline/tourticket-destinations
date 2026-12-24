@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import TermsClientPage from './TermsClientPage';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
@@ -12,12 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
 
     if (tenant) {
+      const words = await pageWords('terms', tenant.name);
       return {
-        title: `Terms & Conditions | ${tenant.name}`,
-        description: `Read the terms and conditions for ${tenant.name}. Book with confidence knowing your rights and responsibilities.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Terms & Conditions | ${tenant.name}`,
-          description: `Terms and conditions for booking tours and excursions.`,
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
         },

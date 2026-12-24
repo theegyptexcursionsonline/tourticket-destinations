@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react';
 import SafeImage from '@/components/shared/SafeImage';
 import { Link } from '@/i18n/navigation';
@@ -1089,6 +1090,7 @@ interface TourPageClientProps {
 export default function TourPageClient({ tour, relatedTours, initialReviews = [], initialStopSaleDates }: TourPageClientProps) {
   const { formatPrice } = useSettings();
   const { tenant } = useTenant();
+  const locale = useLocale();
   const t = useTranslations('tour');
   const tCommon = useTranslations('common');
   const tWishlist = useTranslations('wishlist');
@@ -1361,7 +1363,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                       )}
                       <div className="flex items-center gap-1">
                         <Clock size={16} />
-                        <span>{tour.duration}</span>
+                        <span>{formatDuration(tour.duration, locale)}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <MapPin size={16} />
@@ -1491,7 +1493,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                             <h3 className="font-bold text-sm text-slate-800 mb-1 line-clamp-2">{relatedTour.title}</h3>
                             <div className="flex items-center gap-1 mb-1 text-xs text-slate-500">
                               <Clock size={12} />
-                              <span>{relatedTour.duration}</span>
+                              <span>{formatDuration(relatedTour.duration, locale)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-1">
@@ -1525,7 +1527,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                   <div className="space-y-4 mb-6">
                     <div className="flex items-center gap-3 text-slate-600">
                       <Clock size={20} className="text-red-500" />
-                      <span>{t('duration')}: {tour.duration}</span>
+                      <span>{t('duration')}: {formatDuration(tour.duration, locale)}</span>
                     </div>
                     {provableRating(tour.rating, reviews) && (
                       <div className="flex items-center gap-3 text-slate-600">

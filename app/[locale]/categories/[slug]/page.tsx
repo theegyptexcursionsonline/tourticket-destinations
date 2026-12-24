@@ -249,7 +249,7 @@ export async function renderCategoryPage(slug: string) {
         }))}
         breadcrumbs={[
           { name: 'Home', url: '/' },
-          { name: 'Categories', url: '/categories' },
+          { name: 'Categories', url: '/interests' },
           { name: (localizedCategory as any).name, url: `/categories/${slug}` },
         ]}
       />

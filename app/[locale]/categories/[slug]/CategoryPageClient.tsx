@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -501,7 +502,7 @@ const formatDurationSummary = (durations: string[], locale: string) => {
   }
 
   if (durations.length === 1) {
-    return durations[0];
+    return formatDuration(durations[0], locale);
   }
 
   const sorted = [...durations].sort((a, b) => {
@@ -510,7 +511,7 @@ const formatDurationSummary = (durations: string[], locale: string) => {
     return aValue - bValue;
   });
 
-  return `${sorted[0]} - ${sorted[sorted.length - 1]}`;
+  return `${formatDuration(sorted[0], locale)} - ${formatDuration(sorted[sorted.length - 1], locale)}`;
 };
 
 const buildOverviewParagraphs = ({ category }: { category: Category }) => {
@@ -987,7 +988,7 @@ const CategoryHeroSection = ({
     breadcrumbLabel: category.breadcrumbLabel,
     parentPage: category.parentPage,
     rootLabel: copy.categoriesRoot,
-    rootHref: '/categories',
+    rootHref: '/interests',
     homeLabel: copy.home,
   });
 
@@ -1047,6 +1048,7 @@ const TourCard = ({
   onAddToCartClick: (tour: Tour) => void;
   copy: CategoryPageCopy;
 }) => {
+  const locale = useLocale();
   const { formatPrice } = useSettings();
   const { tenantId } = useTenant();
   const displayedPrice = tourFromPrice(tour, tenantId)?.price ?? null;
@@ -1081,7 +1083,7 @@ const TourCard = ({
           </Link>
         </h3>
         <div className="flex items-center gap-4 text-sm text-slate-500 mb-3">
-          <div className="flex items-center gap-1"><Clock size={14} /><span>{tour.duration}</span></div>
+          <div className="flex items-center gap-1"><Clock size={14} /><span>{formatDuration(tour.duration, locale)}</span></div>
           <div className="flex items-center gap-1"><Star size={14} className="text-yellow-500 fill-current" /><span>{tour.rating}</span></div>
         </div>
         <div className="flex items-center justify-between mt-auto">

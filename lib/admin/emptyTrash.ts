@@ -44,10 +44,12 @@ export type TrashPurgeReport = {
 
 const TRASHED_FILTER = { archivedAt: { $ne: null } };
 
-const titleOf = (doc: Record<string, unknown>): string =>
+type TrashDoc = Record<string, unknown> & { _id: mongoose.Types.ObjectId };
+
+const titleOf = (doc: TrashDoc): string =>
   String(doc.title || doc.name || doc.slug || doc._id);
 
-async function inspectTour(doc: Record<string, unknown>): Promise<TrashPurgeVerdict> {
+async function inspectTour(doc: TrashDoc): Promise<TrashPurgeVerdict> {
   const id = String(doc._id);
   const bookings = await Booking.countDocuments({ tour: doc._id });
   return bookings > 0
@@ -55,7 +57,7 @@ async function inspectTour(doc: Record<string, unknown>): Promise<TrashPurgeVerd
     : { id, title: titleOf(doc), deletable: true };
 }
 
-async function inspectCategory(doc: Record<string, unknown>): Promise<TrashPurgeVerdict> {
+async function inspectCategory(doc: TrashDoc): Promise<TrashPurgeVerdict> {
   const id = String(doc._id);
   const [tours, pages] = await Promise.all([
     Tour.countDocuments({ category: doc._id }),
@@ -72,7 +74,7 @@ async function inspectCategory(doc: Record<string, unknown>): Promise<TrashPurge
   return { id, title: titleOf(doc), deletable: true };
 }
 
-async function inspectPage(doc: Record<string, unknown>): Promise<TrashPurgeVerdict> {
+async function inspectPage(doc: TrashDoc): Promise<TrashPurgeVerdict> {
   const id = String(doc._id);
   const [pages, tours] = await Promise.all([
     AttractionPage.countDocuments({ linkedPageIds: doc._id }),
@@ -96,7 +98,7 @@ const MODELS = {
   page: AttractionPage,
 } as const;
 
-const INSPECTORS: Record<TrashKind, (doc: Record<string, unknown>) => Promise<TrashPurgeVerdict>> = {
+const INSPECTORS: Record<TrashKind, (doc: TrashDoc) => Promise<TrashPurgeVerdict>> = {
   tour: inspectTour,
   category: inspectCategory,
   page: inspectPage,
@@ -118,7 +120,7 @@ export async function inspectTrash(
 ): Promise<TrashPurgeReport> {
   const model = MODELS[kind] as unknown as mongoose.Model<Record<string, unknown>>;
   const docs = await model.find(trashQuery(tenantId, ids)).select('_id title name slug').lean();
-  const verdicts = await Promise.all(docs.map((doc) => INSPECTORS[kind](doc as Record<string, unknown>)));
+  const verdicts = await Promise.all(docs.map((doc) => INSPECTORS[kind](doc as TrashDoc)));
   return {
     kind,
     inspected: verdicts.length,

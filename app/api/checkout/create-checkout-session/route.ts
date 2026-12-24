@@ -2,6 +2,7 @@ import { recheckPreparedDepartures } from '@/lib/bookings/departureAdmission';
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import type { Types } from 'mongoose';
 import CheckoutPaymentQuote from '@/lib/models/CheckoutPaymentQuote';
 import {
   acquireCheckoutAttemptLease,
@@ -67,7 +68,7 @@ const pageWasPaid = (page: { status?: string | null; payment_status?: string | n
   Boolean(page) && (page!.payment_status === 'paid' || page!.status === 'complete');
 
 type StoredQuote = {
-  _id: unknown;
+  _id: Types.ObjectId;
   quoteBinding: string;
   checkoutSessionId: string;
   status: string;
@@ -282,7 +283,7 @@ export async function POST(request: Request) {
             discountCode: prepared.discountCode,
           },
         },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: 'after' },
       ).lean<{ checkoutSessionId?: string; checkoutAttemptId?: string } | null>();
       if (!saved || saved.checkoutSessionId !== session.id || saved.checkoutAttemptId !== prepared.checkoutAttemptId) {
         throw new Error('Hosted checkout quote could not be recorded for this page.');

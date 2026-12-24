@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import { createHash, randomUUID } from 'node:crypto';
 import ContentPublishReceipt from '@/lib/models/ContentPublishReceipt';
 
@@ -135,7 +136,7 @@ export async function beginContentPublish(input: {
   }
 
   const existing = await ContentPublishReceipt.findOne(selector).lean<{
-    _id: unknown;
+    _id: Types.ObjectId;
     requestHash: string;
     resourceId: string;
     state: 'pending' | 'completed';
@@ -177,7 +178,7 @@ export async function beginContentPublish(input: {
         expiresAt: contentPublishReceiptExpiresAt(now.getTime()),
       },
     },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean<{ _id: unknown; resourceId: string } | null>();
   if (reclaimed) {
     return {

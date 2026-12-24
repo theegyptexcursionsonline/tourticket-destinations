@@ -1,11 +1,55 @@
+import { isRecordId } from '@/lib/utils/recordId';
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
 import mongoose from 'mongoose';
 import Fuse from 'fuse.js';
+import { defaultLocale, locales } from '@/i18n/config';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { durationValuesMatchingBuckets, parseDurationBuckets } from '@/lib/tours/durationFilter';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+
+// Bounds one answer; the largest brand lists fewer than 200 tours today.
+const MAX_RESULTS = 500;
+
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// What a result card shows, plus what its price needs. Whole tour records, every
+// translation included, were most of the wait, and staff fields on them were
+// never meant to be public.
+const CARD_FIELDS = [
+    'title', 'slug', 'urlType', 'parentPage', 'image', 'location', 'duration', 'tags', 'featured',
+    'rating', 'reviewCount', 'bookings', 'price', 'discountPrice', 'originalPrice', 'discountPercent',
+    'pricingSummaries', 'bookingOptions.price', 'bookingOptions.type', 'bookingOptions.originalPrice', 'bookingOptions.applyTourDiscount',
+    'bookingOptions.timeSlots.price', 'category', 'destination',
+];
+const TRANSLATED_CARD_FIELDS = ['title', 'location', 'duration'];
+
+function cardFields(locale: string): string {
+    return [
+        ...CARD_FIELDS,
+        ...TRANSLATED_CARD_FIELDS.map((field) => `translations.${locale}.${field}`),
+    ].join(' ');
+}
+
+/** The card in the visitor's language, without the translations it was read from. */
+function toCard<T extends object>(tour: T, locale: string): Omit<T, 'translations' | 'description'> {
+    const { translations, description: _matchedOnly, ...card } = tour as T & {
+        translations?: Record<string, Record<string, unknown>>;
+        description?: string;
+    };
+    const words = translations?.[locale] ?? {};
+    for (const field of TRANSLATED_CARD_FIELDS) {
+        const value = words[field];
+        if (typeof value === 'string' && value.trim()) (card as Record<string, unknown>)[field] = value;
+    }
+    return card;
+}
+
+/** Record ids only: one malformed id used to drop the whole filter and list everything. */
+function recordIds(list: string) {
+    return list.split(',').filter(isRecordId).map((id) => new mongoose.Types.ObjectId(id));
+}
 
 // Fuse.js configuration for fuzzy search fallback
 const fuseOptions = {
@@ -21,35 +65,38 @@ const fuseOptions = {
     ignoreLocation: true
 };
 
-async function performTextSearch(searchQuery: string, additionalFilters: any = {}) {
+async function performTextSearch(searchQuery: string, additionalFilters: any = {}, locale = 'en') {
     try {
         // Try MongoDB text search first
         const textSearchResults = await Tour.find({
             $text: { $search: searchQuery },
             ...additionalFilters
         })
+        .select(cardFields(locale))
         .select({ score: { $meta: "textScore" } })
-        .sort({ score: { $meta: "textScore" }, rating: -1 })
+        // `_id` settles equal scores, so the same search lists tours in the same order.
+        .sort({ score: { $meta: "textScore" }, rating: -1, _id: 1 })
         .populate('category', 'name')
         .populate('destination', 'name')
-        .limit(50)
+        .limit(MAX_RESULTS)
         .lean();
 
         if (textSearchResults.length > 0) {
-            console.log(`Text search found ${textSearchResults.length} results for: ${searchQuery}`);
             return textSearchResults;
         }
 
         // Fallback to regex search if text search returns no results
-        console.log(`Text search found no results, trying regex search for: ${searchQuery}`);
         
-        const keywords = searchQuery.toLowerCase().split(/\s+/).filter(word => word.length > 1);
+        const words = searchQuery.toLowerCase().split(/\s+/);
+        // A single letter still searches; an empty list would be a refused query.
+        const longWords = words.filter(word => word.length > 1);
+        const keywords = longWords.length > 0 ? longWords : words;
         const regexConditions = keywords.map(keyword => ({
             $or: [
-                { title: { $regex: keyword, $options: 'i' } },
-                { description: { $regex: keyword, $options: 'i' } },
-                { location: { $regex: keyword, $options: 'i' } },
-                { tags: { $regex: keyword, $options: 'i' } }
+                { title: { $regex: escapeRegex(keyword), $options: 'i' } },
+                { description: { $regex: escapeRegex(keyword), $options: 'i' } },
+                { location: { $regex: escapeRegex(keyword), $options: 'i' } },
+                { tags: { $regex: escapeRegex(keyword), $options: 'i' } }
             ]
         }));
 
@@ -59,21 +106,21 @@ async function performTextSearch(searchQuery: string, additionalFilters: any = {
                 additionalFilters
             ]
         })
+        .select(cardFields(locale))
         .populate('category', 'name')
         .populate('destination', 'name')
-        .sort({ rating: -1, bookings: -1 })
-        .limit(50)
+        .sort({ rating: -1, bookings: -1, _id: 1 })
+        .limit(MAX_RESULTS)
         .lean();
 
         if (regexResults.length > 0) {
-            console.log(`Regex search found ${regexResults.length} results for: ${searchQuery}`);
             return regexResults;
         }
 
         // Last resort: fuzzy search with Fuse.js
-        console.log(`Regex search found no results, trying fuzzy search for: ${searchQuery}`);
         
         const allTours = await Tour.find(additionalFilters)
+            .select(`${cardFields(locale)} description`)
             .populate('category', 'name')
             .populate('destination', 'name')
             .lean();
@@ -84,8 +131,6 @@ async function performTextSearch(searchQuery: string, additionalFilters: any = {
 
         const fuse = new Fuse(allTours, fuseOptions);
         const fuzzyResults = fuse.search(searchQuery);
-        
-        console.log(`Fuzzy search found ${fuzzyResults.length} results for: ${searchQuery}`);
         
         return fuzzyResults.map(result => result.item).slice(0, 20);
 
@@ -104,6 +149,8 @@ export async function GET(request: Request) {
 
         await dbConnect(tenantId);
         const { searchParams } = new URL(request.url);
+        const requestedLocale = searchParams.get('locale') || defaultLocale;
+        const locale = (locales as readonly string[]).includes(requestedLocale) ? requestedLocale : defaultLocale;
 
         // Build additional filters - ALWAYS filter for published tours only
         let additionalFilters: any = buildStrictTenantQuery({
@@ -113,25 +160,13 @@ export async function GET(request: Request) {
         // Categories Filter
         const categories = searchParams.get('categories');
         if (categories) {
-            try {
-                additionalFilters.category = { 
-                    $in: categories.split(',').map(id => new mongoose.Types.ObjectId(id)) 
-                };
-            } catch (error) {
-                console.warn("Invalid category ID format", error);
-            }
+            additionalFilters.category = { $in: recordIds(categories) };
         }
 
         // Destinations Filter
         const destinations = searchParams.get('destinations');
         if (destinations) {
-            try {
-                additionalFilters.destination = { 
-                    $in: destinations.split(',').map(id => new mongoose.Types.ObjectId(id)) 
-                };
-            } catch (error) {
-                console.warn("Invalid destination ID format", error);
-            }
+            additionalFilters.destination = { $in: recordIds(destinations) };
         }
 
         // Price Filter
@@ -141,6 +176,9 @@ export async function GET(request: Request) {
             const priceQuery: any = {};
             if (minPrice) priceQuery.$gte = Number(minPrice);
             if (maxPrice) priceQuery.$lte = Number(maxPrice);
+            if (Object.values(priceQuery).some((value) => !Number.isFinite(value))) {
+                return NextResponse.json({ success: false, message: 'Enter valid prices.', data: [], tours: [] }, { status: 400 });
+            }
             // buildStrictTenantQuery itself owns a top-level $or. Keep the
             // price alternatives in a separate $and clause so a price filter
             // can never overwrite and remove tenant isolation.
@@ -197,7 +235,7 @@ export async function GET(request: Request) {
 
         if (searchQuery && searchQuery.trim()) {
             // Perform text search
-            tours = await performTextSearch(searchQuery.trim(), additionalFilters);
+            tours = await performTextSearch(searchQuery.trim(), additionalFilters, locale);
         } else {
             // No search query, just apply filters and show all published tours
             let sortOption: any = { featured: -1, bookings: -1, rating: -1 }; // Featured first, then popular
@@ -212,10 +250,11 @@ export async function GET(request: Request) {
             }
 
             tours = await Tour.find(additionalFilters)
+                .select(cardFields(locale))
                 .populate('category', 'name')
                 .populate('destination', 'name')
-                .sort(sortOption)
-                .limit(100) // Show up to 100 tours (increased from 50)
+                .sort({ ...sortOption, _id: 1 })
+                .limit(MAX_RESULTS)
                 .lean();
         }
 
@@ -231,8 +270,8 @@ export async function GET(request: Request) {
             }
         }
 
-        console.log(`Final result count: ${tours.length}`);
-        return NextResponse.json({ success: true, data: tours, tours });
+        const cards = tours.map((tour) => toCard(tour, locale));
+        return NextResponse.json({ success: true, data: cards, tours: cards });
 
     } catch (error) {
         console.error('Error fetching tours:', error);

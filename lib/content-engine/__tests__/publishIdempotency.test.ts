@@ -158,7 +158,7 @@ describe('Content Engine publish idempotency', () => {
         $or: expect.any(Array),
       }),
       expect.any(Object),
-      { new: true },
+      { returnDocument: 'after' },
     );
   });
 

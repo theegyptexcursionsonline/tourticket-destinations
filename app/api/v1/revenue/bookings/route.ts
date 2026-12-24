@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Booking, { type IBooking } from '@/lib/models/Booking';
-import type { FilterQuery } from 'mongoose';
+import type { QueryFilter } from 'mongoose';
 import Tour from '@/lib/models/Tour';
 import { buildStrictTenantQuery, getTenantConfigCached } from '@/lib/tenant';
 import { authenticateRevenueRequest } from '@/lib/revenue/machineResponse';
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   if (requestedTourId && (!mongoose.Types.ObjectId.isValid(requestedTourId) || !tourIds.some((id) => String(id) === requestedTourId))) {
     return NextResponse.json({ error: { code: 'TOUR_NOT_FOUND', message: 'Tour is outside the RevenuePilot catalogue.' } }, { status: 404 });
   }
-  const clauses: FilterQuery<IBooking>[] = [{ tenantId }, { tour: requestedTourId || { $in: tourIds } }];
+  const clauses: QueryFilter<IBooking>[] = [{ tenantId }, { tour: requestedTourId || { $in: tourIds } }];
   if (departureFrom || departureTo) {
     const dateRange = { ...(departureFrom ? { $gte: new Date(`${departureFrom}T00:00:00.000Z`) } : {}), ...(departureTo ? { $lte: new Date(`${departureTo}T23:59:59.999Z`) } : {}) };
     const stringRange = { ...(departureFrom ? { $gte: departureFrom } : {}), ...(departureTo ? { $lte: departureTo } : {}) };
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
       ? [{ updatedAt: { $gt: updatedBoundary } }, { updatedAt: updatedBoundary, _id: { $gt: afterId } }]
       : [{ updatedAt: { $gt: updatedBoundary } }] });
   }
-  const query: FilterQuery<IBooking> = { $and: clauses };
+  const query: QueryFilter<IBooking> = { $and: clauses };
   const rows = await Booking.find(query).select('_id tour date time adultGuests childGuests infantGuests totalPrice currency status selectedBookingOption createdAt updatedAt').sort({ updatedAt: 1, _id: 1 }).limit(limit).lean();
   const tenantCurrency = String(tenant.payments?.currency || 'USD').toUpperCase();
   return NextResponse.json({ tenantId, bookings: rows.map((row) => ({

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
-import Image from 'next/image';
+import Image from '@/components/shared/SafeImage';
 import { Destination } from '@/types';
 import { useTenant } from '@/contexts/TenantContext';
 import { contentPath } from '@/lib/content/contentUrl';

@@ -75,14 +75,14 @@ export function extractTranslatableContent(tour: Record<string, unknown>): Trans
     for (const item of tour.itinerary) {
       if (item && typeof item === 'object') {
         const entry: TranslatableContent['itinerary'][number] = {
-          title: (item as Record<string, unknown>).title as string || '',
-          description: (item as Record<string, unknown>).description as string || '',
+          title: (item as unknown as Record<string, unknown>).title as string || '',
+          description: (item as unknown as Record<string, unknown>).description as string || '',
         };
-        if ((item as Record<string, unknown>).location) {
-          entry.location = (item as Record<string, unknown>).location as string;
+        if ((item as unknown as Record<string, unknown>).location) {
+          entry.location = (item as unknown as Record<string, unknown>).location as string;
         }
-        if (Array.isArray((item as Record<string, unknown>).includes)) {
-          entry.includes = ((item as Record<string, unknown>).includes as string[]).filter(Boolean);
+        if (Array.isArray((item as unknown as Record<string, unknown>).includes)) {
+          entry.includes = ((item as unknown as Record<string, unknown>).includes as string[]).filter(Boolean);
         }
         itinerary.push(entry);
       }
@@ -95,8 +95,8 @@ export function extractTranslatableContent(tour: Record<string, unknown>): Trans
     for (const item of tour.faq) {
       if (item && typeof item === 'object') {
         faq.push({
-          question: (item as Record<string, unknown>).question as string || '',
-          answer: (item as Record<string, unknown>).answer as string || '',
+          question: (item as unknown as Record<string, unknown>).question as string || '',
+          answer: (item as unknown as Record<string, unknown>).answer as string || '',
         });
       }
     }
@@ -107,7 +107,7 @@ export function extractTranslatableContent(tour: Record<string, unknown>): Trans
   if (Array.isArray(tour.bookingOptions)) {
     for (const opt of tour.bookingOptions) {
       if (opt && typeof opt === 'object') {
-        const o = opt as Record<string, unknown>;
+        const o = opt as unknown as Record<string, unknown>;
         bookingOptions.push({
           id: (o.id as string) || '',
           label: (o.label as string) || '',
@@ -123,7 +123,7 @@ export function extractTranslatableContent(tour: Record<string, unknown>): Trans
   if (Array.isArray(tour.addOns)) {
     for (const addon of tour.addOns) {
       if (addon && typeof addon === 'object') {
-        const a = addon as Record<string, unknown>;
+        const a = addon as unknown as Record<string, unknown>;
         addOns.push({
           name: (a.name as string) || '',
           description: (a.description as string) || '',
@@ -243,14 +243,14 @@ export async function translateTourInBackground(tourId: string): Promise<void> {
       return;
     }
 
-    console.log(`[Translation] Starting translation for tour: ${(tour as Record<string, unknown>).title}`);
-    const translations = await translateTourContent(tour as Record<string, unknown>);
+    console.log(`[Translation] Starting translation for tour: ${(tour as unknown as Record<string, unknown>).title}`);
+    const translations = await translateTourContent(tour as unknown as Record<string, unknown>);
 
     if (Object.keys(translations).length > 0) {
       await Tour.findByIdAndUpdate(tourId, { translations });
       const { revalidateTourStorefront } = await import('@/lib/storefront/revalidateTourStorefront');
       revalidateTourStorefront();
-      console.log(`[Translation] Completed translation for tour: ${(tour as Record<string, unknown>).title}`);
+      console.log(`[Translation] Completed translation for tour: ${(tour as unknown as Record<string, unknown>).title}`);
     }
   } catch (error) {
     console.error(`[Translation] Failed for tour ${tourId}:`, error);
@@ -298,11 +298,11 @@ export async function translateAllTours(
           skipped++;
           return;
         }
-        const translations = await translateTourContent(fullTour as Record<string, unknown>);
+        const translations = await translateTourContent(fullTour as unknown as Record<string, unknown>);
         if (Object.keys(translations).length > 0) {
           await Tour.findByIdAndUpdate(tour._id, { translations });
           translated++;
-          console.log(`[Translation] ${translated}/${tours.length} - ${(tour as Record<string, unknown>).title}`);
+          console.log(`[Translation] ${translated}/${tours.length} - ${(tour as unknown as Record<string, unknown>).title}`);
         } else {
           skipped++;
         }

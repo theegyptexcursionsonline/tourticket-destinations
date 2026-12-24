@@ -164,7 +164,7 @@ async function PUTHandler(
         },
       },
       { 
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     ).populate('heroSettings').lean();

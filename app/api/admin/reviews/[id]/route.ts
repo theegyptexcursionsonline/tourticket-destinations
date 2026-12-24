@@ -41,7 +41,7 @@ async function PATCHHandler(
     const updatedReview = await Review.findOneAndUpdate(
       updateFilter,
       { verified },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!updatedReview) {

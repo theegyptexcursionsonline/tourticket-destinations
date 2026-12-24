@@ -394,7 +394,7 @@ async function setupTenantTheme(tenantId: string, themePreset: keyof typeof THEM
     const result = await Tenant.findOneAndUpdate(
       { tenantId },
       { $set: { theme } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (result) {

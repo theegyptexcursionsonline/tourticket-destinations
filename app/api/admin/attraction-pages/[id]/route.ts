@@ -174,7 +174,7 @@ async function PUTHandler(
     const page = await AttractionPage.findOneAndUpdate(
       updateFilter,
       updateData, // Use processed data instead of raw body
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     )
     .populate({
       path: 'categoryId',

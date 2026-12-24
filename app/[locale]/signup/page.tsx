@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import SignupClient from './SignupClient';
 import AccountsUnavailableNotice from '@/components/auth/AccountsUnavailableNotice';
@@ -11,9 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('signup', tenant.name);
       return {
-        title: `Sign Up | ${tenant.name}`,
-        description: `Create your ${tenant.name} account to start booking amazing tours and experiences. Get exclusive deals and manage your bookings.`,
+        title: words.title,
+        description: words.description,
         robots: {
           // Not indexed while customer accounts are paused.
           index: customerAccountsEnabled(),

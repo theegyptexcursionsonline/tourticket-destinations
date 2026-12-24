@@ -36,7 +36,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
     if (tenantId && tenantId !== existing.tenantId) return tenantForbiddenResponse();
 
     const updatedDiscount = await Discount.findOneAndUpdate(filter, { $set: values }, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
 

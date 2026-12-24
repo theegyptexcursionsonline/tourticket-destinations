@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import CheckoutClientPage from './CheckoutClientPage';
 import { getSeoAlternates } from '@/lib/seo';
@@ -11,12 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
 
     if (tenant) {
+      const words = await pageWords('checkout', tenant.name);
       return {
-        title: `Checkout | ${tenant.name}`,
-        description: `Complete your booking with ${tenant.name}. Secure checkout for tours and excursions.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Checkout | ${tenant.name}`,
-          description: `Secure checkout for tours and excursions.`,
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
         },

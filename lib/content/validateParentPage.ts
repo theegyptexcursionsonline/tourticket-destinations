@@ -1,4 +1,4 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 import type {
   ParentContentKind,
   ParentPageValue,
@@ -28,7 +28,7 @@ interface ParentRecord {
 async function findParent(
   kind: ParentContentKind,
   id: string,
-  tenantFilter: FilterQuery<unknown>,
+  tenantFilter: QueryFilter<unknown>,
 ): Promise<ParentRecord | null> {
   if (kind === "landing") {
     const landing = systemParentPage(id);
@@ -97,7 +97,7 @@ export async function validateParentPageSelection({
   parentPage: ParentPageValue | null | undefined;
   currentId?: string;
   currentSlug?: string;
-  tenantFilter: FilterQuery<unknown>;
+  tenantFilter: QueryFilter<unknown>;
 }): Promise<ParentPageValue | null | undefined> {
   if (parentPage === undefined) return undefined;
   if (parentPage === null) return null;

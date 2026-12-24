@@ -143,7 +143,7 @@ async function offerFromSlug(slug: string, tenantId: string): Promise<VerifiedOf
   const record = await PlannerOfferModel.findOneAndUpdate(
     { tenantId, slug: slug.toLowerCase(), revokedAt: null },
     { $inc: { opens: 1 }, $set: { lastOpenedAt: new Date() } },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean() as { firstName: string; discountCode: string; expiresAt: Date } | null;
   if (!record) return { state: 'invalid', reason: 'bad_payload' };
   const offer = {

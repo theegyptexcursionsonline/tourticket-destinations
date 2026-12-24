@@ -1,5 +1,6 @@
 'use client';
 
+import { getAuthorRouteSlug } from '@/lib/blogAuthors';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -190,8 +191,8 @@ function AuthorCard({ author }: { author: any }) {
         </div>
 
         <div className="mt-4 flex gap-3">
-          <Link href={`/author/${encodeURIComponent(author.slug || author.name)}`} className="px-3 py-2 border rounded-lg text-sm text-slate-700 hover:bg-slate-50">More articles</Link>
-          <a href={`mailto:${author.email || ''}`} className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Contact author</a>
+          <Link href={`/author/${getAuthorRouteSlug(author)}`} className="px-3 py-2 border rounded-lg text-sm text-slate-700 hover:bg-slate-50">More articles</Link>
+          {author.email && <a href={`mailto:${author.email}`} className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Contact author</a>}
         </div>
       </div>
     </div>

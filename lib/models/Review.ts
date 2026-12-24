@@ -5,8 +5,8 @@ export interface IReview extends Document {
   // Multi-tenant support
   tenantId: string;
   
-  tour: mongoose.Schema.Types.ObjectId;  // Changed from tourId
-  user: mongoose.Schema.Types.ObjectId;  // Changed from userId
+  tour: mongoose.Types.ObjectId;  // Changed from tourId
+  user: mongoose.Types.ObjectId;  // Changed from userId
   userName: string;
   userEmail: string;
   rating: number;

@@ -32,13 +32,13 @@ const TOUR_CARD_POPULATE = [
 const TOUR_SORT = { isFeatured: -1 as const, rating: -1 as const, bookings: -1 as const };
 
 interface PageLike {
-  _id: unknown;
+  _id: Types.ObjectId | string;
   tenantId?: string;
   pageType?: 'attraction' | 'category';
   categoryId?: unknown;
   title?: string;
   keywords?: string[];
-  linkedTourIds?: unknown[];
+  linkedTourIds?: Array<Types.ObjectId | string>;
 }
 
 export async function resolveAttractionPageTours(page: PageLike, tenantId: string) {
@@ -54,24 +54,26 @@ export async function resolveAttractionPageTours(page: PageLike, tenantId: strin
       .lean();
     const order = new Map(curatedIds.map((id, index) => [String(id), index]));
     tours.sort((a, b) => (order.get(String(a._id)) ?? 0) - (order.get(String(b._id)) ?? 0));
-    return { tours: tours as LeanRecord[], totalTours: tours.length };
+    return { tours: tours as unknown as LeanRecord[], totalTours: tours.length };
   }
 
   if (page.pageType === 'category' && page.categoryId) {
     const categoryId = typeof page.categoryId === 'object' && page.categoryId !== null && '_id' in (page.categoryId as LeanRecord)
       ? (page.categoryId as LeanRecord)._id
       : page.categoryId;
+    // Either the stored category id or the populated category's own id.
+    const categoryRef = categoryId as Types.ObjectId | string;
     const filter = {
       $and: [
         buildStrictTenantQuery({ isPublished: true }, tenantId),
-        { $or: [{ interests: page._id }, { category: categoryId }] },
+        { $or: [{ interests: page._id }, { category: categoryRef }] },
       ],
     };
     const [tours, totalTours] = await Promise.all([
       Tour.find(filter).populate(TOUR_CARD_POPULATE).sort(TOUR_SORT).limit(60).lean(),
       Tour.countDocuments(filter),
     ]);
-    return { tours: tours as LeanRecord[], totalTours };
+    return { tours: tours as unknown as LeanRecord[], totalTours };
   }
 
   const directFilter = buildStrictTenantQuery({
@@ -85,7 +87,7 @@ export async function resolveAttractionPageTours(page: PageLike, tenantId: strin
     .lean();
   if (direct.length > 0) {
     return {
-      tours: direct as LeanRecord[],
+      tours: direct as unknown as LeanRecord[],
       totalTours: await Tour.countDocuments(directFilter),
     };
   }
@@ -110,7 +112,7 @@ export async function resolveAttractionPageTours(page: PageLike, tenantId: strin
       .sort(TOUR_SORT)
       .limit(50)
       .lean();
-    if (matched.length > 0) return { tours: matched as LeanRecord[], totalTours: matched.length };
+    if (matched.length > 0) return { tours: matched as unknown as LeanRecord[], totalTours: matched.length };
   }
 
   const featured = await Tour.find(buildStrictTenantQuery({
@@ -121,7 +123,7 @@ export async function resolveAttractionPageTours(page: PageLike, tenantId: strin
     .sort({ rating: -1, bookings: -1 })
     .limit(20)
     .lean();
-  return { tours: featured as LeanRecord[], totalTours: featured.length };
+  return { tours: featured as unknown as LeanRecord[], totalTours: featured.length };
 }
 
 export interface LinkedPageCard {
@@ -134,7 +136,7 @@ export interface LinkedPageCard {
 }
 
 export async function resolveLinkedPageCards(
-  page: { linkedPageIds?: unknown[]; linkedCategoryIds?: unknown[] },
+  page: { linkedPageIds?: Array<Types.ObjectId | string>; linkedCategoryIds?: Array<Types.ObjectId | string> },
   tenantId: string,
   locale: string,
 ): Promise<LinkedPageCard[]> {
@@ -158,7 +160,7 @@ export async function resolveLinkedPageCards(
   ]);
 
   const cards: LinkedPageCard[] = [];
-  for (const doc of pages as LeanRecord[]) {
+  for (const doc of pages as unknown as LeanRecord[]) {
     const localized = localizeEntityFields(doc, locale, ['title', 'description']);
     cards.push({
       id: String(doc._id),
@@ -177,7 +179,7 @@ export async function resolveLinkedPageCards(
       kind: 'page',
     });
   }
-  for (const doc of categories as LeanRecord[]) {
+  for (const doc of categories as unknown as LeanRecord[]) {
     const localized = localizeEntityFields(doc, locale, ['name', 'description']);
     cards.push({
       id: String(doc._id),

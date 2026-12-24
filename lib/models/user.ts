@@ -289,7 +289,7 @@ const UserSchema: Schema<IUser> = new Schema({
   }],
 });
 
-UserSchema.pre('save', function ensurePermissions(next) {
+UserSchema.pre('save', function ensurePermissions() {
   if (!this.role) {
     this.role = DEFAULT_ADMIN_ROLE;
   }
@@ -297,8 +297,6 @@ UserSchema.pre('save', function ensurePermissions(next) {
   if ((!this.permissions || this.permissions.length === 0) && this.role !== 'customer') {
     this.permissions = getDefaultPermissions(this.role);
   }
-
-  next();
 });
 
 // Avoid recompiling the model if it's already defined

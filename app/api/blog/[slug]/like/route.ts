@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Blog from '@/lib/models/Blog';
@@ -53,7 +54,7 @@ export async function POST(
     const blog = await Blog.findOneAndUpdate(
       buildStrictTenantQuery({ slug, status: 'published' }, tenantId),
       { $inc: { likes: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     
     if (!blog) {

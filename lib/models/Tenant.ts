@@ -1205,7 +1205,7 @@ TenantSchema.index({ domains: 1 });
 TenantSchema.index({ isActive: 1, isDefault: 1 });
 
 // Pre-save middleware
-TenantSchema.pre('save', async function(this: ITenant, next: () => void) {
+TenantSchema.pre('save', async function(this: ITenant) {
   // Auto-generate slug from tenantId if not provided
   if (this.isModified('tenantId') && !this.isModified('slug')) {
     this.slug = this.tenantId;
@@ -1229,8 +1229,6 @@ TenantSchema.pre('save', async function(this: ITenant, next: () => void) {
   if (!this.domains.includes(wwwDomain)) {
     this.domains.push(wwwDomain);
   }
-  
-  next();
 });
 
 // Virtual for full URL

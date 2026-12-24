@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import SafeImage from '@/components/shared/SafeImage';
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Tour } from '@/types';
 import { useSettings } from '@/hooks/useSettings';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useWishlist } from '@/contexts/WishlistContext';
 import { useCart } from '@/hooks/useCart';
 import { useTenant } from '@/contexts/TenantContext';
@@ -58,6 +59,7 @@ const TourCard: React.FC<TourCardProps> = ({
 }) => {
   const { formatPrice } = useSettings();
   const t = useTranslations();
+  const locale = useLocale();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const { addToCart } = useCart();
   const { tenant: _tenant } = useTenant();
@@ -286,7 +288,7 @@ const TourCard: React.FC<TourCardProps> = ({
             <div className="absolute bottom-4 start-4">
               <div className="bg-black/50 backdrop-blur-sm text-white px-3 py-1 text-sm rounded-full">
                 <Clock className="w-3 h-3 inline me-1" />
-                {tour.duration}
+                {formatDuration(tour.duration, locale)}
               </div>
             </div>
           </div>

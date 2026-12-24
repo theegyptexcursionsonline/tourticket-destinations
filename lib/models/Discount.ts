@@ -9,8 +9,8 @@ export interface IDiscount extends Document {
   discountType: 'percentage' | 'fixed';
   value: number;
   isActive: boolean;
-  expiresAt?: Date;
-  usageLimit?: number;
+  expiresAt?: Date | null;
+  usageLimit?: number | null;
   timesUsed: number;
 }
 

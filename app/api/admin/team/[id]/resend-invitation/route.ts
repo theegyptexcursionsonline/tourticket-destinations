@@ -70,7 +70,7 @@ async function POSTHandler(
       pendingAdminScopes: 'multiTenant',
     },
     { $set: { invitationToken, invitationExpires } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!rotated) {
     return NextResponse.json(

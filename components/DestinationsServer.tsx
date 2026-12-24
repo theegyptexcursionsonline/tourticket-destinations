@@ -2,7 +2,7 @@
 'use client';
 
 import { Link } from '@/i18n/navigation';
-import Image from 'next/image';
+import Image from '@/components/shared/SafeImage';
 import { Destination } from '@/types';
 import { useTenant } from '@/contexts/TenantContext';
 import { useTranslations } from 'next-intl';

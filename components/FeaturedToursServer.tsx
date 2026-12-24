@@ -1,6 +1,7 @@
 // components/FeaturedToursServer.tsx
 'use client';
 
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Star, ShoppingCart, Clock, Users, ImageIcon } from 'lucide-react';
 import Image from 'next/image';
@@ -97,6 +98,7 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
   const { formatPrice } = useSettings();
   const { getSiteName } = useTenant();
   const t = useTranslations();
+  const tPages = useTranslations('sitePages');
   const locale = useLocale();
   const rtl = isRTL(locale);
   const ViewArrow = rtl ? ArrowLeft : ArrowRight;
@@ -194,7 +196,7 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
         <div className="flex items-center gap-3 sm:gap-4 mb-3 text-xs sm:text-sm text-gray-500">
           <div className="flex items-center gap-1.5">
             <Clock size={14} className="text-gray-400" />
-            <span className="font-medium">{tour.duration || 'Duration not specified'}</span>
+            <span className="font-medium">{tour.duration ? formatDuration(tour.duration, locale) : tPages('durationUnknown')}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Users size={14} className="text-gray-400" />

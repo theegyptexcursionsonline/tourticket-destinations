@@ -1,4 +1,5 @@
 // lib/jobs/emailJobs.ts
+import type { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
 import Tour from '@/lib/models/Tour';

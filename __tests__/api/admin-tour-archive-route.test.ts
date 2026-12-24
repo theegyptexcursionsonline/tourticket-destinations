@@ -135,7 +135,7 @@ describe('admin tour archive and restore behavior', () => {
           archivedBy: 'admin-1',
         }),
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
   });
 
@@ -164,7 +164,7 @@ describe('admin tour archive and restore behavior', () => {
           updatedBy: expect.objectContaining({ id: 'admin-1' }),
         }),
       },
-      expect.objectContaining({ new: true, runValidators: true }),
+      expect.objectContaining({ returnDocument: 'after', runValidators: true }),
     );
     const update = Tour.findOneAndUpdate.mock.calls[0][1].$set;
     expect(update).not.toHaveProperty('availability');

@@ -1,4 +1,5 @@
 // app/careers/page.tsx
+import { pageWords } from '@/lib/seo/pageWords';
 import React from "react";
 import { Metadata } from "next";
 import CareersClientPage from "./CareersClientPage";
@@ -20,12 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('careers', tenant.name);
       return {
-        title: `Careers - Join Our Team | ${tenant.name}`,
-        description: `Explore exciting career opportunities at ${tenant.name}. Join our team and help create unforgettable travel experiences.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Careers - Join Our Team | ${tenant.name}`,
-          description: `Explore exciting career opportunities at ${tenant.name}.`,
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
           images: [tenant.seo.ogImage],

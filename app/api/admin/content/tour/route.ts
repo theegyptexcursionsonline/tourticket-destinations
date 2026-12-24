@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -120,7 +121,7 @@ function normalizeTourTranslations(
   }));
 }
 
-type TenantReference = { _id: unknown };
+type TenantReference = { _id: Types.ObjectId };
 
 async function findDestinationReference(tenantId: string, slug: string) {
   return await Destination.findOne({ tenantId, slug, archivedAt: null })
@@ -138,7 +139,7 @@ const DRAFT_WARNING =
   'Tour created in DRAFT mode (isPublished=false). Complete pricing, booking options, and final destination/category in the tenant admin before manual publication.';
 
 function createdResponse(
-  doc: { _id: unknown; slug: string },
+  doc: { _id: Types.ObjectId; slug: string },
   droppedLocales: string[],
   droppedTranslationFields: Record<string, string[]>,
 ) {

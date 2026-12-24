@@ -84,7 +84,7 @@ async function settleClaimedIntent(
       $unset: { applyClaimToken: 1, applyClaimExpiresAt: 1 },
       $push: { events: { type: eventType, ...(reason ? { reason } : {}), at: now.toISOString() } },
     },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean<IRevenuePriceExecution | null>();
   if (receipt) return { receipt } as const;
   const latest = await RevenuePriceExecution.findById(intent._id).lean<IRevenuePriceExecution | null>();
@@ -156,7 +156,7 @@ async function commitClaimedPriceOverride(input: {
             },
           },
         },
-        { new: true, session },
+        { returnDocument: 'after', session },
       ).lean<IRevenuePriceExecution | null>();
       if (!receipt) return;
 
@@ -186,7 +186,7 @@ async function commitClaimedPriceOverride(input: {
             $unset: { revertedAt: 1 },
           },
           {
-            new: true,
+            returnDocument: 'after',
             upsert: input.write.expectedVersion === 0,
             runValidators: true,
             session,
@@ -224,7 +224,7 @@ async function acquireExistingPending(
         $unset: { applyClaimToken: 1, applyClaimExpiresAt: 1 },
         $push: { events: { type: 'apply_recovered', at: new Date().toISOString() } },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     if (receipt) return { result: { receipt, effective, state: 'replayed' as const, outcome: 'applied' as const, replayed: true } };
     const latest = await RevenuePriceExecution.findById(existing._id).lean<IRevenuePriceExecution | null>();
@@ -238,7 +238,7 @@ async function acquireExistingPending(
         $unset: { applyClaimToken: 1, applyClaimExpiresAt: 1 },
         $push: { events: { type: 'version_conflict_recovered', at: new Date().toISOString() } },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     if (receipt) return { result: { receipt, current: effective, state: 'conflict' as const, replayed: true } };
     const latest = await RevenuePriceExecution.findById(existing._id).lean<IRevenuePriceExecution | null>();
@@ -261,7 +261,7 @@ async function acquireExistingPending(
       $set: { applyClaimToken: claimToken, applyClaimExpiresAt: new Date(now.getTime() + APPLY_LEASE_MS) },
       $push: { events: { type: 'apply_resumed', at: now.toISOString() } },
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!intent) {
     const latest = await RevenuePriceExecution.findById(existing._id).lean<IRevenuePriceExecution | null>();
@@ -408,7 +408,7 @@ export async function applyPriceWrite(input: PriceWrite, idempotencyKey: string,
           $unset: { applyClaimToken: 1, applyClaimExpiresAt: 1 },
           $push: { events: { $each: [{ type: 'sellable_departure_verified', ...sellability, at: new Date().toISOString() }, { type: 'apply_recovered', at: new Date().toISOString() }] } },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean();
       return { receipt: recovered || intent.toObject(), effective, state: 'replayed' as const, outcome: 'applied' as const, replayed: true };
     }

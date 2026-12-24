@@ -23,7 +23,7 @@ describe('payment bootstrap contract', () => {
     );
 
     expect(source).toContain('data-testid="inline-payment-experience"');
-    expect(source).toContain('Cards and eligible wallets stay on this page');
+    expect(source).toContain("t('inlineHint')");
     expect(source).not.toContain('<span>Apple Pay</span>');
     expect(source).not.toContain('256-bit SSL encryption');
     expect(source).not.toContain('Fraud detection & buyer protection');

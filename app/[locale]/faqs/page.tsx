@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import FAQsClientPage from './FAQsClientPage';
 import { getSeoAlternates } from '@/lib/seo';
@@ -11,12 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
 
     if (tenant) {
+      const words = await pageWords('faqs', tenant.name);
       return {
-        title: `Frequently Asked Questions | ${tenant.name}`,
-        description: `Find answers to common questions about booking tours, cancellations, payments, and travel tips with ${tenant.name}.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `FAQs | ${tenant.name}`,
-          description: `Answers to common questions about booking tours and excursions.`,
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
         },

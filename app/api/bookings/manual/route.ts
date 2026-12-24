@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/bookings/manual/route.ts
 /**
@@ -313,7 +314,8 @@ async function POSTHandler(request: NextRequest) {
       tour: tourId,
       user: (user as any)._id,
       source: 'manual',
-      createdBy: auth.userId === 'env-admin' ? undefined : auth.userId,
+      // The model turns the signed-in user's id into a record id when it saves.
+      createdBy: auth.userId === 'env-admin' ? undefined : (auth.userId as unknown as Types.ObjectId),
       customerPhone: String(customerPhone),
       customerCountry: customerCountry ? String(customerCountry) : undefined,
       date: new Date(`${dateString}T00:00:00.000Z`),

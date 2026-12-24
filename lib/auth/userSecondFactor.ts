@@ -1,3 +1,4 @@
+import type { Types } from 'mongoose';
 import User from '@/lib/models/user';
 import {
   decryptTwoFactorSecret,
@@ -7,7 +8,7 @@ import {
 } from '@/lib/auth/twoFactor';
 
 interface SecondFactorUser {
-  _id: unknown;
+  _id: Types.ObjectId | string;
   twoFactorSecret?: string;
 }
 

@@ -1,33 +1,18 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
-import AttractionPage from '@/lib/models/AttractionPage';
-import Category from '@/lib/models/Category';
+import { listPublicAttractionPages } from '@/lib/attractionPages/publicList';
+import { getTenantFromRequest } from '@/lib/tenant';
 
-export async function GET() {
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
   try {
-    await dbConnect();
-    
-    const categoryPages = await AttractionPage.find({ 
-      isPublished: true,
-      pageType: 'category'
-    })
-      .populate({
-        path: 'categoryId',
-        model: Category,
-        select: 'name slug'
-      })
-      .sort({ featured: -1, createdAt: -1 })
-      .lean();
-
-    return NextResponse.json({ 
-      success: true, 
-      data: categoryPages 
-    });
+    const tenantId = await getTenantFromRequest();
+    await dbConnect(tenantId);
+    const list = await listPublicAttractionPages(tenantId, request.nextUrl.searchParams, { pageType: 'category' });
+    return NextResponse.json({ success: true, ...list });
   } catch (error) {
     console.error('Error fetching category pages:', error);
-    return NextResponse.json({ 
-      success: false, 
-      error: 'Failed to fetch category pages' 
-    }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to fetch category pages' }, { status: 500 });
   }
 }

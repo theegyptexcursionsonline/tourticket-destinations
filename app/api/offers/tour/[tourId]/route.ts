@@ -9,6 +9,7 @@
  *   - optionType: string (optional) - specific booking option
  */
 
+import { isRecordId } from '@/lib/utils/recordId';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import SpecialOffer from '@/lib/models/SpecialOffer';
@@ -31,9 +32,11 @@ export async function GET(
   { params }: { params: Promise<{ tourId: string }> }
 ) {
   try {
-    await dbConnect();
-    
     const { tourId } = await params;
+    if (!isRecordId(tourId)) {
+      return NextResponse.json({ success: false, error: 'A valid tour ID is required' }, { status: 400 });
+    }
+    await dbConnect();
     const { searchParams } = new URL(request.url);
     const travelDateParam = searchParams.get('travelDate');
     const groupSizeParam = searchParams.get('groupSize');

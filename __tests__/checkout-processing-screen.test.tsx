@@ -15,7 +15,7 @@ jest.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: mockPush }) })
 jest.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en' }));
 jest.mock('@/components/AuthModal', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/HotelPickupMap', () => ({ __esModule: true, default: () => null }));
-jest.mock('@/components/StripePaymentForm', () => ({ __esModule: true, default: ({ onSuccess }: { onSuccess: (id: string) => void }) => <button type="button" onClick={() => onSuccess('pi_owned')}>Confirm paid intent</button> }));
+jest.mock('@/components/StripePaymentForm', () => ({ __esModule: true, ChargedAmount: () => null, default: ({ onSuccess }: { onSuccess: (id: string) => void }) => <button type="button" onClick={() => onSuccess('pi_owned')}>Confirm paid intent</button> }));
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: Object.assign((...args: unknown[]) => mockInfo(...args), { success: (...args: unknown[]) => mockSuccess(...args), error: jest.fn() }) }));
 describe('rendered checkout canonical processing', () => {
   it('keeps cart and checkout visible and retries the same paid intent without showing confirmation', async () => {
@@ -23,12 +23,12 @@ describe('rendered checkout canonical processing', () => {
     render(<CheckoutPage />);
     for (const [label, value] of [['checkout.firstName', 'QA'], ['checkout.lastName', 'Customer'], ['checkout.email', 'qa@example.invalid'], ['checkout.phone', '0000000000']]) fireEvent.change(screen.getByLabelText(new RegExp(label)), { target: { value } });
     fireEvent.click(screen.getByText('Confirm paid intent'));
-    await waitFor(() => expect(mockInfo).toHaveBeenCalledWith('Payment is being checked'));
+    await waitFor(() => expect(mockInfo).toHaveBeenCalledWith('checkoutPage.paymentStillChecked'));
     expect(mockClearCart).not.toHaveBeenCalled(); expect(mockPush).not.toHaveBeenCalled();
-    expect(mockSuccess).not.toHaveBeenCalledWith('Booking confirmed! Check your email for details.', expect.anything());
+    expect(mockSuccess).not.toHaveBeenCalledWith('checkoutPage.bookingConfirmed', expect.anything());
     expect(screen.queryByText('Confirm paid intent')).not.toBeInTheDocument();
-    expect(screen.getByText('Your payment is being checked')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry confirmation' }));
+    expect(screen.getByText('checkoutPage.checkingTitle')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'checkoutPage.checkingRetry' }));
     await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(2));
     expect(mockConfirm.mock.calls[0][0]).toEqual(mockConfirm.mock.calls[1][0]);
     expect(mockConfirm.mock.calls[1][0].paymentDetails.paymentIntentId).toBe('pi_owned');

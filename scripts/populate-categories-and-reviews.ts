@@ -203,8 +203,7 @@ async function populateCategoriesAndReviews() {
           firstName: reviewer.firstName,
           lastName: reviewer.lastName,
           email,
-          password: 'hashedpassword',
-          isVerified: true
+          password: 'hashedpassword'
         });
       }
 

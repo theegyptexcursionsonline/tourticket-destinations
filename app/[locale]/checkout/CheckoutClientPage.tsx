@@ -108,8 +108,8 @@ export const CustomerTypeSelector = ({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-semibold text-sm sm:text-base text-slate-800">Continue as Guest</div>
-                <div className="text-xs sm:text-sm text-slate-600">Quick checkout without creating an account</div>
+                <div className="font-semibold text-sm sm:text-base text-slate-800">{t('checkoutPage.guestTitle')}</div>
+                <div className="text-xs sm:text-sm text-slate-600">{t('checkoutPage.guestHint')}</div>
               </div>
             </div>
             <User size={20} className={`${customerType === 'guest' ? 'text-red-500' : 'text-slate-400'} flex-shrink-0 hidden sm:block`} />
@@ -173,7 +173,10 @@ export const CustomerTypeSelector = ({
   );
 };
 
+const GUEST_WORD = { adult: 'adults', child: 'children', infant: 'infants' } as const;
+
 const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
+  const t = useTranslations();
   const locale = useLocale();
   const { formatPrice } = useSettings();
   const { removeFromCart } = useCart();
@@ -211,11 +214,11 @@ const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
         
         {/* Show participant counts */}
         <div className="text-sm text-slate-500">
-          {item.quantity > 0 && `${item.quantity} Adult${item.quantity > 1 ? 's' : ''}`}
+          {item.quantity > 0 && t('checkoutPage.adults', { count: item.quantity })}
           {item.childQuantity > 0 && item.quantity > 0 && ', '}
-          {item.childQuantity > 0 && `${item.childQuantity} Child${item.childQuantity > 1 ? 'ren' : ''}`}
+          {item.childQuantity > 0 && t('checkoutPage.children', { count: item.childQuantity })}
           {item.infantQuantity > 0 && (item.quantity > 0 || item.childQuantity > 0) && ', '}
-          {item.infantQuantity > 0 && `${item.infantQuantity} Infant${item.infantQuantity > 1 ? 's' : ''}`}
+          {item.infantQuantity > 0 && t('checkoutPage.infants', { count: item.infantQuantity })}
         </div>
 
         {/* Per-guest prices when this departure charges children/infants
@@ -225,7 +228,7 @@ const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
             {guestLines.map((line) => (
               <div key={line.guest} className="flex justify-between">
                 <span>
-                  {line.count} × {line.guest === 'adult' ? (line.count > 1 ? 'Adults' : 'Adult') : line.guest === 'child' ? (line.count > 1 ? 'Children' : 'Child') : (line.count > 1 ? 'Infants' : 'Infant')} ({formatPrice(line.unitPrice)})
+                  {t(`checkoutPage.${GUEST_WORD[line.guest]}`, { count: line.count })} ({formatPrice(line.unitPrice)})
                 </span>
                 <span>{formatPrice(line.total)}</span>
               </div>
@@ -236,7 +239,7 @@ const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
         {/* Show selected add-ons */}
         {item.selectedAddOns && item.selectedAddOnDetails && Object.keys(item.selectedAddOns).length > 0 && (
           <div className="text-xs text-slate-500 mt-1 ps-4 border-s-2 border-slate-200">
-            <strong>Add-ons:</strong>
+            <strong>{t('checkoutPage.addOns')}</strong>
             <div className="mt-1 space-y-1">
               {Object.entries(item.selectedAddOns).map(([addOnId, quantity]) => {
                 const addOnDetail = item.selectedAddOnDetails?.[addOnId];
@@ -261,7 +264,7 @@ const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
         <button
           onClick={() => removeFromCart(item.uniqueId!)}
           className="text-slate-400 hover:text-red-500 transition-colors mt-2"
-          aria-label="Remove item"
+          aria-label={t('checkoutPage.removeItem')}
         >
           <Trash2 size={14} className="sm:w-4 sm:h-4" />
         </button>
@@ -307,7 +310,7 @@ const BookingSummary = ({ pricing, promoCode, setPromoCode, applyPromoCode, isPr
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
-            placeholder="Promotional code"
+            placeholder={t('checkoutPage.promoPlaceholder')}
             value={promoCode}
             onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
             disabled={isApplyingCoupon || pricing.discount > 0}
@@ -336,7 +339,7 @@ const BookingSummary = ({ pricing, promoCode, setPromoCode, applyPromoCode, isPr
           disabled={isProcessing}
           className="w-full py-4 bg-red-600 text-white font-extrabold text-lg hover:bg-red-700 active:translate-y-[1px] transform-gpu shadow-md transition disabled:bg-red-400 disabled:cursor-not-allowed flex items-center justify-center"
         >
-          {isProcessing ? <Loader2 className="animate-spin" size={24} /> : <span className="inline-flex items-center justify-center gap-2"><Lock size={18} /> Continue to secure payment</span>}
+          {isProcessing ? <Loader2 className="animate-spin" size={24} /> : <span className="inline-flex items-center justify-center gap-2"><Lock size={18} /> {t('checkoutPayment.continue')}</span>}
         </button>}
         <p className="text-xs text-slate-500 text-center mt-3">
           {t('checkout.agreeToTerms')}
@@ -414,6 +417,8 @@ const CheckoutFormStep = ({
   onPriceChanged: (quote: AuthoritativePriceQuote) => Promise<boolean>;
 }) => {
   const t = useTranslations();
+  const { tenant } = useTenant();
+  const tenantName = tenant?.name ?? '';
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -427,7 +432,7 @@ const CheckoutFormStep = ({
       if (paymentExperience === 'modal') {
         setIsPaymentOpen(true);
       } else {
-        toast.error('Please complete the secure payment step below');
+        toast.error(t('checkoutPage.finishPayment'));
       }
       return;
     }
@@ -492,7 +497,7 @@ const CheckoutFormStep = ({
             <FormInput
               label={t('checkout.firstName')}
               name="firstName"
-              placeholder="Enter your first name"
+              placeholder={t('checkoutPage.firstNameHint')}
               value={formData.firstName}
               onChange={handleInputChange}
               disabled={isProcessing}
@@ -500,7 +505,7 @@ const CheckoutFormStep = ({
             <FormInput
               label={t('checkout.lastName')}
               name="lastName"
-              placeholder="Enter your last name"
+              placeholder={t('checkoutPage.lastNameHint')}
               value={formData.lastName}
               onChange={handleInputChange}
               disabled={isProcessing}
@@ -509,7 +514,7 @@ const CheckoutFormStep = ({
               label={t('checkout.email')}
               name="email"
               type="email"
-              placeholder="Enter your email address"
+              placeholder={t('checkoutPage.emailHint')}
               value={formData.email}
               onChange={handleInputChange}
               disabled={isProcessing || !!user}
@@ -518,16 +523,16 @@ const CheckoutFormStep = ({
               label={t('checkout.phone')}
               name="phone"
               type="tel"
-              placeholder="Enter your phone number"
+              placeholder={t('checkoutPage.phoneHint')}
               value={formData.phone}
               onChange={handleInputChange}
               disabled={isProcessing}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="Emergency Contact (optional)"
+                label={t('checkoutPage.emergencyLabel')}
                 name="emergencyContact"
-                placeholder="Name and phone number"
+                placeholder={t('checkoutPage.emergencyHint')}
                 required={false}
                 value={formData.emergencyContact}
                 onChange={handleInputChange}
@@ -553,7 +558,8 @@ const CheckoutFormStep = ({
               });
             }}
             initialLocation={formData.hotelPickupLocation || undefined}
-            tourLocation={cart && cart.length > 0 ? cart[0].title : ''}
+            tourLocation={cart && cart.length > 0 ? `${cart[0].title} ${tenantName}` : ''}
+            onAddressTyped={(address) => setFormData((prev: FormDataShape) => ({ ...prev, hotelPickupLocation: null, hotelPickupDetails: address }))}
           />
         </section>
       )}
@@ -568,7 +574,7 @@ const CheckoutFormStep = ({
                 name="specialRequests" 
                 value={formData.specialRequests} 
                 onChange={handleInputChange} 
-                placeholder="Any special requirements, dietary restrictions, etc..." 
+                placeholder={t('checkoutPage.requestsHint')} 
                 rows={4} 
                 className="w-full px-4 py-3 border border-slate-300 focus-visible:ring-2 focus-visible:ring-red-500" 
                 disabled={isProcessing} 
@@ -584,16 +590,16 @@ const CheckoutFormStep = ({
           <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">{t('checkout.paymentDetails')}</h2>
 
           {paymentIntentId && <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950" role="status">
-            <p className="font-semibold">Your payment is being checked</p>
-            <p className="mt-1 text-sm">Keep this page open. Confirmation checks the same payment; it does not charge again.</p>
+            <p className="font-semibold">{t('checkoutPage.checkingTitle')}</p>
+            <p className="mt-1 text-sm">{t('checkoutPage.checkingHint')}</p>
             <button type="button" onClick={onPaymentProcess} disabled={isProcessing} className="mt-4 min-h-12 rounded-xl bg-red-600 px-5 py-3 font-bold text-white disabled:opacity-50">
-              {isProcessing ? 'Checking confirmation…' : 'Retry confirmation'}
+              {isProcessing ? t('checkoutPage.checkingBusy') : t('checkoutPage.checkingRetry')}
             </button>
           </div>}
           {!paymentIntentId && (supportedPaymentMethods.length === 0 ? (
             <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950" role="status">
-              <p className="font-semibold">Online payment is temporarily unavailable</p>
-              <p className="mt-1 text-sm text-amber-800">Please contact this website&apos;s support team before confirming your booking.</p>
+              <p className="font-semibold">{t('checkoutPage.paymentOffTitle')}</p>
+              <p className="mt-1 text-sm text-amber-800">{t('checkoutPage.paymentOffHint')}</p>
             </div>
           ) : (
           <div className="grid grid-cols-1 gap-2 sm:gap-3 mb-6">
@@ -607,7 +613,7 @@ const CheckoutFormStep = ({
                 <div className="h-7 sm:h-10 flex items-center">
                   <Image src="/payment/visam.png" alt="Card logos" width={60} height={24} className="object-contain w-[50px] h-[20px] sm:w-[72px] sm:h-[28px]" />
                 </div>
-                <span className="text-xs sm:text-sm font-medium text-slate-700">Card</span>
+                <span className="text-xs sm:text-sm font-medium text-slate-700">{t('checkoutPage.card')}</span>
               </button>
             )}
 
@@ -647,7 +653,7 @@ const CheckoutFormStep = ({
                     onSuccess={(paymentIntent) => {
                       // Set the payment intent ID immediately
                       setPaymentIntentId(paymentIntent);
-                      toast.success('Payment completed successfully! Finalizing your booking...');
+                      toast.success(t('checkoutPage.paidFinalizing'));
                       
                       // Process the booking immediately after payment succeeds
                       // We need to call this directly to avoid state update race conditions
@@ -783,7 +789,7 @@ const handleDownloadReceipt = async () => {
     if (!res.ok) {
       const text = await res.text().catch(() => '<no body>');
       console.error('Failed to get receipt:', res.status, text);
-      alert('Failed to generate receipt. Please try again later.');
+      alert(t('checkoutPage.receiptFailed'));
       return;
     }
 
@@ -798,7 +804,7 @@ const handleDownloadReceipt = async () => {
     URL.revokeObjectURL(url);
   } catch (err) {
     console.error('Download receipt error:', err);
-    alert('An error occurred while downloading the receipt.');
+    alert(t('checkoutPage.receiptError'));
   } finally {
     setIsDownloading(false);
   }
@@ -885,14 +891,14 @@ const handleDownloadReceipt = async () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
-                      Confirmed
+                      {t('checkoutPage.confirmed')}
                     </span>
                     <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-[10px] font-medium uppercase tracking-wider rounded-full">
                       E-Ticket
                     </span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight mb-1">
-                    {orderedItems.length === 1 ? firstItem?.title : `${orderedItems.length} Tour${orderedItems.length > 1 ? 's' : ''} Booked`}
+                    {orderedItems.length === 1 ? firstItem?.title : t('checkoutPage.toursBooked', { count: orderedItems.length })}
                   </h2>
                   {firstItem?.selectedBookingOption && (
                     <p className="text-sm text-slate-500">{firstItem.selectedBookingOption.title}</p>
@@ -924,20 +930,20 @@ const handleDownloadReceipt = async () => {
                   <p className="font-mono font-bold text-sm text-slate-900">{lastOrderId || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Time</p>
-                  <p className="font-bold text-sm text-slate-900">{bookingTime || 'Flexible'}</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">{t('checkoutPage.time')}</p>
+                  <p className="font-bold text-sm text-slate-900">{bookingTime || t('checkoutPage.flexible')}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Guests</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">{t('checkoutPage.guests')}</p>
                   <p className="font-bold text-sm text-slate-900">
-                    {orderedItems.reduce((sum, item) => sum + (item.quantity || 0) + (item.childQuantity || 0) + (item.infantQuantity || 0), 0)} Total
+                    {t('checkoutPage.guestsTotal', { count: orderedItems.reduce((sum, item) => sum + (item.quantity || 0) + (item.childQuantity || 0) + (item.infantQuantity || 0), 0) })}
                   </p>
                 </div>
                 <div>
                   <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Status</p>
                   <p className="font-bold text-sm text-emerald-600 flex items-center gap-1">
                     <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                    Confirmed
+                    {t('checkoutPage.confirmed')}
                   </p>
                 </div>
               </div>
@@ -945,26 +951,26 @@ const handleDownloadReceipt = async () => {
               {/* Countdown Timer */}
               {timeUntil && !timeUntil.isPast && (
                 <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-4 mb-6">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3 text-center">Your Adventure Begins In</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3 text-center">{t('checkoutPage.startsIn')}</p>
                   <div className="flex justify-center items-center gap-3 flex-wrap sm:flex-nowrap">
                     <div className="text-center min-w-[70px]">
                       <div className="text-3xl sm:text-4xl font-black text-white leading-none">{timeUntil.days}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Days</div>
+                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">{t('checkoutPage.days')}</div>
                     </div>
                     <div className="text-2xl font-light text-slate-600 hidden xs:block">:</div>
                     <div className="text-center min-w-[70px]">
                       <div className="text-3xl sm:text-4xl font-black text-white leading-none">{formatTimerUnit(timeUntil.hours)}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Hours</div>
+                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">{t('checkoutPage.hours')}</div>
                     </div>
                     <div className="text-2xl font-light text-slate-600 hidden xs:block">:</div>
                     <div className="text-center min-w-[70px]">
                       <div className="text-3xl sm:text-4xl font-black text-white leading-none">{formatTimerUnit(timeUntil.minutes)}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Mins</div>
+                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">{t('checkoutPage.minutes')}</div>
                     </div>
                     <div className="text-2xl font-light text-slate-600 hidden xs:block">:</div>
                     <div className="text-center min-w-[70px]">
                       <div className="text-3xl sm:text-4xl font-black text-white leading-none">{formatTimerUnit(timeUntil.seconds)}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Secs</div>
+                      <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">{t('checkoutPage.seconds')}</div>
                     </div>
                   </div>
                 </div>
@@ -973,7 +979,7 @@ const handleDownloadReceipt = async () => {
               {/* Guest Details */}
               {customer && (
                 <div className="bg-slate-50 rounded-xl p-4 mb-6">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Guest Information</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-3">{t('checkoutPage.guestInformation')}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 bg-white rounded-lg shadow-sm flex items-center justify-center">
@@ -999,7 +1005,7 @@ const handleDownloadReceipt = async () => {
                           <Phone size={16} className="text-slate-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-400">Phone</p>
+                          <p className="text-xs text-slate-400">{t('checkoutPage.phoneLabel')}</p>
                           <p className="font-semibold text-sm text-slate-900">{customer.phone}</p>
                         </div>
                       </div>
@@ -1010,7 +1016,7 @@ const handleDownloadReceipt = async () => {
                           <MapPin size={16} className="text-slate-600" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs text-slate-400">Pickup</p>
+                          <p className="text-xs text-slate-400">{t('checkoutPage.pickup')}</p>
                           <p className="font-semibold text-sm text-slate-900 truncate">{customer.hotelPickupDetails}</p>
                         </div>
                       </div>
@@ -1021,7 +1027,7 @@ const handleDownloadReceipt = async () => {
 
               {/* Items Summary */}
               <div className="space-y-3 mb-4">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Order Summary</p>
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{t('checkoutPage.orderSummary')}</p>
                 {orderedItems.map((item, index) => {
                   const itemTotal = lineTotal(item);
 
@@ -1039,9 +1045,9 @@ const handleDownloadReceipt = async () => {
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-sm text-slate-900 line-clamp-1">{item.title}</h4>
                         <p className="text-xs text-slate-500">
-                          {item.quantity} Adult{item.quantity > 1 ? 's' : ''}
-                          {item.childQuantity > 0 && `, ${item.childQuantity} Child${item.childQuantity > 1 ? 'ren' : ''}`}
-                          {item.infantQuantity > 0 && `, ${item.infantQuantity} Infant${item.infantQuantity > 1 ? 's' : ''}`}
+                          {t('checkoutPage.adults', { count: item.quantity })}
+                          {item.childQuantity > 0 && `, ${t('checkoutPage.children', { count: item.childQuantity })}`}
+                          {item.infantQuantity > 0 && `, ${t('checkoutPage.infants', { count: item.infantQuantity })}`}
                         </p>
                       </div>
                       <p className="font-bold text-slate-900">{formatPrice(itemTotal)}</p>
@@ -1141,7 +1147,7 @@ const handleDownloadReceipt = async () => {
           transition={{ delay: 1 }}
           className="text-center text-xs text-slate-400 mt-8"
         >
-          {tenant?.contact?.email && <>Questions about your booking? Contact us at {tenant.contact.email}</>}
+          {tenant?.contact?.email && t('checkoutPage.helpContact', { email: tenant.contact.email })}
         </motion.p>
       </motion.div>
     </div>
@@ -1165,6 +1171,7 @@ export default function CheckoutPage() {
   const { user } = useAuth();
   const { tenant } = useTenant();
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations();
 
   const [isConfirmed, setIsConfirmed] = useState(false);
@@ -1247,7 +1254,7 @@ export default function CheckoutPage() {
 
   const handleApplyCoupon = async () => {
     if (!promoCode) {
-      setCouponMessage('Please enter a coupon code.');
+      setCouponMessage(t('checkoutPage.couponEmpty'));
       return;
     }
     setIsApplyingCoupon(true);
@@ -1271,15 +1278,15 @@ export default function CheckoutPage() {
           calculatedDiscount = discountData.value;
         }
         setDiscount(calculatedDiscount);
-        setCouponMessage(`Success! A discount of ${formatPrice(calculatedDiscount)} has been applied.`);
+        setCouponMessage(t('checkoutPage.couponSuccess', { amount: formatPrice(calculatedDiscount) }));
       } else {
         setDiscount(0);
-        setCouponMessage(data.error || 'Invalid or expired coupon code.');
+        setCouponMessage(t('checkoutPage.couponInvalid'));
       }
     } catch (error) {
       console.error('Failed to apply coupon:', error);
       setDiscount(0);
-      setCouponMessage('An error occurred. Please try again.');
+      setCouponMessage(t('checkoutPage.genericError'));
     } finally {
       setIsApplyingCoupon(false);
     }
@@ -1296,7 +1303,7 @@ export default function CheckoutPage() {
 
   const handleAuthSuccess = () => {
     setCustomerType('login'); // User is now authenticated
-    toast.success('Great! You can now complete your booking.');
+    toast.success(t('checkoutPage.signedIn'));
   };
 
   // Handler that accepts payment intent ID directly to avoid race conditions
@@ -1307,12 +1314,12 @@ export default function CheckoutPage() {
       // Validate required fields
       if (customerType === 'guest' || user) {
         if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim() || !formData.phone.trim()) {
-          toast.error('Please fill in all required contact information');
+          toast.error(t('checkoutPage.contactRequired'));
           setIsProcessing(false);
           return;
         }
       } else {
-        toast.error('Please select a checkout option');
+        toast.error(t('checkoutPage.chooseOption'));
         setIsProcessing(false);
         return;
       }
@@ -1347,7 +1354,7 @@ export default function CheckoutPage() {
       const { response, result } = await confirmPaidCheckout(bookingPayload);
 
       if (response.status === 202 && result.code === 'PAYMENT_CONFIRMATION_PROCESSING') {
-        toast(result.message || 'Your payment is being checked. Try confirmation again shortly.');
+        toast(t('checkoutPage.paymentStillChecked'));
         return;
       }
 
@@ -1362,13 +1369,13 @@ export default function CheckoutPage() {
         clearCart();
         setIsConfirmed(true);
 
-        toast.success('Booking confirmed! Check your email for details.', { duration: 5000 });
+        toast.success(t('checkoutPage.bookingConfirmed'), { duration: 5000 });
       } else {
-        toast.error(result.message || 'Booking failed. Please try again.');
+        toast.error(locale === 'en' && result.message ? result.message : t('checkoutPage.bookingFailed'), { duration: 20000 });
       }
     } catch (error) {
       console.error('Payment process error:', error);
-      toast.error('Something went wrong. Please try again.');
+      toast.error(t('checkoutPage.bookingFailed'), { duration: 20000 });
     } finally {
       setIsProcessing(false);
     }
@@ -1377,7 +1384,7 @@ export default function CheckoutPage() {
   const handlePaymentProcess = async () => {
     // This is called when form is manually submitted
     if (!paymentIntentId) {
-      toast.error('Please complete the payment before submitting');
+      toast.error(t('checkoutPage.payFirst'));
       return;
     }
 

@@ -116,8 +116,8 @@ export interface ITour extends Document {
   urlType?: UrlType;
   breadcrumbLabel?: string;
   parentPage?: { id?: string; slug: string; label: string; kind: 'destination' | 'attraction' | 'category' | 'category-2' | 'landing'; href?: string } | null;
-  destination: mongoose.Schema.Types.ObjectId;
-  category: mongoose.Schema.Types.ObjectId | mongoose.Schema.Types.ObjectId[];
+  destination: mongoose.Types.ObjectId;
+  category: mongoose.Types.ObjectId | mongoose.Types.ObjectId[];
   description: string;
   longDescription?: string;
   price?: number;
@@ -182,7 +182,7 @@ export interface ITour extends Document {
   archivedBy?: string;
 
   // Relationships
-  reviews?: mongoose.Schema.Types.ObjectId[];
+  reviews?: mongoose.Types.ObjectId[];
   bookingCutoffMinutes?: number;
   availability: IAvailability;
   /** Per-tenant listing summaries; a shared tour may have different live prices on each brand. */
@@ -199,8 +199,8 @@ export interface ITour extends Document {
     syncedAt?: Date;
     lastErrorCode?: string;
   }>;
-  attractions?: mongoose.Schema.Types.ObjectId[]; // Link to AttractionPage
-  interests?: mongoose.Schema.Types.ObjectId[]; // Link to AttractionPage (interest type)
+  attractions?: mongoose.Types.ObjectId[]; // Link to AttractionPage
+  interests?: mongoose.Types.ObjectId[]; // Link to AttractionPage (interest type)
 
   // Meta
   rating?: number;
@@ -338,7 +338,7 @@ const AvailabilitySchema = new Schema<IAvailability>({
   startDate: {
     type: Date,
     validate: {
-      validator: function(v: Date) {
+      validator: function(this: IAvailability, v: Date) {
         return !v || v >= new Date();
       },
       message: 'Start date must be in the future'
@@ -347,7 +347,7 @@ const AvailabilitySchema = new Schema<IAvailability>({
   endDate: {
     type: Date,
     validate: {
-      validator: function(v: Date) {
+      validator: function(this: IAvailability, v: Date) {
         return !v || !this.startDate || v > this.startDate;
       },
       message: 'End date must be after start date'
@@ -356,7 +356,7 @@ const AvailabilitySchema = new Schema<IAvailability>({
   specificDates: [{
     type: Date,
     validate: {
-      validator: function(v: Date) {
+      validator: function(this: IAvailability, v: Date) {
         return v >= new Date();
       },
       message: 'Specific dates must be in the future'
@@ -999,17 +999,16 @@ TourSchema.virtual('reviewDetails', {
 });
 
 // Validation for group size consistency
-TourSchema.pre('validate', function(next) {
+TourSchema.pre('validate', function() {
   if (this.groupSize && this.groupSize.min && this.groupSize.max) {
     if (this.groupSize.min > this.groupSize.max) {
-      return next(new Error('Minimum group size cannot be greater than maximum group size'));
+      throw new Error('Minimum group size cannot be greater than maximum group size');
     }
   }
-  next();
 });
 
 // Pre-save middleware for slug generation and validation
-TourSchema.pre('save', async function(next) {
+TourSchema.pre('save', async function() {
   try {
     // Sync tenantIds with tenantId so queries using either field always agree.
     // Rules:
@@ -1075,7 +1074,7 @@ TourSchema.pre('save', async function(next) {
     
     // Validation for price consistency
     if (this.originalPrice && this.discountPrice && this.discountPrice > this.originalPrice) {
-      return next(new Error('Discount price cannot be higher than original price'));
+      throw new Error('Discount price cannot be higher than original price');
     }
     
     // Auto-generate meta title if not provided
@@ -1091,10 +1090,8 @@ TourSchema.pre('save', async function(next) {
         this.description.substring(0, 157) + '...' : 
         this.description;
     }
-    
-    next();
   } catch (error) {
-    next(error as any);
+    throw error;
   }
 });
 

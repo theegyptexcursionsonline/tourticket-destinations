@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import React from 'react';
 import { Metadata } from 'next';
 import ContactClientPage from './ContactClientPage';
@@ -14,12 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('contact', tenant.name);
       return {
-        title: `Contact Us - Get in Touch | ${tenant.name}`,
-        description: `Have a question? Contact ${tenant.name}. We are here to help you plan your perfect adventure. 24/7 support available.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Contact Us | ${tenant.name}`,
-          description: 'Have a question? Contact us for 24/7 support and expert travel advice.',
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
           images: [tenant.seo.ogImage || '/about.png'],

@@ -128,6 +128,7 @@ export async function refreshTourPricingSummary(tourId: string, tenantId: string
           projectionToken, attempts: 0, nextAttemptAt: new Date(),
         }),
       } }],
+      { updatePipeline: true },
     );
     return null;
   }
@@ -151,6 +152,7 @@ export async function refreshTourPricingSummary(tourId: string, tenantId: string
         projectionToken, attempts: 0, nextAttemptAt: new Date(),
       }),
     } }],
+    { updatePipeline: true },
   );
   return summary;
 }
@@ -169,6 +171,7 @@ export async function refreshTourPricingSummaries(tourId: string, tenantIds: Ite
         $filter: { input: { $ifNull: ['$pricingSearchProjections', []] }, as: 'entry', cond: { $in: ['$$entry.tenantId', allowedTenantIds] } },
       },
     } }],
+    { updatePipeline: true },
   );
   for (const tenantId of allowedTenantIds) {
     const tenant = await getTenantConfigCached(tenantId);
@@ -343,6 +346,7 @@ export async function reconcileTourPricingProjection(
           attempts: 1,
         }),
       } }],
+      { updatePipeline: true },
     );
     console.error('Pricing summary projection refresh failed.', error);
     return { summaryRefreshed: false, searchSynced: false, summary: null };

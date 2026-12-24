@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import ForgotPasswordClient from './ForgotPasswordClient';
 import AccountsUnavailableNotice from '@/components/auth/AccountsUnavailableNotice';
@@ -11,9 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('forgot', tenant.name);
       return {
-        title: `Forgot Password | ${tenant.name}`,
-        description: `Reset your ${tenant.name} password to regain access to your account.`,
+        title: words.title,
+        description: words.description,
         robots: {
           // Not indexed while customer accounts are paused.
           index: customerAccountsEnabled(),

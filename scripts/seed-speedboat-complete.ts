@@ -1041,7 +1041,7 @@ async function seedSpeedboatData() {
     await Tenant.findOneAndUpdate(
       { tenantId: TENANT_ID },
       tenantConfig,
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     console.log('   ✅ Tenant created/updated\n');
 
@@ -1053,7 +1053,7 @@ async function seedSpeedboatData() {
       const savedDest = await Destination.findOneAndUpdate(
         { tenantId: TENANT_ID, slug: dest.slug },
         dest,
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       destinationIds[dest.slug] = savedDest._id;
       console.log(`   ✅ ${dest.name}`);
@@ -1068,7 +1068,7 @@ async function seedSpeedboatData() {
       const savedCat = await Category.findOneAndUpdate(
         { tenantId: TENANT_ID, slug: cat.slug },
         cat,
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       categoryIds[cat.slug] = savedCat._id;
       console.log(`   ✅ ${cat.name}`);
@@ -1083,7 +1083,7 @@ async function seedSpeedboatData() {
       await Tour.findOneAndUpdate(
         { tenantId: TENANT_ID, slug: tour.slug },
         tour,
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       console.log(`   ✅ ${tour.title}`);
     }
@@ -1094,7 +1094,7 @@ async function seedSpeedboatData() {
     await HeroSettings.findOneAndUpdate(
       { tenantId: TENANT_ID },
       heroSettings,
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     console.log('   ✅ Hero settings created\n');
 

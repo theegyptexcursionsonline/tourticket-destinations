@@ -7,7 +7,7 @@ import { Star, Search as SearchIcon, SlidersHorizontal } from 'lucide-react';
 import { useRouter, usePathname } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Headersearch';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Footer from '@/components/Footer';
 
 interface SearchClientProps {
@@ -66,6 +66,7 @@ const SearchClient: React.FC<SearchClientProps> = ({ initialTours = [], categori
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations('searchPage');
+  const locale = useLocale();
   const durationOptions = durationOptionKeys.map((option) => ({ label: t(option.key), value: option.value }));
   const ratingOptions = ratingOptionKeys.map((option) => ({ value: option.value, label: t(option.key) }));
 
@@ -203,7 +204,7 @@ const SearchClient: React.FC<SearchClientProps> = ({ initialTours = [], categori
           setIsLoading(true);
           isFirstMount.current = false;
           try {
-            const res = await fetch('/api/search/tours', { signal: controller.signal });
+            const res = await fetch(`/api/search/tours?locale=${locale}`, { signal: controller.signal });
             if (!res.ok) throw new Error(`Failed to fetch tours (${res.status})`);
             const data = await res.json();
             setTours(normalizeToursResponse(data));
@@ -250,7 +251,7 @@ const SearchClient: React.FC<SearchClientProps> = ({ initialTours = [], categori
       try {
         // Use MongoDB search directly for better performance and complete results
         // This shows ALL published tours (not limited by Algolia's caps)
-        const res = await fetch(`/api/search/tours?${newQuery}`, { signal: controller.signal });
+        const res = await fetch(`/api/search/tours?${newQuery}&locale=${locale}`, { signal: controller.signal });
         if (!res.ok) throw new Error(`Failed to fetch tours (${res.status})`);
         const data = await res.json();
         setTours(normalizeToursResponse(data));
@@ -283,6 +284,7 @@ const SearchClient: React.FC<SearchClientProps> = ({ initialTours = [], categori
     sortBy,
     pathname,
     retryToken,
+    locale,
   ]);
 
   // --- Render ---

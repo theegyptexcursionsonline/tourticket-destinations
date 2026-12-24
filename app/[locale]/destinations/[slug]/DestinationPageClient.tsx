@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import Image from '@/components/shared/SafeImage';
 import { Link } from '@/i18n/navigation';
 import {
     ArrowRight, Star, Tag, Clock, Users, ChevronLeft, ChevronRight,

@@ -273,7 +273,7 @@ const HeroSettingsSchema: Schema<IHeroSettings> = new Schema({
 });
 
 // Pre-save validation
-HeroSettingsSchema.pre('save', function(next) {
+HeroSettingsSchema.pre('save', function() {
   // Ensure at least one image is active
   const activeImages = this.backgroundImages.filter(img => img.isActive);
   if (activeImages.length === 0 && this.backgroundImages.length > 0) {
@@ -285,19 +285,16 @@ HeroSettingsSchema.pre('save', function(next) {
   if (activeImage) {
     this.currentActiveImage = activeImage.desktop;
   }
-  
-  next();
 });
 
 // Ensure only one settings document is active per tenant (not globally)
-HeroSettingsSchema.pre('save', async function(next) {
+HeroSettingsSchema.pre('save', async function() {
   if (this.isActive && this.isNew) {
     await (this.constructor as any).updateMany(
       { _id: { $ne: this._id }, tenantId: this.tenantId },
       { $set: { isActive: false } }
     );
   }
-  next();
 });
 
 // Ensure only one active hero settings per tenant

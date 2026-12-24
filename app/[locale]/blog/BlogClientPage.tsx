@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Calendar, Clock, User, Tag, Eye, Heart, Search, Filter } from 'lucide-react';
 import { imageMetadataFor } from '@/lib/content/imageMetadata';
@@ -22,7 +23,9 @@ function formatCategory(value: string) {
 }
 
 
-const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
+const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => {
+  const t = useTranslations('blogList');
+  return (
   <Link href={`/blog/${blog.slug}`} className="group block bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-slate-200">
     <div className="relative h-64 overflow-hidden">
       <Image
@@ -37,7 +40,7 @@ const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
       {/* Category Badge */}
       <div className="absolute top-4 start-4">
         <span className="px-3 py-1.5 bg-indigo-500/90 backdrop-blur-sm rounded-full text-white text-xs font-semibold">
-          {formatCategory(blog.category)}
+          {t.has(`categories.${blog.category}`) ? t(`categories.${blog.category}`) : formatCategory(blog.category)}
         </span>
       </div>
       
@@ -45,7 +48,7 @@ const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
       {blog.featured && (
         <div className="absolute top-4 end-4">
           <span className="px-3 py-1.5 bg-yellow-500/90 backdrop-blur-sm rounded-full text-white text-xs font-semibold">
-            Featured
+            {t('featured')}
           </span>
         </div>
       )}
@@ -68,7 +71,7 @@ const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
           </div>
           <div className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            <span>{blog.readTime || 1} min read</span>
+            <span>{t('readTime', { n: blog.readTime || 1 })}</span>
           </div>
         </div>
         
@@ -102,9 +105,12 @@ const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
       </div>
     </div>
   </Link>
-);
+  );
+};
 
-const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
+const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => {
+  const t = useTranslations('blogList');
+  return (
   <Link href={`/blog/${blog.slug}`} className="group block relative h-96 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300">
     <Image
       src={blog.featuredImage}
@@ -118,10 +124,10 @@ const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
     <div className="absolute bottom-0 start-0 end-0 p-8 text-white">
       <div className="flex items-center gap-4 mb-4 text-sm">
         <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full">
-          Featured
+          {t('featured')}
         </span>
         <span className="px-3 py-1 bg-indigo-500/80 backdrop-blur-sm rounded-full">
-          {formatCategory(blog.category)}
+          {t.has(`categories.${blog.category}`) ? t(`categories.${blog.category}`) : formatCategory(blog.category)}
         </span>
       </div>
       
@@ -140,7 +146,7 @@ const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
         </div>
         <div className="flex items-center gap-1">
           <Clock className="h-4 w-4" />
-          <span>{blog.readTime || 1} min read</span>
+          <span>{t('readTime', { n: blog.readTime || 1 })}</span>
         </div>
         <div className="flex items-center gap-1">
           <Calendar className="h-4 w-4" />
@@ -149,7 +155,8 @@ const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => (
       </div>
     </div>
   </Link>
-);
+  );
+};
 
 type BlogListResponse = {
   success: boolean;
@@ -166,6 +173,9 @@ export default function BlogClientPage({
   totalPosts,
   locale,
 }: BlogClientPageProps) {
+  const t = useTranslations('blogList');
+  const tPages = useTranslations('sitePages');
+  const categoryName = (value: string, label?: string) => (t.has(`categories.${value}`) ? t(`categories.${value}`) : label || formatCategory(value));
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [filteredBlogs, setFilteredBlogs] = useState(blogs);
@@ -184,7 +194,7 @@ export default function BlogClientPage({
     const response = await fetch(`/api/blog?${params.toString()}`, { signal });
     const data = await response.json() as BlogListResponse;
     if (!response.ok || !data.success || !Array.isArray(data.posts) || !data.pagination) {
-      throw new Error(data.error || 'Articles could not be loaded');
+      throw new Error('ARTICLES_FAILED');
     }
     return { posts: data.posts, pagination: data.pagination };
   }, [locale, searchTerm, selectedCategory]);
@@ -207,7 +217,7 @@ export default function BlogClientPage({
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
-          setLoadError(error instanceof Error ? error.message : 'Articles could not be loaded');
+          setLoadError(tPages('blogFailed'));
         })
         .finally(() => {
           if (!controller.signal.aborted) setIsFiltering(false);
@@ -229,7 +239,7 @@ export default function BlogClientPage({
       setNextCursor(page.pagination.nextCursor);
       setResultTotal(page.pagination.total);
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'More articles could not be loaded');
+      setLoadError(tPages('blogMoreFailed'));
     } finally {
       setIsLoadingMore(false);
     }
@@ -242,10 +252,10 @@ export default function BlogClientPage({
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-extrabold mb-6">
-              Travel Stories & Insights
+              {t('list.title')}
             </h1>
             <p className="text-xl md:text-2xl text-indigo-200 mb-8">
-              Discover amazing destinations, travel tips, and cultural experiences from around the world
+              {t('list.subtitle')}
             </p>
             
             {/* Search Bar */}
@@ -253,7 +263,7 @@ export default function BlogClientPage({
               <Search className="absolute start-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search articles, destinations, tips..."
+                placeholder={t('list.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full ps-12 pe-6 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl placeholder-slate-300 text-white focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent"
@@ -267,7 +277,7 @@ export default function BlogClientPage({
       {!searchTerm && !selectedCategory && featuredPosts.length > 0 && (
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">Featured Stories</h2>
+            <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">{t('list.featuredHeading')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {featuredPosts.map((post) => (
                 <FeaturedBlogCard key={post._id} blog={post} />
@@ -288,7 +298,7 @@ export default function BlogClientPage({
               <div className="bg-white rounded-2xl shadow-lg p-6">
                 <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
                   <Filter className="h-5 w-5 text-indigo-500" />
-                  Categories
+                  {t('list.categoriesHeading')}
                 </h3>
                 <div className="space-y-3">
                   <button
@@ -299,7 +309,7 @@ export default function BlogClientPage({
                         : 'text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    All Articles ({totalPosts})
+                    {t('list.allArticles', { count: totalPosts })}
                   </button>
                   {categories.map((category) => (
                     <button
@@ -311,7 +321,7 @@ export default function BlogClientPage({
                           : 'text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      <span>{category.label}</span>
+                      <span>{categoryName(category.value, category.label)}</span>
                       <span className="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full">
                         {category.count}
                       </span>
@@ -324,7 +334,7 @@ export default function BlogClientPage({
               <div className="bg-white rounded-2xl shadow-lg p-6">
                 <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
                   <Tag className="h-5 w-5 text-indigo-500" />
-                  Popular Tags
+                  {t('list.popularTags')}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {['travel-tips', 'budget-travel', 'photography', 'adventure', 'food', 'culture'].map((tag) => (
@@ -345,12 +355,12 @@ export default function BlogClientPage({
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-2xl font-bold text-slate-900">
                   {selectedCategory 
-                    ? `${categories.find(c => c.value === selectedCategory)?.label} Articles` 
-                    : 'Latest Articles'
+                    ? t('list.categoryHeading', { category: categoryName(selectedCategory, categories.find((c) => c.value === selectedCategory)?.label) }) 
+                    : t('list.latestHeading')
                   }
                 </h2>
                 <span className="text-slate-500">
-                  {resultTotal} article{resultTotal !== 1 ? 's' : ''}
+                  {t('list.articleCount', { count: resultTotal, n: resultTotal })}
                 </span>
               </div>
 
@@ -362,7 +372,7 @@ export default function BlogClientPage({
 
               {isFiltering ? (
                 <div className="py-16 text-center text-slate-600" role="status">
-                  Loading articles…
+                  {tPages('blogLoading')}
                 </div>
               ) : filteredBlogs.length > 0 ? (
                 <>
@@ -379,7 +389,7 @@ export default function BlogClientPage({
                         disabled={isLoadingMore}
                         className="min-h-11 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60"
                       >
-                        {isLoadingMore ? 'Loading…' : 'Load more articles'}
+                        {isLoadingMore ? tPages('blogLoading') : tPages('blogMore')}
                       </button>
                     </div>
                   )}
@@ -389,9 +399,9 @@ export default function BlogClientPage({
                   <div className="w-24 h-24 mx-auto mb-6 bg-slate-200 rounded-full flex items-center justify-center">
                     <Search className="w-10 h-10 text-slate-400" />
                   </div>
-                  <h3 className="text-xl font-bold text-slate-700 mb-3">No articles found</h3>
+                  <h3 className="text-xl font-bold text-slate-700 mb-3">{t('list.noResultsTitle')}</h3>
                   <p className="text-slate-500 max-w-md mx-auto mb-6">
-                    Try adjusting your search or browse all categories to discover amazing travel content.
+                    {t('list.noResultsBody')}
                   </p>
                   <button
                     onClick={() => {
@@ -400,7 +410,7 @@ export default function BlogClientPage({
                     }}
                     className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition-colors duration-200"
                   >
-                    Show All Articles
+                    {t('list.showAll')}
                   </button>
                 </div>
               )}

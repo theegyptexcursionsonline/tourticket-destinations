@@ -80,7 +80,7 @@ export async function PUT(request: NextRequest) {
     const user = await User.findByIdAndUpdate(
       authResult.user!._id,
       { wishlist: tourIds },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate({
       path: 'wishlist',
       model: Tour,
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
     const user = await User.findByIdAndUpdate(
       authResult.user!._id,
       { $addToSet: { wishlist: tourId } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate({
       path: 'wishlist',
       model: Tour,
@@ -193,7 +193,7 @@ export async function DELETE(request: NextRequest) {
     const user = await User.findByIdAndUpdate(
       authResult.user!._id,
       { $pull: { wishlist: tourId } },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate({
       path: 'wishlist',
       model: Tour,

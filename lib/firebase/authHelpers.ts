@@ -139,7 +139,7 @@ export async function syncFirebaseUserToMongo(firebaseUser: {
         firstName,
         lastName,
         authProvider,
-        photoURL: firebaseUser.photoURL,
+        photoURL: firebaseUser.photoURL ?? undefined,
         emailVerified: firebaseUser.emailVerified,
         role: 'customer', // Default role for new users
         permissions: [],

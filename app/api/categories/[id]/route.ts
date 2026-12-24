@@ -137,7 +137,7 @@ async function PUTHandler(
     const category = await Category.findOneAndUpdate(
       { _id: id, tenantId },
       body,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     revalidateStorefrontContent();
 

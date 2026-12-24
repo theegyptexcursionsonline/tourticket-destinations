@@ -81,10 +81,10 @@ export async function GET(request: NextRequest) {
         .lean();
       const visibleTours = explicitIds
         ? tours
-        : localizeAndDedupeTours(tours as Array<Record<string, unknown>>, 'en').slice(0, LIMIT);
+        : localizeAndDedupeTours(tours as unknown as Array<Record<string, unknown>>, 'en').slice(0, LIMIT);
       return NextResponse.json({
         success: true,
-        data: (visibleTours as Array<Record<string, unknown>>).map((tour) => ({
+        data: (visibleTours as unknown as Array<Record<string, unknown>>).map((tour) => ({
           id: String(tour._id),
           tenantId: String(tour.tenantId || ''),
           title: String(tour.title || ''),
@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
         .lean();
       return NextResponse.json({
         success: true,
-        data: (categories as Array<Record<string, unknown>>).map((category) => ({
+        data: (categories as unknown as Array<Record<string, unknown>>).map((category) => ({
           id: String(category._id),
           _id: String(category._id),
           tenantId: String(category.tenantId || ''),
@@ -144,13 +144,13 @@ export async function GET(request: NextRequest) {
             if (excludeId && parent.id === excludeId) return false;
             return !search || search.test(parent.label) || search.test(parent.slug);
           }).map((parent) => ({ ...parent, title: parent.label, isPublished: true })),
-          ...(destinations as Array<Record<string, unknown>>).map((destination) => ({
+          ...(destinations as unknown as Array<Record<string, unknown>>).map((destination) => ({
             id: String(destination._id), tenantId: String(destination.tenantId || ''), label: String(destination.name || ''), title: String(destination.name || ''), slug: String(destination.slug || ''), image: destination.image ? String(destination.image) : undefined, kind: 'destination', isPublished: destination.isPublished !== false,
           })),
-          ...(pages as Array<Record<string, unknown>>).map((page) => ({
+          ...(pages as unknown as Array<Record<string, unknown>>).map((page) => ({
             id: String(page._id), tenantId: String(page.tenantId || ''), label: String(page.title || ''), title: String(page.title || ''), slug: String(page.slug || ''), image: page.heroImage ? String(page.heroImage) : undefined, kind: page.pageType === 'category' ? 'category-2' : 'attraction', isPublished: page.isPublished !== false,
           })),
-          ...(categories as Array<Record<string, unknown>>).map((category) => ({
+          ...(categories as unknown as Array<Record<string, unknown>>).map((category) => ({
             id: String(category._id), tenantId: String(category.tenantId || ''), label: String(category.name || ''), title: String(category.name || ''), slug: String(category.slug || ''), image: category.heroImage ? String(category.heroImage) : undefined, kind: 'category', isPublished: category.isPublished !== false,
           })),
         ],
@@ -186,7 +186,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: [
-        ...(pages as Array<Record<string, unknown>>).map((page) => ({
+        ...(pages as unknown as Array<Record<string, unknown>>).map((page) => ({
           id: String(page._id),
           tenantId: String(page.tenantId || ''),
           title: String(page.title || ''),
@@ -195,7 +195,7 @@ export async function GET(request: NextRequest) {
           kind: page.pageType === 'category' ? 'category-landing' : 'attraction',
           isPublished: page.isPublished === true,
         })),
-        ...(categories as Array<Record<string, unknown>>).map((category) => ({
+        ...(categories as unknown as Array<Record<string, unknown>>).map((category) => ({
           id: String(category._id),
           tenantId: String(category.tenantId || ''),
           title: String(category.name || ''),

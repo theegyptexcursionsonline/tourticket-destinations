@@ -1,3 +1,4 @@
+import { pageWords } from '@/lib/seo/pageWords';
 import React from 'react';
 import { Metadata } from 'next';
 import dbConnect from '@/lib/dbConnect';
@@ -23,12 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const tenant = await getTenantPublicConfig(tenantId);
     
     if (tenant) {
+      const words = await pageWords('blog', tenant.name);
       return {
-        title: `Travel Blog - Tips, Guides & Stories | ${tenant.name}`,
-        description: `Discover travel tips, destination guides, and inspiring stories. Expert advice for planning your perfect adventure with ${tenant.name}.`,
+        title: words.title,
+        description: words.description,
         openGraph: {
-          title: `Travel Blog | ${tenant.name}`,
-          description: 'Discover travel tips, destination guides, and inspiring stories.',
+          title: words.shareTitle,
+          description: words.description,
           type: 'website',
           siteName: tenant.name,
           images: [tenant.seo.ogImage],

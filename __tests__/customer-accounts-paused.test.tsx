@@ -131,7 +131,7 @@ describe('while customer accounts are paused', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /Continue as Guest/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /checkoutPage.guestTitle/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /auth\.login/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /auth\.createAccount/ })).toBeNull();
     expect(screen.getByText('checkoutNote')).toBeInTheDocument();

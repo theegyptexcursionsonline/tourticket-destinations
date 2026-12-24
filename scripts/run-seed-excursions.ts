@@ -159,7 +159,7 @@ async function seedAllTenants() {
       const updateResult = await Tenant.findOneAndUpdate(
         { tenantId: tid },
         { $set: tenantData.configUpdate },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (updateResult) {
         console.log('     ✅ Tenant config updated');
@@ -175,7 +175,7 @@ async function seedAllTenants() {
           const saved = await Destination.findOneAndUpdate(
             { tenantId: tid, slug: dest.slug },
             dest,
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
           );
           destIds[dest.slug] = saved._id;
           console.log(`     ✅ ${dest.name}`);
@@ -193,7 +193,7 @@ async function seedAllTenants() {
           const saved = await Category.findOneAndUpdate(
             { tenantId: tid, slug: cat.slug },
             cat,
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
           );
           catIds[cat.slug] = saved._id;
           console.log(`     ✅ ${cat.name}`);
@@ -215,7 +215,7 @@ async function seedAllTenants() {
           const saved = await Tour.findOneAndUpdate(
             { tenantId: tid, slug: cleanTour.slug },
             cleanTour,
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
           );
           tourIds.push(saved._id);
           tourSlugs.push(cleanTour.slug);
@@ -237,7 +237,7 @@ async function seedAllTenants() {
             await Review.findOneAndUpdate(
               { tenantId: tid, tour: review.tour, user: review.user },
               review,
-              { upsert: true, new: true, setDefaultsOnInsert: true }
+              { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
             );
             tenantReviewCount++;
           } catch (err: any) {

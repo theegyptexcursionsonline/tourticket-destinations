@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale } from 'next-intl';
+import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -22,6 +24,7 @@ interface ToursClientPageProps {
 }
 
 const TourCard = ({ tour }: { tour: TourWithDetails }) => {
+  const locale = useLocale();
   const { formatPrice } = useSettings();
   const { tenantId } = useTenant();
   const fromPrice = tourFromPrice(tour, tenantId);
@@ -80,7 +83,7 @@ const TourCard = ({ tour }: { tour: TourWithDetails }) => {
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-1.5 text-slate-600">
                 <Clock className="w-4 h-4 text-[var(--primary-color)]" />
-                <span className="font-medium">{tour.duration}</span>
+                <span className="font-medium">{formatDuration(tour.duration, locale)}</span>
               </div>
               {tour.rating && (
                 <div className="flex items-center gap-1">
