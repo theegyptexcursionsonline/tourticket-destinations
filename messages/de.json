@@ -1408,7 +1408,8 @@
     "extraQuantity": "{name}: Anzahl",
     "extraUpTo": "Bis zu {count}",
     "extraMaximum": "Höchstens {count}",
-    "extraMaximumPerGuest": "Höchstens {count}, einmal pro Gast"
+    "extraMaximumPerGuest": "Höchstens {count}, einmal pro Gast",
+    "noExtras": "Für diese Buchungsoption gibt es keine Extras."
   },
   "paidSeat": {
     "title": "Dieser Termin ist nicht mehr verfügbar",

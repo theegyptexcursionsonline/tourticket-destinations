@@ -1408,7 +1408,8 @@
     "extraQuantity": "{name}: quantity",
     "extraUpTo": "Up to {count}",
     "extraMaximum": "Maximum {count}",
-    "extraMaximumPerGuest": "Maximum {count}, one per guest"
+    "extraMaximumPerGuest": "Maximum {count}, one per guest",
+    "noExtras": "No add-ons are available for this booking option."
   },
   "paidSeat": {
     "title": "This departure is no longer available",

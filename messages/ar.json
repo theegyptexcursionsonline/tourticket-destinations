@@ -1408,7 +1408,8 @@
     "extraQuantity": "{name}: العدد",
     "extraUpTo": "حتى {count}",
     "extraMaximum": "الحد الأقصى {count}",
-    "extraMaximumPerGuest": "الحد الأقصى {count}، واحد لكل ضيف"
+    "extraMaximumPerGuest": "الحد الأقصى {count}، واحد لكل ضيف",
+    "noExtras": "لا توجد إضافات متاحة لخيار الحجز هذا."
   },
   "paidSeat": {
     "title": "هذا الموعد لم يعد متاحًا",

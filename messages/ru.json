@@ -1408,7 +1408,8 @@
     "extraQuantity": "{name}: количество",
     "extraUpTo": "До {count}",
     "extraMaximum": "Максимум {count}",
-    "extraMaximumPerGuest": "Максимум {count}, по одному на гостя"
+    "extraMaximumPerGuest": "Максимум {count}, по одному на гостя",
+    "noExtras": "Для этого варианта бронирования нет дополнительных услуг."
   },
   "paidSeat": {
     "title": "Это отправление больше недоступно",

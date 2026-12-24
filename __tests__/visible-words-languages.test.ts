@@ -39,6 +39,20 @@ describe('words a visitor reads or hears outside checkout', () => {
     expect(read(file).match(/aria-label="[A-Z][^"]*"/g) ?? []).toEqual([]);
   });
 
+  it('says in the page language that an option has no extras', () => {
+    expect(read('components/BookingSidebar.tsx')).toContain("{ui('noExtras')}");
+    expect(read('components/BookingSidebar.tsx')).not.toContain('No add-ons are available');
+    const words = SITE_LOCALES.map((locale) => strictTranslator(locale, 'ui')('noExtras'));
+    expect(new Set(words).size).toBe(SITE_LOCALES.length);
+  });
+
+  it('keeps questions and answers on one side, whatever the page direction', () => {
+    const block = read('app/[locale]/faqs/FAQsClientPage.tsx').match(/<div[^>]*lang=\{faqs\.language\}[^>]*>/)?.[0];
+    expect(block).toContain('dir="ltr"');
+    expect(block).toContain('text-left');
+    expect(block).not.toContain('text-start');
+  });
+
   it('never prints an escaped character on the trip page', () => {
     expect(read('app/[locale]/[slug]/TourDetailClientPage.tsx')).not.toMatch(/["'][^"'\n]*&(apos|amp|quot);[^"'\n]*["']/);
   });

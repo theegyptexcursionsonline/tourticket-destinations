@@ -2915,7 +2915,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
               ))}
               {availableAddOns.length === 0 && (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center text-sm text-slate-600">
-                  No add-ons are available for this booking option.
+                  {ui('noExtras')}
                 </div>
               )}
             </div>

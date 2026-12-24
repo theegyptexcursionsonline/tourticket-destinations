@@ -99,7 +99,9 @@ export default function FAQsPage() {
           </section>
 
           {faqs.categories.map((category, catIndex) => (
-            <div key={catIndex} lang={faqs.language} dir="ltr" className="mb-12 text-start">
+            // Questions exist in English and German only, so the block reads left to right on every page.
+            // `text-start` would follow the page around it (right on Arabic), not this block.
+            <div key={catIndex} lang={faqs.language} dir="ltr" className="mb-12 text-left">
               <h2 className="text-2xl font-bold text-slate-900 mb-6 border-b-2 border-red-600 pb-2 inline-block">
                 {category.category}
               </h2>
