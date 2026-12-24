@@ -53,7 +53,9 @@ describe('author page with an invalid URL', () => {
   it('still builds metadata for a malformed slug instead of throwing', async () => {
     getTenantAuthorBlogPage.mockRejectedValue(new PublicBlogListValidationError('author must be a lowercase slug'));
     const meta = await generateMetadata({ params: Promise.resolve({ slug: '–x' }) });
-    expect(meta.title).toContain('Site');
+    // The title already names the brand, so it must also stop the layout adding it again.
+    const { absolute } = meta.title as { absolute: string };
+    expect(absolute.match(/Site/g)).toHaveLength(1);
   });
 
   it('does not hide a real failure such as a database outage', async () => {

@@ -1404,6 +1404,10 @@
     "faqTitle": "الأسئلة الشائعة",
     "faqText": "اعثر على إجابات لأكثر الأسئلة شيوعًا حول جولاتنا وخدماتنا.",
     "faqMore": "هل لديك أسئلة أخرى؟ فريقنا هنا لمساعدتك.",
-    "contactUs": "اتصل بنا"
+    "contactUs": "اتصل بنا",
+    "extraQuantity": "{name}: العدد",
+    "extraUpTo": "حتى {count}",
+    "extraMaximum": "الحد الأقصى {count}",
+    "extraMaximumPerGuest": "الحد الأقصى {count}، واحد لكل ضيف"
   }
 }

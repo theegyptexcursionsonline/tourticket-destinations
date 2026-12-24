@@ -28,10 +28,27 @@ describe('MT sheet 31 Aug — storefront contracts', () => {
   it('lets guests pick 1..N units of a per-person add-on instead of auto-multiplying', () => {
     expect(sidebar).toContain('addOnQuantityLimit(addOn, guestCount, 0)');
     expect(sidebar).toContain('clampAddOnQuantity(quantity, quantityLimit)');
-    expect(sidebar).toContain('aria-label={`Add one ${addOn.title}`}');
-    expect(sidebar).toContain('aria-label={`Remove one ${addOn.title}`}');
+    // Each button is wired to its own direction and is named after the extra it changes.
+    expect(sidebar).toMatch(/aria-label=\{ui\('more', \{ name: addOn\.title[^}]*\}\)\}\s+disabled=\{calculatedQuantity >= quantityLimit\}\s+onClick=\{\(event\) => stepQuantity\(event, 1\)\}/);
+    expect(sidebar).toMatch(/aria-label=\{ui\('fewer', \{ name: addOn\.title[^}]*\}\)\}\s+disabled=\{calculatedQuantity <= 1\}\s+onClick=\{\(event\) => stepQuantity\(event, -1\)\}/);
     expect(sidebar).not.toContain('addOn.perGuest ? totalGuests : quantity');
     expect(sidebar).not.toContain('addOn.perGuest ? guestCount : quantity');
+  });
+
+  it('names the extra and its limit in every language', () => {
+    const ui = (locale: string) => JSON.parse(source(`messages/${locale}.json`)).ui;
+    const english = ui('en');
+    for (const locale of ['en', 'de', 'fr', 'es', 'ar', 'ru']) {
+      const words = ui(locale);
+      expect(words.more).not.toBe(words.fewer);
+      for (const key of ['more', 'fewer', 'extraQuantity']) expect(words[key]).toContain('{name}');
+      for (const key of ['extraUpTo', 'extraMaximum', 'extraMaximumPerGuest']) expect(words[key]).toContain('{count}');
+      if (locale === 'en') continue;
+      for (const key of ['more', 'fewer', 'extraQuantity', 'extraUpTo', 'extraMaximumPerGuest']) {
+        expect(words[key]).not.toBe(english[key]);
+      }
+    }
+    expect(sidebar).not.toContain('one per participant');
   });
 
   it("renders What's Not Included and merges the (List) variant of What's Included", () => {

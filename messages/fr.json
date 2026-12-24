@@ -1404,6 +1404,10 @@
     "faqTitle": "Questions fréquentes",
     "faqText": "Les réponses aux questions les plus courantes sur nos visites et services.",
     "faqMore": "Encore des questions ? Notre équipe est là pour vous.",
-    "contactUs": "Nous contacter"
+    "contactUs": "Nous contacter",
+    "extraQuantity": "{name} : quantité",
+    "extraUpTo": "Jusqu’à {count}",
+    "extraMaximum": "Maximum {count}",
+    "extraMaximumPerGuest": "Maximum {count}, un par personne"
   }
 }

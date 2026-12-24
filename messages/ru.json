@@ -1404,6 +1404,10 @@
     "faqTitle": "Частые вопросы",
     "faqText": "Ответы на самые частые вопросы о наших экскурсиях и услугах.",
     "faqMore": "Остались вопросы? Наша команда поможет.",
-    "contactUs": "Связаться с нами"
+    "contactUs": "Связаться с нами",
+    "extraQuantity": "{name}: количество",
+    "extraUpTo": "До {count}",
+    "extraMaximum": "Максимум {count}",
+    "extraMaximumPerGuest": "Максимум {count}, по одному на гостя"
   }
 }

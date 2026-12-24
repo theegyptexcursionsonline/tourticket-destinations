@@ -1404,6 +1404,10 @@
     "faqTitle": "Frequently Asked Questions",
     "faqText": "Find answers to the most common questions about our tours and services.",
     "faqMore": "Still have questions? Our team is here to help.",
-    "contactUs": "Contact Us"
+    "contactUs": "Contact Us",
+    "extraQuantity": "{name}: quantity",
+    "extraUpTo": "Up to {count}",
+    "extraMaximum": "Maximum {count}",
+    "extraMaximumPerGuest": "Maximum {count}, one per guest"
   }
 }

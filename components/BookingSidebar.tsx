@@ -1208,7 +1208,7 @@ const AddOnCard: React.FC<{
               </div>
               {isSelected && quantityLimit > 1 && (
                 <div className="mt-2 flex items-center gap-2" data-testid={`addon-quantity-${addOn.id}`}>
-                  <div className="inline-flex items-center rounded-full border border-red-200 bg-white" role="group" aria-label={`${addOn.title} quantity`}>
+                  <div className="inline-flex items-center rounded-full border border-red-200 bg-white" role="group" aria-label={ui('extraQuantity', { name: addOn.title ?? '' })}>
                     <button
                       type="button"
                       aria-label={ui('fewer', { name: addOn.title ?? '' })}
@@ -1231,8 +1231,8 @@ const AddOnCard: React.FC<{
                   </div>
                   <span className="text-xs text-gray-500">
                     {calculatedQuantity >= quantityLimit
-                      ? `Max ${quantityLimit}${addOn.perGuest ? ' — one per participant' : ''}`
-                      : `Up to ${quantityLimit}`} · {formatPrice(lineTotal)}
+                      ? ui(addOn.perGuest ? 'extraMaximumPerGuest' : 'extraMaximum', { count: quantityLimit })
+                      : ui('extraUpTo', { count: quantityLimit })} · {formatPrice(lineTotal)}
                   </span>
                 </div>
               )}
