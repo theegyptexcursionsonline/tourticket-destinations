@@ -1,4 +1,5 @@
 // app/[locale]/layout.tsx
+import { readableOnDark } from '@/lib/theme/readableOnDark';
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Inter, Almarai } from "next/font/google";
@@ -256,6 +257,7 @@ export default async function LocaleLayout({
       --border-radius: ${borderRadius};
       --primary-hover: ${adjustColor(pc, -10)};
       --primary-light: ${adjustColor(pc, 90)};
+      --primary-on-dark: ${readableOnDark(pc)};
       --gradient-primary: linear-gradient(135deg, ${pc} 0%, ${adjustColor(pc, -10)} 100%);
       --gradient-secondary: linear-gradient(135deg, ${sc} 0%, ${adjustColor(sc, 20)} 100%);
       --shadow-primary: 0 4px 14px 0 ${pc}40;

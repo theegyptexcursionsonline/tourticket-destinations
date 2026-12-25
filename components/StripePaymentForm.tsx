@@ -307,7 +307,8 @@ function PaymentPanel({
     );
   }
 
-  const contactReady = Boolean(customerPayload.firstName && customerPayload.lastName && customerPayload.phone && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerPayload.email));
+  const emailLooksRight = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerPayload.email);
+  const contactReady = Boolean(customerPayload.firstName && customerPayload.lastName && customerPayload.phone && emailLooksRight);
 
   if (loading) {
     return (
@@ -322,7 +323,13 @@ function PaymentPanel({
     return (
       <div className="rounded-2xl border border-red-100 bg-red-50/60 p-5" role="alert">
         <div className="flex items-center gap-2 font-semibold text-red-700"><AlertCircle size={20} /> {contactReady ? t('unableTitle') : t('contactRequired')}</div>
-        <p className="mt-2 text-sm text-red-700/80">{contactReady ? t('unableRetry') : t('completeContact')}</p>
+        <p className="mt-2 text-sm text-red-700/80">{contactReady ? t('unableRetry') : customerPayload.email && !emailLooksRight ? t('validEmailHint') : t('completeContact')}</p>
+        {contactReady && (
+          // Same checkout attempt, so trying again never prepares a second payment.
+          <button type="button" onClick={() => { setLoading(true); setRetryNonce((current) => current + 1); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700">
+            {t('tryAgain')}
+          </button>
+        )}
       </div>
     );
   }

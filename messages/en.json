@@ -1413,5 +1413,40 @@
     "reference": "Payment reference",
     "questions": "Questions about your payment",
     "otherTours": "Choose another tour"
+  },
+  "verifyPage": {
+    "loading": "Loading booking details...",
+    "notFoundTitle": "Booking not found",
+    "notFoundText": "No booking on this website has this reference. Check it against your confirmation email.",
+    "failedTitle": "The booking could not be loaded",
+    "failedText": "Something went wrong on our side. Your booking is not affected.",
+    "tryAgain": "Try again",
+    "home": "Return to home",
+    "confirmedTitle": "Booking verified",
+    "confirmedText": "Your booking is confirmed.",
+    "pendingTitle": "Booking not confirmed yet",
+    "pendingText": "We have your booking, and it still has to be confirmed.",
+    "cancelledTitle": "This booking is cancelled",
+    "cancelledText": "It is no longer valid for the trip.",
+    "otherTitle": "Booking found",
+    "otherText": "See the status below.",
+    "reference": "Booking reference",
+    "dateTime": "Date & time",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "private": "Personal, contact and payment details are not shown on this page.",
+    "important": "Important information",
+    "save": "Please save or screenshot this page for your records.",
+    "arrive": "Please arrive 15 minutes before the scheduled time.",
+    "bring": "Bring a valid ID and this booking reference.",
+    "help": "Need help?",
+    "email": "Email support",
+    "contactForm": "Contact form",
+    "status": {
+      "confirmed": "Confirmed",
+      "pending": "Pending",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "completed": "Completed"
+    }
   }
 }

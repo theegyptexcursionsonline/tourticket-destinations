@@ -104,3 +104,36 @@ describe('Stripe price-change recovery', () => {
     expect(onPriceChanged).toHaveBeenCalledWith(quote);
   });
 });
+
+describe('when payment cannot be started', () => {
+  beforeEach(() => { jest.useFakeTimers(); });
+  afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
+  const settle = async () => { await act(async () => { await jest.advanceTimersByTimeAsync(1500); }); };
+
+  it('offers a button to try again, for the same checkout and only once per press', async () => {
+    const fetchMock = jest.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({ status: 200, ok: true, json: async () => ({ success: true, clientSecret: 'pi_1_secret_1' }) });
+    global.fetch = fetchMock as unknown as typeof fetch;
+    render(<StripePaymentForm {...props(jest.fn())} />);
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent('Please try again');
+    const again = screen.getByRole('button', { name: 'Try again' });
+    fireEvent.click(again);
+    fireEvent.click(again);
+    await settle();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const attempts = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).checkoutAttemptId);
+    expect(new Set(attempts).size).toBe(1);
+  });
+
+  it('says that the email is wrong, instead of asking for details already given', async () => {
+    global.fetch = jest.fn() as unknown as typeof fetch;
+    const base = props(jest.fn());
+    render(<StripePaymentForm {...base} customer={{ ...base.customer, email: 'guest@' }} />);
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent('Please enter a valid email address');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+});

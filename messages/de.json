@@ -1413,5 +1413,40 @@
     "reference": "Zahlungsreferenz",
     "questions": "Fragen zu Ihrer Zahlung",
     "otherTours": "Andere Tour auswählen"
+  },
+  "verifyPage": {
+    "loading": "Buchungsdaten werden geladen...",
+    "notFoundTitle": "Buchung nicht gefunden",
+    "notFoundText": "Zu dieser Nummer gibt es auf dieser Website keine Buchung. Bitte vergleichen Sie sie mit Ihrer Bestätigungs-E-Mail.",
+    "failedTitle": "Die Buchung konnte nicht geladen werden",
+    "failedText": "Bei uns ist ein Fehler aufgetreten. Ihre Buchung ist davon nicht betroffen.",
+    "tryAgain": "Erneut versuchen",
+    "home": "Zur Startseite",
+    "confirmedTitle": "Buchung geprüft",
+    "confirmedText": "Ihre Buchung ist bestätigt.",
+    "pendingTitle": "Buchung noch nicht bestätigt",
+    "pendingText": "Ihre Buchung liegt uns vor, sie muss aber noch bestätigt werden.",
+    "cancelledTitle": "Diese Buchung ist storniert",
+    "cancelledText": "Sie gilt nicht mehr für den Ausflug.",
+    "otherTitle": "Buchung gefunden",
+    "otherText": "Den Status sehen Sie unten.",
+    "reference": "Buchungsnummer",
+    "dateTime": "Datum & Uhrzeit",
+    "guests": "{count, plural, one {# Gast} other {# Gäste}}",
+    "private": "Persönliche Daten, Kontakt- und Zahlungsdaten werden auf dieser Seite nicht angezeigt.",
+    "important": "Wichtige Informationen",
+    "save": "Bitte speichern Sie diese Seite oder machen Sie einen Screenshot.",
+    "arrive": "Bitte seien Sie 15 Minuten vor der geplanten Zeit da.",
+    "bring": "Bringen Sie einen gültigen Ausweis und diese Buchungsnummer mit.",
+    "help": "Brauchen Sie Hilfe?",
+    "email": "E-Mail an den Kundenservice",
+    "contactForm": "Kontaktformular",
+    "status": {
+      "confirmed": "Bestätigt",
+      "pending": "Ausstehend",
+      "cancelled": "Storniert",
+      "refunded": "Erstattet",
+      "completed": "Abgeschlossen"
+    }
   }
 }

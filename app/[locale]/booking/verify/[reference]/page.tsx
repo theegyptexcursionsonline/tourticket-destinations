@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { parseLocalDate } from '@/utils/date';
 import { useTenant } from '@/contexts/TenantContext';
@@ -29,11 +30,14 @@ interface BookingDetails {
 
 export default function BookingVerificationPage() {
   const { tenant } = useTenant();
+  const t = useTranslations('verifyPage');
+  const locale = useLocale();
   const params = useParams();
   const reference = params?.reference as string;
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'missing' | 'failed' | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Tenant-specific contact info
   const contactEmail = tenant?.contact?.email || '';
@@ -43,19 +47,18 @@ export default function BookingVerificationPage() {
     async function fetchBooking() {
       try {
         setLoading(true);
-        const response = await fetch(`/api/booking/verify/${reference}`);
-        
-        if (!response.ok) {
-          if (response.status === 404) {
-            throw new Error('Booking not found');
-          }
-          throw new Error('Failed to load booking details');
+        setError(null);
+        const response = await fetch(`/api/booking/verify/${encodeURIComponent(reference)}`);
+        if (response.status === 404) {
+          setError('missing');
+          return;
         }
-
+        if (!response.ok) throw new Error(`verify ${response.status}`);
         const data = await response.json();
         setBooking(data.booking);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+      } catch {
+        // A fault on our side is not "no such booking".
+        setError('failed');
       } finally {
         setLoading(false);
       }
@@ -64,14 +67,14 @@ export default function BookingVerificationPage() {
     if (reference) {
       fetchBooking();
     }
-  }, [reference]);
+  }, [reference, attempt]);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
-          <p className="text-gray-600">Loading booking details...</p>
+          <p className="text-gray-600">{t('loading')}</p>
         </div>
       </div>
     );
@@ -86,13 +89,18 @@ export default function BookingVerificationPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Booking Not Found</h1>
-          <p className="text-gray-600 mb-6">{error || 'The booking reference could not be verified.'}</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">{error === 'missing' ? t('notFoundTitle') : t('failedTitle')}</h1>
+          <p className="text-gray-600 mb-6">{error === 'missing' ? t('notFoundText') : t('failedText')}</p>
+          {error !== 'missing' && (
+            <button type="button" onClick={() => setAttempt((count) => count + 1)} className="me-3 inline-block rounded-lg border border-gray-300 px-6 py-3 font-medium text-gray-900 hover:bg-gray-50">
+              {t('tryAgain')}
+            </button>
+          )}
           <Link 
             href="/" 
             className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Return to Home
+            {t('home')}
           </Link>
         </div>
       </div>
@@ -103,7 +111,7 @@ export default function BookingVerificationPage() {
     const date = parseLocalDate(dateString);
     if (!date || isNaN(date.getTime())) return '';
 
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale === 'en' ? 'en-US' : `${locale}-u-nu-latn`, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -124,18 +132,25 @@ export default function BookingVerificationPage() {
     }
   };
 
+  // The heading says what the booking is, not only that it exists.
+  const status = booking.status.toLowerCase();
+  const state = status === 'confirmed' || status === 'completed' ? 'confirmed'
+    : status === 'pending' ? 'pending'
+      : status === 'cancelled' || status === 'refunded' ? 'cancelled' : 'other';
+  const good = state === 'confirmed';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${good ? 'bg-green-100' : state === 'cancelled' ? 'bg-red-100' : 'bg-yellow-100'}`}>
+            <svg aria-hidden="true" className={`w-8 h-8 ${good ? 'text-green-600' : state === 'cancelled' ? 'text-red-600' : 'text-yellow-700'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={good ? 'M5 13l4 4L19 7' : state === 'cancelled' ? 'M6 18L18 6M6 6l12 12' : 'M12 8v5m0 3h.01'} />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Booking Verified</h1>
-          <p className="text-gray-600">Your booking details are confirmed</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t(`${state}Title`)}</h1>
+          <p className="text-gray-600">{t(`${state}Text`)}</p>
         </div>
 
         {/* Main Card */}
@@ -167,7 +182,7 @@ export default function BookingVerificationPage() {
             {/* Status Badge */}
             <div className="mb-6">
               <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold border ${getStatusColor(booking.status)}`}>
-                {booking.status}
+                {t.has(`status.${status}`) ? t(`status.${status}`) : booking.status}
               </span>
             </div>
 
@@ -175,59 +190,60 @@ export default function BookingVerificationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
               {/* Booking Reference */}
               <div className="bg-gray-50 rounded-xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Booking Reference</div>
+                <div className="text-sm text-gray-600 mb-1">{t('reference')}</div>
                 <div className="text-lg font-mono font-bold text-gray-900">{booking.bookingReference}</div>
               </div>
 
               {/* Date & Time */}
               <div className="bg-gray-50 rounded-xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Date & Time</div>
+                <div className="text-sm text-gray-600 mb-1">{t('dateTime')}</div>
                 <div className="text-lg font-semibold text-gray-900">{formatDate(booking.dateString || booking.date)}</div>
                 <div className="text-sm text-gray-600">{booking.time}</div>
               </div>
 
               {/* Guests */}
               <div className="bg-gray-50 rounded-xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Guests</div>
-                <div className="text-lg font-semibold text-gray-900">{booking.guests} Guest{booking.guests === 1 ? '' : 's'}</div>
+                <div className="text-lg font-semibold text-gray-900">{t('guests', { count: booking.guests })}</div>
               </div>
             </div>
 
             <p className="mb-6 text-sm text-gray-500">
-              Personal, contact, and payment details are hidden on public verification pages.
+              {t('private')}
             </p>
 
-            {/* Important Information */}
+            {/* Nothing to bring to a trip that is cancelled */}
+            {state !== 'cancelled' && (
             <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Important Information</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('important')}</h3>
               <div className="space-y-3">
                 <div className="flex items-start">
                   <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center me-3">
                     <span className="text-blue-600 text-sm">📱</span>
                   </div>
-                  <p className="text-sm text-gray-600">Please save or screenshot this page for your records</p>
+                  <p className="text-sm text-gray-600">{t('save')}</p>
                 </div>
                 <div className="flex items-start">
                   <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center me-3">
                     <span className="text-blue-600 text-sm">⏰</span>
                   </div>
-                  <p className="text-sm text-gray-600">Please arrive 15 minutes before the scheduled time</p>
+                  <p className="text-sm text-gray-600">{t('arrive')}</p>
                 </div>
                 <div className="flex items-start">
                   <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center me-3">
                     <span className="text-blue-600 text-sm">🆔</span>
                   </div>
-                  <p className="text-sm text-gray-600">Bring a valid ID and this booking reference</p>
+                  <p className="text-sm text-gray-600">{t('bring')}</p>
                 </div>
               </div>
             </div>
+            )}
           </div>
         </div>
 
         {/* Contact Support */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white text-center">
-          <h3 className="text-xl font-bold mb-2">Need Help?</h3>
-          <p className="mb-4 opacity-90">{answeringTime('en').full}</p>
+          <h3 className="text-xl font-bold mb-2">{t('help')}</h3>
+          <p className="mb-4 opacity-90">{answeringTime(locale).full}</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {contactEmail && (
               <a 
@@ -237,7 +253,7 @@ export default function BookingVerificationPage() {
                 <svg className="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                Email Support
+                {t('email')}
               </a>
             )}
             {whatsApp && (
@@ -255,7 +271,7 @@ export default function BookingVerificationPage() {
             )}
             {!(contactEmail && whatsApp) && (
               <Link href="/contact" data-contact-form-link className="inline-flex items-center px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
-                Contact form
+                {t('contactForm')}
               </Link>
             )}
           </div>
@@ -270,7 +286,7 @@ export default function BookingVerificationPage() {
             <svg className="w-5 h-5 me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Return to Home
+            {t('home')}
           </Link>
         </div>
       </div>

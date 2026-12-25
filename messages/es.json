@@ -1413,5 +1413,40 @@
     "reference": "Referencia del pago",
     "questions": "Preguntas sobre tu pago",
     "otherTours": "Elegir otro tour"
+  },
+  "verifyPage": {
+    "loading": "Cargando la reserva...",
+    "notFoundTitle": "Reserva no encontrada",
+    "notFoundText": "Ninguna reserva de este sitio tiene esta referencia. Compárela con su correo de confirmación.",
+    "failedTitle": "No se pudo cargar la reserva",
+    "failedText": "Se produjo un error por nuestra parte. Su reserva no se ve afectada.",
+    "tryAgain": "Intentar de nuevo",
+    "home": "Volver al inicio",
+    "confirmedTitle": "Reserva verificada",
+    "confirmedText": "Su reserva está confirmada.",
+    "pendingTitle": "Reserva aún sin confirmar",
+    "pendingText": "Tenemos su reserva, pero todavía debe confirmarse.",
+    "cancelledTitle": "Esta reserva está cancelada",
+    "cancelledText": "Ya no es válida para la excursión.",
+    "otherTitle": "Reserva encontrada",
+    "otherText": "Consulte el estado abajo.",
+    "reference": "Referencia de la reserva",
+    "dateTime": "Fecha y hora",
+    "guests": "{count, plural, one {# persona} other {# personas}}",
+    "private": "Los datos personales, de contacto y de pago no se muestran en esta página.",
+    "important": "Información importante",
+    "save": "Guarde esta página o haga una captura de pantalla.",
+    "arrive": "Llegue 15 minutos antes de la hora prevista.",
+    "bring": "Traiga un documento de identidad válido y esta referencia.",
+    "help": "¿Necesita ayuda?",
+    "email": "Escribir a atención al cliente",
+    "contactForm": "Formulario de contacto",
+    "status": {
+      "confirmed": "Confirmada",
+      "pending": "Pendiente",
+      "cancelled": "Cancelada",
+      "refunded": "Reembolsada",
+      "completed": "Completada"
+    }
   }
 }

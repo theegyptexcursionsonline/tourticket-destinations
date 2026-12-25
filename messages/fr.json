@@ -1413,5 +1413,40 @@
     "reference": "Référence du paiement",
     "questions": "Questions sur votre paiement",
     "otherTours": "Choisir une autre excursion"
+  },
+  "verifyPage": {
+    "loading": "Chargement de la réservation...",
+    "notFoundTitle": "Réservation introuvable",
+    "notFoundText": "Aucune réservation de ce site ne porte cette référence. Vérifiez-la dans votre e-mail de confirmation.",
+    "failedTitle": "La réservation n’a pas pu être chargée",
+    "failedText": "Une erreur est survenue de notre côté. Votre réservation n’est pas concernée.",
+    "tryAgain": "Réessayer",
+    "home": "Retour à l’accueil",
+    "confirmedTitle": "Réservation vérifiée",
+    "confirmedText": "Votre réservation est confirmée.",
+    "pendingTitle": "Réservation pas encore confirmée",
+    "pendingText": "Nous avons bien votre réservation, elle doit encore être confirmée.",
+    "cancelledTitle": "Cette réservation est annulée",
+    "cancelledText": "Elle n’est plus valable pour l’excursion.",
+    "otherTitle": "Réservation trouvée",
+    "otherText": "Consultez le statut ci-dessous.",
+    "reference": "Référence de réservation",
+    "dateTime": "Date et heure",
+    "guests": "{count, plural, one {# personne} other {# personnes}}",
+    "private": "Les données personnelles, de contact et de paiement ne sont pas affichées sur cette page.",
+    "important": "Informations importantes",
+    "save": "Enregistrez cette page ou faites-en une capture d’écran.",
+    "arrive": "Merci d’arriver 15 minutes avant l’heure prévue.",
+    "bring": "Apportez une pièce d’identité valide et cette référence.",
+    "help": "Besoin d’aide ?",
+    "email": "Écrire au service client",
+    "contactForm": "Formulaire de contact",
+    "status": {
+      "confirmed": "Confirmée",
+      "pending": "En attente",
+      "cancelled": "Annulée",
+      "refunded": "Remboursée",
+      "completed": "Terminée"
+    }
   }
 }

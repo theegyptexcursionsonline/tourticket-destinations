@@ -388,6 +388,16 @@ html[data-storefront-theme="dark"] body.storefront-theme :where(input, textarea)
   color: #94a3b8;
 }
 
+/* Brand-coloured words: the brand's colour with enough white to read on dark panels
+   (lib/theme/readableOnDark.ts). Chips that keep their pale brand tint keep the colour as it is. */
+html[data-storefront-theme="dark"] body.storefront-theme :is(.text-red-500, .text-red-600, [class*="text-[var(--primary-color"]:not([class*=":text-[var(--primary-color"])):not([class*="bg-[var(--primary-light)]"]) {
+  color: var(--primary-on-dark, #fca5a5);
+}
+
+html[data-storefront-theme="dark"] body.storefront-theme [class*="bg-[var(--primary-light)]"] :is(.text-red-500, .text-red-600, [class*="text-[var(--primary-color"]) {
+  color: var(--primary-color, #dc2626);
+}
+
 html[data-storefront-theme="dark"] body.storefront-theme .custom-scrollbar::-webkit-scrollbar-track {
   background: #0f172a;
 }
@@ -423,7 +433,7 @@ html[data-storefront-theme="dark"] body.storefront-theme .es-review-background-c
   color: #94a3b8 !important;
 }
 /* dark-theme:generated:start — built by `pnpm theme:generate`; do not hand-edit */
-/* 311 light utilities darkened, 29 deliberately preserved. */
+/* 312 light utilities darkened, 29 deliberately preserved. */
 
 html[data-storefront-theme="dark"] body.storefront-theme :where([class~="from-gray-100"], [class~="from-slate-100"]):not([class~="bg-clip-text"]) {
   --tw-gradient-from: #1e293b var(--tw-gradient-from-position) !important;
@@ -1011,7 +1021,7 @@ html[data-storefront-theme="dark"] body.storefront-theme :where([class~="text-vi
   color: #c4b5fd !important;
 }
 
-html[data-storefront-theme="dark"] body.storefront-theme :where([class~="text-yellow-800"], [class~="text-yellow-900"]) {
+html[data-storefront-theme="dark"] body.storefront-theme :where([class~="text-yellow-700"], [class~="text-yellow-800"], [class~="text-yellow-900"]) {
   color: #fde047 !important;
 }
 
