@@ -1,3 +1,4 @@
+import { guardTeamGrant } from '@/lib/auth/teamMutationGuards';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
@@ -181,6 +182,10 @@ async function POSTHandler(request: NextRequest) {
       { success: false, error: 'Only super administrators can grant global tenant access.' },
       { status: 403 },
     );
+  }
+  const grant = guardTeamGrant({ actor: auth, resulting: { role: normalizedRole, permissions: effectivePermissions } });
+  if (!grant.ok) {
+    return NextResponse.json({ success: false, error: grant.error }, { status: grant.status });
   }
 
   // Generate invitation token

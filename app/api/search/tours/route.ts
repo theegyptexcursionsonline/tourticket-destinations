@@ -275,11 +275,9 @@ export async function GET(request: Request) {
 
     } catch (error) {
         console.error('Error fetching tours:', error);
-        const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
         return NextResponse.json({ 
             success: false,
             message: 'Internal Server Error', 
-            error: errorMessage,
             data: [],
             tours: [] // Return empty array as fallback
         }, { status: 500 });

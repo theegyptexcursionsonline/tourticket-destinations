@@ -1,3 +1,4 @@
+import { editableTourBrands } from '@/lib/admin/editableTourBrands';
 import { bookingCutoffPayloadError, cutoffScheduleError } from '@/lib/bookings/bookingCutoff';
 import { unpricedOptionsWarning } from '@/lib/admin/unpricedBookingOptions';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
@@ -339,6 +340,9 @@ async function PUTHandler(
             // list. The scope must be present; everything else is stripped.
             body.tenantIds = body.tenantIds.filter((tid: string) => tid === effectiveTenantId);
             if (body.tenantIds.length === 0) body.tenantIds = [effectiveTenantId];
+        }
+        if (Array.isArray(body.tenantIds) && auth.role !== 'super_admin') {
+            body.tenantIds = editableTourBrands(auth, body.tenantIds, currentTenantIds);
         }
 
         // Validate required fields only if they're being updated

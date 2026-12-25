@@ -86,11 +86,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ 
       success: false, 
       error: 'Failed to fetch bookings', 
-      details: error instanceof Error ? error.message : 'Unknown error',
-      debug: process.env.NODE_ENV === 'development' ? {
-        errorType: error instanceof Error ? error.constructor.name : 'Unknown',
-        errorMessage: error instanceof Error ? error.message : 'Unknown error'
-      } : undefined
     }, { status: 500 });
   }
 }

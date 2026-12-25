@@ -7,6 +7,7 @@
  * Body: { tourIds: string[], tenantId: string }
  */
 
+import { getTenantFromRequest } from '@/lib/tenant';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import SpecialOffer from '@/lib/models/SpecialOffer';
@@ -44,18 +45,13 @@ export async function POST(request: NextRequest) {
     await dbConnect();
     
     const body = await request.json();
-    const { tourIds, tenantId } = body;
+    const { tourIds } = body;
+    // The brand is the visited site, whatever the request says.
+    const tenantId = await getTenantFromRequest();
     
     if (!tourIds || !Array.isArray(tourIds) || tourIds.length === 0) {
       return NextResponse.json(
         { success: false, error: 'tourIds array is required' },
-        { status: 400 }
-      );
-    }
-    
-    if (!tenantId) {
-      return NextResponse.json(
-        { success: false, error: 'tenantId is required' },
         { status: 400 }
       );
     }

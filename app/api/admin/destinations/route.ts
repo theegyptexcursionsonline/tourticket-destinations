@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     if (tenantClause !== null) {
       filter.tenantId = tenantClause;
     }
-    const destinations = await Destination.find(filter).sort({ name: 1 }).lean();
+    const destinations = await Destination.find(filter).select('+createdBy +updatedBy').sort({ name: 1 }).lean();
     // Tour counts are computed inside the same tenant clause. The admin page
     // used to gather these itself with an unscoped Tour.find({}), which showed
     // every brand's destinations and counts to any manageContent admin.

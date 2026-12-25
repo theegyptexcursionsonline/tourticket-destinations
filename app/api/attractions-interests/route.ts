@@ -34,7 +34,6 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         error: 'Failed to fetch attractions and interests',
-        details: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 }
     );

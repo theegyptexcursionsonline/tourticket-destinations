@@ -9,6 +9,7 @@
  *   - optionType: string (optional) - specific booking option
  */
 
+import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { isRecordId } from '@/lib/utils/recordId';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -37,7 +38,8 @@ export async function GET(
     if (!isRecordId(tourId)) {
       return NextResponse.json({ success: false, error: 'A valid tour ID is required' }, { status: 400 });
     }
-    await dbConnect();
+    const requestTenantId = await getTenantFromRequest();
+    await dbConnect(requestTenantId);
     const { searchParams } = new URL(request.url);
     const travelDateParam = searchParams.get('travelDate');
     const groupSizeParam = searchParams.get('groupSize');
@@ -47,7 +49,7 @@ export async function GET(
     const groupSize = groupSizeParam ? parseInt(groupSizeParam, 10) : 1;
     
     // Get the tour to find its tenant and categories
-    const tour = await Tour.findOne({ _id: tourId, ...PUBLIC_CONTENT_FILTER })
+    const tour = await Tour.findOne(buildStrictTenantQuery({ _id: tourId, ...PUBLIC_CONTENT_FILTER }, requestTenantId))
       .select('tenantId category discountPrice price')
       .lean();
     

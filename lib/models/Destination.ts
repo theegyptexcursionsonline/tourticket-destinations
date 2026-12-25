@@ -329,9 +329,10 @@ currency: {
   // Trash lifecycle, matching EEO: deleting a destination archives it and
   // preserves the tours that point at it, instead of refusing the delete.
   archivedAt: { type: Date, default: null, index: true },
-  archivedBy: { type: String, trim: true, maxlength: 255, default: null },
-  createdBy: { type: AuditActorSchema, default: undefined },
-  updatedBy: { type: AuditActorSchema, default: undefined },
+  // Staff names and addresses: left out of every read unless a staff screen selects them.
+  archivedBy: { type: String, trim: true, maxlength: 255, default: null, select: false },
+  createdBy: { type: AuditActorSchema, default: undefined, select: false },
+  updatedBy: { type: AuditActorSchema, default: undefined, select: false },
   tourCount: {
     type: Number,
     default: 0,

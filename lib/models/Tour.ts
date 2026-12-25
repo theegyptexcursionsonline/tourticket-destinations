@@ -1,3 +1,4 @@
+import { AuditActorSchema } from '@/lib/models/schemas/AuditActorSchema';
 import { isValidBookingCutoff } from '@/lib/bookings/bookingCutoff';
 // lib/models/Tour.ts
  
@@ -870,18 +871,11 @@ const TourSchema: Schema<ITour> = new Schema({
   },
   archivedAt: { type: Date, index: true },
   // Snapshot rather than a live ref: team members get removed, and the record
-  // of who touched a tour must survive that.
-  createdBy: {
-    id: { type: String, trim: true },
-    name: { type: String, trim: true },
-    email: { type: String, trim: true },
-  },
-  updatedBy: {
-    id: { type: String, trim: true },
-    name: { type: String, trim: true },
-    email: { type: String, trim: true },
-  },
-  archivedBy: { type: String, trim: true, maxlength: 255 },
+  // of who touched a tour must survive that. A staff member's name and address:
+  // left out of every read unless a staff screen selects it.
+  createdBy: { type: AuditActorSchema, default: undefined, select: false },
+  updatedBy: { type: AuditActorSchema, default: undefined, select: false },
+  archivedBy: { type: String, trim: true, maxlength: 255, select: false },
 
   // Meta
   rating: { 

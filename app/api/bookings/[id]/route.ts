@@ -30,7 +30,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'A valid booking ID is required' }, { status: 400 });
     }
 
-    const booking = await Booking.findById(id)
+    const booking = await Booking.findOne({ _id: id, user: userId })
       .populate({
         path: 'tour',
         model: Tour,
@@ -59,7 +59,7 @@ export async function GET(
     const bookingTour = booking.tour as any;
 
     // Verify ownership
-    if (bookingUser._id.toString() !== userId) {
+    if (!bookingUser || bookingUser._id.toString() !== userId) {
       return NextResponse.json(
         { success: false, message: 'Not authorized to view this booking' },
         { status: 403 }

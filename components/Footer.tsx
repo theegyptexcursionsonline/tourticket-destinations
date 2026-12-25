@@ -1,5 +1,6 @@
 'use client';
 
+import { newsletterEnabled } from '@/lib/newsletter';
 import React, { useState, useEffect } from "react";
 import { ArrowUpRight, Facebook, Instagram, Twitter, Youtube, PenLine, Phone, Mail, MessageSquare, Loader2, ScanLine, Smartphone, X } from "lucide-react";
 import Image from "next/image";
@@ -723,6 +724,7 @@ export default function Footer() {
             </div>
 
             {/* Newsletter */}
+            {newsletterEnabled() && (
             <div className="bg-white border-slate-100 rounded-2xl border p-5">
               {!isSubscribed ? (
                 <>
@@ -758,7 +760,8 @@ export default function Footer() {
                 </div>
               )}
             </div>
-            
+            )}
+
             {/* Social Media */}
             <div className="bg-white border-slate-100 rounded-2xl border p-5">
               <h4 className="font-semibold text-base mb-2 text-slate-900">{t('footer.followUs')}</h4>

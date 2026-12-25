@@ -1,3 +1,4 @@
+import { editableTourBrands } from '@/lib/admin/editableTourBrands';
 import { bookingCutoffPayloadError, cutoffScheduleError } from '@/lib/bookings/bookingCutoff';
 import { unpricedOptionsWarning } from '@/lib/admin/unpricedBookingOptions';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
@@ -288,6 +289,8 @@ async function POSTHandler(request: NextRequest) {
         body.tenantIds = [effectiveTenantId];
       }
     }
+
+    if ('tenantIds' in body) body.tenantIds = editableTourBrands(auth, body.tenantIds);
 
     // Normalize tenantIds on the server as a defense-in-depth layer: the
     // pre-save hook on the model does the same thing, but doing it here gives

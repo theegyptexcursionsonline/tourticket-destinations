@@ -1,5 +1,6 @@
 'use client';
 
+import { newsletterEnabled } from '@/lib/newsletter';
 import { useState, useEffect } from 'react';
 import { TenantPublicConfig } from '@/lib/tenant';
 import Image from 'next/image';
@@ -494,7 +495,7 @@ export default function ComingSoonPage({ tenant }: ComingSoonPageProps) {
 
         {/* Email signup */}
         <div style={{ marginBottom: '40px', padding: '0 16px' }}>
-          {!isSubmitted ? (
+          {!newsletterEnabled() ? null : !isSubmitted ? (
             <form 
               onSubmit={handleSubmit}
               style={{

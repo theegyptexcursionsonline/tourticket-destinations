@@ -311,9 +311,10 @@ const AttractionPageSchema: Schema<IAttractionPage> = new Schema({
   // Archived is derived from this timestamp rather than a status enum, so
   // existing isPublished queries keep working and nothing needs migrating.
   archivedAt: { type: Date, index: true },
-  archivedBy: { type: String, trim: true },
-  createdBy: { type: AuditActorSchema, default: undefined },
-  updatedBy: { type: AuditActorSchema, default: undefined },
+  // Staff names and addresses: left out of every read unless a staff screen selects them.
+  archivedBy: { type: String, trim: true, select: false },
+  createdBy: { type: AuditActorSchema, default: undefined, select: false },
+  updatedBy: { type: AuditActorSchema, default: undefined, select: false },
 }, {
   timestamps: true,
   toJSON: { virtuals: true },

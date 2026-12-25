@@ -239,8 +239,7 @@ export async function GET(
         totalReviews: transformedReviews.length,
         averageRating: tours.length > 0 
           ? (tours.reduce((acc, tour) => acc + (tour.rating || 0), 0) / tours.length).toFixed(1)
-          : '4.8',
-        happyCustomers: Math.floor(Math.random() * 5000) + 1000
+          : '4.8'
       }
     };
 
@@ -253,7 +252,6 @@ export async function GET(
     return NextResponse.json({
       success: false,
       error: 'Failed to fetch interest data',
-      details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 });
   }
 }

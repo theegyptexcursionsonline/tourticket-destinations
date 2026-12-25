@@ -17,7 +17,7 @@ import {
   clearPendingAdminGrant,
   revokePortalScope,
 } from '@/lib/admin/teamMembership';
-import { guardTeamMutation } from '@/lib/auth/teamMutationGuards';
+import { guardTeamGrant, guardTeamMutation } from '@/lib/auth/teamMutationGuards';
 
 const sanitize = (user: any) => ({
   id: user._id.toString(),
@@ -128,6 +128,17 @@ async function PATCHHandler(
 
   // Prevent self-lockout and removal of the last active super administrator.
   const resultingRole = updates.role ? normalizeRole(updates.role) : user.role;
+  const grant = guardTeamGrant({
+    actor: auth,
+    current: user,
+    resulting: {
+      role: resultingRole,
+      permissions: updates.permissions ? normalizePermissions(updates.permissions, resultingRole) : user.permissions,
+    },
+  });
+  if (!grant.ok) {
+    return NextResponse.json({ success: false, error: grant.error }, { status: grant.status });
+  }
   const isDeactivating = updates.isActive === false;
   const isDemoting = user.role === 'super_admin' && resultingRole !== 'super_admin';
   if (isDeactivating || isDemoting) {

@@ -94,6 +94,6 @@ export async function GET(
   } catch (error) {
     if (error instanceof DepartureConfigurationError) return NextResponse.json({ success: false, error: error.message }, { status: 503 });
     console.error('Failed to get availability:', error);
-    return NextResponse.json({ message: 'Failed to get availability', error: (error as Error).message }, { status: 500 });
+    return NextResponse.json({ message: 'Failed to get availability' }, { status: 500 });
   }
 }

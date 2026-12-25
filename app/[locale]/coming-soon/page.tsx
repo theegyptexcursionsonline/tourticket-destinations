@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { newsletterEnabled } from '@/lib/newsletter';
 import { Rocket, Mail, Bell, Sparkles, Clock, MapPin } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
 import { Link } from '@/i18n/navigation';
@@ -81,7 +82,7 @@ export default function ComingSoonPage() {
           </p>
           <p className="text-slate-400">
             Our team is working hard to bring you the best travel experiences.
-            Sign up below to be the first to know when we launch!
+            {newsletterEnabled() && 'Sign up below to be the first to know when we launch!'}
           </p>
         </div>
 
@@ -102,7 +103,7 @@ export default function ComingSoonPage() {
         </div>
 
         {/* Email Subscription */}
-        {!isSubscribed ? (
+        {!newsletterEnabled() ? null : !isSubscribed ? (
           <form onSubmit={handleSubscribe} className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
               <div className="relative flex-1">

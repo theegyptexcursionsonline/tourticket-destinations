@@ -7,6 +7,7 @@ import Booking from '@/lib/models/Booking';
 import Tour from '@/lib/models/Tour';
 import User from '@/lib/models/user';
 import { requireAdminAuth } from '@/lib/auth/adminAuth';
+import { listTenantClause } from '@/lib/admin/tenantListScope';
 import { authenticateCustomerSession } from '@/lib/auth/customerSession';
 
 export async function GET(request: NextRequest) {
@@ -15,8 +16,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const isAdmin = searchParams.get('admin') === 'true';
-    const limit = parseInt(searchParams.get('limit') || '50');
-    const page = parseInt(searchParams.get('page') || '1');
+    const limit = Math.min(Math.max(Number.parseInt(searchParams.get('limit') || '50', 10) || 50, 1), 100);
+    const page = Math.max(Number.parseInt(searchParams.get('page') || '1', 10) || 1, 1);
     const status = searchParams.get('status');
 
     let query: any = {};
@@ -26,6 +27,8 @@ export async function GET(request: NextRequest) {
       const adminAuth = await requireAdminAuth(request, { permissions: ['manageBookings'] });
       if (adminAuth instanceof NextResponse) return adminAuth;
 
+      // Only the brands this staff member is assigned to; never the main site.
+      query.tenantId = listTenantClause(adminAuth, searchParams.get('tenantId'), { superAdminAllExcludesDefault: true });
       if (status) {
         query.status = status;
       }

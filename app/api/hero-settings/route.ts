@@ -2,14 +2,16 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import HeroSettings from '@/lib/models/HeroSettings';
+import { getTenantFromRequest } from '@/lib/tenant';
 
 export async function GET() {
   try {
-    await dbConnect();
+    const tenantId = await getTenantFromRequest();
+    await dbConnect(tenantId);
     
     // Find active settings and only return necessary fields for frontend
     const settings = await HeroSettings.findOne(
-      { isActive: true },
+      { tenantId, isActive: true },
       {
         backgroundImages: 1,
         currentActiveImage: 1,

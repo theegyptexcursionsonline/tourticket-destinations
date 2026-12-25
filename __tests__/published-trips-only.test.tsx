@@ -195,6 +195,6 @@ it('no page reads trips straight from the shared index any more', () => {
     expect(source).not.toMatch(/search\(\[\{\s*indexName: INDEX_TOURS/);
   }
   expect(read('app/[locale]/[slug]/TourDetailContent.tsx')).not.toMatch(/slug, (?:\.\.\.tenantFilter, )?\.\.\.NOT_ARCHIVED_FILTER/);
-  expect(read('app/api/offers/tour/[tourId]/route.ts')).toContain('Tour.findOne({ _id: tourId, ...PUBLIC_CONTENT_FILTER })');
+  expect(read('app/api/offers/tour/[tourId]/route.ts')).toContain('Tour.findOne(buildStrictTenantQuery({ _id: tourId, ...PUBLIC_CONTENT_FILTER }, requestTenantId))');
 });
 
