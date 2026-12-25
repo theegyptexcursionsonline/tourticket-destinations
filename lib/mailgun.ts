@@ -60,6 +60,16 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * The inbox the team works from: the contact form is delivered here, and an
+ * answer to any mail the site sends goes here too, whatever the sender address
+ * is. Our mails ask people to reply, so the reply has to reach a person.
+ */
+export function teamMailbox(): string | undefined {
+  const address = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+  return address && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(address) ? address : undefined;
+}
+
 interface InlineAttachment {
   filename: string;
   data: Buffer;
@@ -79,6 +89,7 @@ interface EmailOptions {
   type: string;
   cc?: string;
   bcc?: string;
+  /** Where an answer goes. The team's inbox unless the caller names another. */
   replyTo?: string;
   inlineAttachments?: InlineAttachment[];
   attachments?: Attachment[];
@@ -101,6 +112,8 @@ export async function sendEmail(options: EmailOptions): Promise<void> {
 
     console.log(`📧 [Mailgun] Preparing email: type=${options.type}, domain=${domain}`);
 
+    const replyTo = options.replyTo?.trim() || teamMailbox();
+
     const messageData: any = {
       from: `${senderName} <${senderEmail}>`,
       to: [options.to],
@@ -108,7 +121,7 @@ export async function sendEmail(options: EmailOptions): Promise<void> {
       html: options.html,
       ...(options.cc && { cc: [options.cc] }),
       ...(options.bcc && { bcc: [options.bcc] }),
-      ...(options.replyTo && { 'h:Reply-To': options.replyTo }),
+      ...(replyTo && { 'h:Reply-To': replyTo }),
       'h:X-Mailgun-Tag': options.type, // For analytics
     };
 

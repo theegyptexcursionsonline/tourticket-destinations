@@ -32,7 +32,18 @@ function mockNothing() {
   chain.lean = async () => null;
   return { __esModule: true, default: { findOne: () => chain } };
 }
-jest.mock('@/lib/models/Destination', () => mockNothing());
+const mockPlaces: Trip[] = [];
+jest.mock('@/lib/models/Destination', () => ({
+  __esModule: true,
+  default: {
+    findOne: (query: Record<string, unknown>) => {
+      const chain: Record<string, unknown> = {};
+      chain.select = () => chain;
+      chain.lean = async () => mockPlaces.find((place) => mockMatches(place as never, query)) ?? null;
+      return chain;
+    },
+  },
+}));
 jest.mock('@/lib/models/Category', () => mockNothing());
 jest.mock('@/lib/models/AttractionPage', () => mockNothing());
 jest.mock('@/lib/dbConnect', () => ({ __esModule: true, default: async () => undefined }));
@@ -61,6 +72,7 @@ const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockTrips.length = 0;
+  mockPlaces.length = 0;
   mockLocale = 'en';
   mockFetch.mockReset();
   global.fetch = mockFetch as unknown as typeof fetch;
@@ -80,6 +92,12 @@ describe('opening a trip', () => {
   ])('answers "not found" for one that is %s', async (_, hidden) => {
     mockTrips.push(hidden);
     await expect(decideForSegment('karnak', '', 'en')).resolves.toEqual({ action: 'notFound' });
+  });
+
+  it('opens a published place, and answers "not found" for a draft or an archived one', async () => {
+    mockPlaces.push(trip({ slug: 'alexandria', title: 'Alexandria' }), trip({ slug: 'alexandria-copy', isPublished: false }), trip({ slug: 'old', archivedAt: new Date() }));
+    await expect(decideForSegment('alexandria', 'destinations', 'en')).resolves.toMatchObject({ action: 'render', match: { type: 'destination' } });
+    for (const hidden of ['alexandria-copy', 'old']) await expect(decideForSegment(hidden, 'destinations', 'en')).resolves.toEqual({ action: 'notFound' });
   });
 
   it('never picks the unpublished copy when two share an address', async () => {

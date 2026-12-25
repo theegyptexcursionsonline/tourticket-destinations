@@ -58,7 +58,7 @@ describe('slug resolution and the sitemap cannot surface trash', () => {
     const resolver = read('lib/content/resolveContentBySlug.ts');
     const lookups = resolver.match(/(Tour|Destination|Category|AttractionPage)\.findOne\(scoped\(\{[^)]*\}\)\)/g) || [];
     expect(lookups.length).toBe(4);
-    for (const lookup of lookups) expect(lookup).toContain(lookup.startsWith('Tour') ? 'PUBLIC_CONTENT_FILTER' : 'NOT_ARCHIVED_FILTER');
+    for (const lookup of lookups) expect(lookup).toContain(/^(Tour|Destination)\./.test(lookup) ? 'PUBLIC_CONTENT_FILTER' : 'NOT_ARCHIVED_FILTER');
   });
 
   it('the sitemap composes the public filter for every content model', () => {

@@ -56,9 +56,9 @@ export async function resolveContentMatches(slug: string): Promise<ContentMatch[
   const scoped = (query: Record<string, unknown>) => buildStrictTenantQuery(query, tenantId);
 
   const [tour, destination, category, attractionPage] = await Promise.all([
-    // A trip that is not on sale has no public address: opening it is the same as a wrong link.
+    // A trip or place that is not published has no public address: opening it is the same as a wrong link.
     Tour.findOne(scoped({ slug, ...PUBLIC_CONTENT_FILTER })).select('slug urlType isPublished destination parentPage breadcrumbLabel').populate('destination', 'slug').lean(),
-    Destination.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished parentPage breadcrumbLabel').lean(),
+    Destination.findOne(scoped({ slug, ...PUBLIC_CONTENT_FILTER })).select('slug urlType isPublished parentPage breadcrumbLabel').lean(),
     Category.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished cityDestination parentPage breadcrumbLabel').populate('cityDestination', 'slug').lean(),
     AttractionPage.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished pageType cityDestination parentPage breadcrumbLabel').populate('cityDestination', 'slug').lean(),
   ]);

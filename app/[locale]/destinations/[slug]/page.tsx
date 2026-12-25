@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     await dbConnect();
     
     const destination = await DestinationModel.findOne(
-      buildStrictTenantQuery({ slug }, tenantId)
+      buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId)
     )
       .select('name description image country metaTitle metaDescription')
       .lean() as any;
@@ -89,7 +89,7 @@ async function getPageData(slug: string, tenantId: string) {
     await dbConnect();
 
     const destination = await DestinationModel.findOne(
-      buildStrictTenantQuery({ slug }, tenantId)
+      buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId)
     )
       .lean() as any;
   
