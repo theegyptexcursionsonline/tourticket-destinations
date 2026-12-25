@@ -13,6 +13,7 @@
     "signOut": "Cerrar Sesión"
   },
   "search": {
+    "unavailable": "La búsqueda no funciona en este momento. Inténtalo de nuevo.",
     "placeholder": "¿A dónde viajas?",
     "noResults": "No se encontraron tours para \"{query}\". Intenta una búsqueda diferente.",
     "searching": "Buscando...",

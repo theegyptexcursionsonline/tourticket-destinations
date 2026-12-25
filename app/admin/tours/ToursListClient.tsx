@@ -659,7 +659,7 @@ export function ToursListClient({
                     </td>
                     <td className="px-6 py-4 text-end">
                       <div className="flex items-center justify-end gap-2">
-                        {t.slug && (
+                        {t.slug && t.isPublished && !isArchived(t) && (
                           <a
                             href={getPreviewUrl(t)}
                             target="_blank"
@@ -783,7 +783,7 @@ export function ToursListClient({
                   </div>
                 </div>
 
-                {t.slug && (
+                {t.slug && t.isPublished && !isArchived(t) && (
                   <a
                     href={getPreviewUrl(t)}
                     target="_blank"

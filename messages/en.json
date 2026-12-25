@@ -13,6 +13,7 @@
     "signOut": "Sign Out"
   },
   "search": {
+    "unavailable": "The search is not working right now. Please try again.",
     "placeholder": "Where are you going?",
     "noResults": "No tours found for \"{query}\". Try a different search.",
     "searching": "Searching...",

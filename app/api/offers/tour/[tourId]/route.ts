@@ -24,6 +24,7 @@ import {
   shouldShowUrgency,
   type OfferData
 } from '@/lib/utils/offerCalculations';
+import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,7 @@ export async function GET(
     const groupSize = groupSizeParam ? parseInt(groupSizeParam, 10) : 1;
     
     // Get the tour to find its tenant and categories
-    const tour = await Tour.findById(tourId)
+    const tour = await Tour.findOne({ _id: tourId, ...PUBLIC_CONTENT_FILTER })
       .select('tenantId category discountPrice price')
       .lean();
     

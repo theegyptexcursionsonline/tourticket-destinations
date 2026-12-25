@@ -13,6 +13,7 @@
     "signOut": "Abmelden"
   },
   "search": {
+    "unavailable": "Die Suche funktioniert gerade nicht. Bitte versuchen Sie es erneut.",
     "placeholder": "Wohin möchten Sie?",
     "noResults": "Keine Touren für \"{query}\" gefunden. Versuchen Sie eine andere Suche.",
     "searching": "Suche...",

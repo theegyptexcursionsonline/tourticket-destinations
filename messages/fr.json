@@ -13,6 +13,7 @@
     "signOut": "Déconnexion"
   },
   "search": {
+    "unavailable": "La recherche ne fonctionne pas pour le moment. Veuillez réessayer.",
     "placeholder": "Où allez-vous?",
     "noResults": "Aucune visite trouvée pour \"{query}\". Essayez une autre recherche.",
     "searching": "Recherche en cours...",

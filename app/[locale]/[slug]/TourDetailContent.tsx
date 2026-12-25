@@ -24,7 +24,7 @@ import {
 import { cacheIfAvailable } from '@/lib/cache';
 import TourSchema from '@/components/schema/TourSchema';
 import { getStopSaleDatesForTour } from '@/lib/stopSaleFetcher';
-import { NOT_ARCHIVED_FILTER, PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>;
@@ -40,7 +40,7 @@ const getTourBySlug = cacheIfAvailable(
 
     console.log(`[Tour] Fetching: slug=${slug}, tenantId=${tenantId}`);
 
-    const tourCandidates = await Tour.find(buildStrictTenantQuery({ slug, ...NOT_ARCHIVED_FILTER }, tenantId))
+    const tourCandidates = await Tour.find(buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId))
       .populate('destination', 'name slug description')
       .populate('category', 'name slug')
       .lean();
@@ -120,7 +120,7 @@ const getTourMetadataData = cacheIfAvailable(
   async (slug: string, tenantId: string, locale: string) => {
     await dbConnect();
 
-    const candidates = await Tour.find(buildStrictTenantQuery({ slug, ...NOT_ARCHIVED_FILTER }, tenantId))
+    const candidates = await Tour.find(buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId))
       .select('title description metaTitle metaDescription keywords image destination')
       .populate('destination', 'name')
       .lean();

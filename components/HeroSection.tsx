@@ -19,6 +19,9 @@ import { isRTL } from '@/i18n/config';
 import { filterSearchHitsByTenant } from '@/lib/tenantSearchHitFilter';
 import { contentPath } from '@/lib/content/contentUrl';
 import 'instantsearch.css/themes/satellite.css';
+import TourSearchStatus from '@/components/search/TourSearchStatus';
+import { useSiteTourSearch } from '@/hooks/useSiteTourSearch';
+import { findSiteTour, type SiteTourHit } from '@/lib/search/searchSiteTours';
 
 // --- Types and Constants ---
 interface HeroSettings {
@@ -110,18 +113,16 @@ function CustomSearchBox({ searchQuery, onSearchChange: _onSearchChange }: { sea
 }
 
 function TourHits({
+  hits,
   onHitClick,
   limit = 5,
-  tenantId,
 }: {
+  hits: SiteTourHit[];
   onHitClick?: () => void;
   limit?: number;
-  tenantId?: string;
 }) {
   const t = useTranslations();
-  const { hits } = useHits();
-  const scopedHits = filterSearchHitsByTenant(hits as any[], tenantId);
-  const limitedHits = scopedHits.slice(0, limit);
+  const limitedHits = hits.slice(0, limit);
   const sliderRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
@@ -188,7 +189,7 @@ function TourHits({
             </span>
           </div>
           <span className="ms-auto text-[10px] md:text-xs font-bold text-blue-700 bg-white/50 backdrop-blur-md px-3 md:px-3.5 py-1 md:py-1.5 rounded-full border border-white/40 shadow-sm">
-            {scopedHits.length} {t('search.found')}
+            {hits.length} {t('search.found')}
           </span>
         </div>
       </div>
@@ -231,7 +232,7 @@ function TourHits({
           >
             {tours.map((tour, idx) => (
               <motion.a
-                key={limitedHits[idx].objectID}
+                key={limitedHits[idx]._id || tour.slug}
                 href={`/${tour.slug}`}
                 onClick={onHitClick}
                 target="_blank"
@@ -837,6 +838,8 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
   const [query, setQuery] = useState(''); // Unified input for both search and chat
   const [isExpanded, setIsExpanded] = useState(false);
   const [chatMode, setChatMode] = useState(false);
+  // Chat text is not a search: nothing is looked up while the guest writes to the assistant.
+  const tourSearch = useSiteTourSearch(chatMode ? '' : query);
   const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -1014,30 +1017,7 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
         const toursArray = Array.from(potentialTours.entries()).slice(0, 4);
         const searchPromises = toursArray.map(async ([tourTitle]) => {
           try {
-            let response = await searchClient.search([{
-              indexName: INDEX_TOURS,
-              params: {
-                query: tourTitle,
-                hitsPerPage: 5,
-              }
-            }]);
-            let firstResult = response.results[0] as any;
-            let scopedHits = filterSearchHitsByTenant((firstResult?.hits || []) as any[], tenantId);
-
-            if (!scopedHits.length) {
-              const keywords = tourTitle.split(/\s+/).filter(w => w.length > 3).slice(0, 4).join(' ');
-              response = await searchClient.search([{
-                indexName: INDEX_TOURS,
-                params: {
-                  query: keywords,
-                  hitsPerPage: 5,
-                }
-              }]);
-              firstResult = response.results[0] as any;
-              scopedHits = filterSearchHitsByTenant((firstResult?.hits || []) as any[], tenantId);
-            }
-
-            return scopedHits[0] || null;
+            return await findSiteTour(tourTitle);
           } catch (error) {
             console.error('Error searching for tour:', tourTitle, error);
             return null;
@@ -1073,7 +1053,7 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
       console.error('Error detecting tours:', error);
     }
     return [];
-  }, [tenantId]);
+  }, []);
 
   // Parse destination information from text and fetch from Algolia
   const detectAndFetchDestinations = useCallback(async (text: string) => {
@@ -1721,27 +1701,25 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                     )}
                   </motion.div>
                 ) : query ? (
-                  <InstantSearch searchClient={searchClient} indexName={INDEX_TOURS}>
-                    <CustomSearchBox searchQuery={query} onSearchChange={setQuery} />
+                  <>
+                    <TourSearchStatus search={tourSearch} query={query} />
+                    <TourHits hits={tourSearch.tours} onHitClick={handleCloseDropdown} limit={5} />
+                    <InstantSearch searchClient={searchClient} indexName={INDEX_TOURS}>
+                      <CustomSearchBox searchQuery={query} onSearchChange={setQuery} />
 
-                    {/* Tours Index */}
-                    <Index indexName={INDEX_TOURS}>
-                      <Configure hitsPerPage={5} />
-                      <TourHits onHitClick={handleCloseDropdown} limit={5} tenantId={tenantId} />
-                    </Index>
+                      {/* Destinations Index */}
+                      <Index indexName={INDEX_DESTINATIONS}>
+                        <Configure hitsPerPage={3} />
+                        <DestinationHits onHitClick={handleCloseDropdown} limit={3} tenantId={tenantId} />
+                      </Index>
 
-                    {/* Destinations Index */}
-                    <Index indexName={INDEX_DESTINATIONS}>
-                      <Configure hitsPerPage={3} />
-                      <DestinationHits onHitClick={handleCloseDropdown} limit={3} tenantId={tenantId} />
-                    </Index>
-
-                    {/* Categories Index */}
-                    <Index indexName={INDEX_CATEGORIES}>
-                      <Configure hitsPerPage={3} />
-                      <CategoryHits onHitClick={handleCloseDropdown} limit={3} tenantId={tenantId} />
-                    </Index>
-                  </InstantSearch>
+                      {/* Categories Index */}
+                      <Index indexName={INDEX_CATEGORIES}>
+                        <Configure hitsPerPage={3} />
+                        <CategoryHits onHitClick={handleCloseDropdown} limit={3} tenantId={tenantId} />
+                      </Index>
+                    </InstantSearch>
+                  </>
                 ) : (
                   // Enhanced Trending Searches
                   <motion.div 

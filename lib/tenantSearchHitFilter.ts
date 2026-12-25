@@ -109,11 +109,16 @@ export function searchHitBelongsToTenant(hit: TenantSearchHit, tenantId?: string
   return hitTenantIds.includes(normalizedTenantId);
 }
 
+/** An index entry can outlive the record's publication, so the reader checks it too. */
+export function searchHitIsPublished(hit: TenantSearchHit): boolean {
+  return hit.isPublished !== false && !hit.archivedAt;
+}
+
 export function filterSearchHitsByTenant<T extends TenantSearchHit>(
   hits: T[],
   tenantId?: string | null
 ): T[] {
-  return hits.filter((hit) => searchHitBelongsToTenant(hit, tenantId));
+  return hits.filter((hit) => searchHitIsPublished(hit) && searchHitBelongsToTenant(hit, tenantId));
 }
 
 export function filterTourSearchHitsByTenant<T extends TenantSearchHit>(

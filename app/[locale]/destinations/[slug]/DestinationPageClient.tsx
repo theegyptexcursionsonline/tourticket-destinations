@@ -39,6 +39,7 @@ import ContentBreadcrumbs from '@/components/navigation/ContentBreadcrumbs';
 import { contentPath } from '@/lib/content/contentUrl';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { findSiteTour } from '@/lib/search/searchSiteTours';
 
 const DESTINATION_HERO_FALLBACK_IMAGE = '/hero2.jpg';
 
@@ -1008,7 +1009,6 @@ const hasArabicChars = (value: string): boolean => /[\u0600-\u06FF]/.test(value)
 // Algolia Configuration
 const ALGOLIA_APP_ID = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || 'WMDNV9WSOI';
 const ALGOLIA_SEARCH_KEY = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY || 'f485b4906072cedbd2f51a46e5ac2637';
-const INDEX_TOURS = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME || 'foxes_technology';
 const INDEX_DESTINATIONS = 'destinations';
 const AGENT_ID = 'fb2ac93a-1b89-40e2-a9cb-c85c1bbd978e';
 
@@ -1606,30 +1606,7 @@ const HeroSearchBar = ({
         const toursArray = Array.from(potentialTours.entries()).slice(0, 4);
         const searchPromises = toursArray.map(async ([tourTitle]) => {
           try {
-            let response = await searchClient.search([{
-              indexName: INDEX_TOURS,
-              params: {
-                query: tourTitle,
-                hitsPerPage: 8,
-              }
-            }]);
-            let firstResult = response.results[0] as any;
-            let scopedHits = filterSearchHitsByTenant((firstResult?.hits || []) as any[], activeTenantId);
-
-            if (scopedHits.length === 0) {
-              const keywords = tourTitle.split(/\s+/).filter(w => w.length > 3).slice(0, 4).join(' ');
-              response = await searchClient.search([{
-                indexName: INDEX_TOURS,
-                params: {
-                  query: keywords,
-                  hitsPerPage: 8,
-                }
-              }]);
-              firstResult = response.results[0] as any;
-              scopedHits = filterSearchHitsByTenant((firstResult?.hits || []) as any[], activeTenantId);
-            }
-
-            return scopedHits[0];
+            return await findSiteTour(tourTitle);
           } catch (error) {
             console.error('Error searching for tour:', tourTitle, error);
             return null;
@@ -1665,7 +1642,7 @@ const HeroSearchBar = ({
       console.error('Error detecting tours:', error);
     }
     return [];
-  }, [activeTenantId, copy.untitledTour]);
+  }, [copy.untitledTour]);
 
   const detectAndFetchDestinations = useCallback(async (text: string) => {
     try {

@@ -18,7 +18,7 @@ import {
 import { defaultLocale } from '@/i18n/config';
 // A trashed record must not resolve at all: the draft fallback below would
 // otherwise render or redirect to trash (client report 2026-08-21).
-import { NOT_ARCHIVED_FILTER } from '@/lib/content/publicContentFilter';
+import { NOT_ARCHIVED_FILTER, PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 
 export interface ContentMatch {
   type: ContentType;
@@ -56,7 +56,8 @@ export async function resolveContentMatches(slug: string): Promise<ContentMatch[
   const scoped = (query: Record<string, unknown>) => buildStrictTenantQuery(query, tenantId);
 
   const [tour, destination, category, attractionPage] = await Promise.all([
-    Tour.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished destination parentPage breadcrumbLabel').populate('destination', 'slug').lean(),
+    // A trip that is not on sale has no public address: opening it is the same as a wrong link.
+    Tour.findOne(scoped({ slug, ...PUBLIC_CONTENT_FILTER })).select('slug urlType isPublished destination parentPage breadcrumbLabel').populate('destination', 'slug').lean(),
     Destination.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished parentPage breadcrumbLabel').lean(),
     Category.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished cityDestination parentPage breadcrumbLabel').populate('cityDestination', 'slug').lean(),
     AttractionPage.findOne(scoped({ slug, ...NOT_ARCHIVED_FILTER })).select('slug urlType isPublished pageType cityDestination parentPage breadcrumbLabel').populate('cityDestination', 'slug').lean(),

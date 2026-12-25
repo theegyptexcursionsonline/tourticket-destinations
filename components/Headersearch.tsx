@@ -20,21 +20,11 @@ import {
   tenantMegaMenuCategories,
   tenantMegaMenuDestinations,
 } from '@/lib/tenantNavigation';
-import { filterTourSearchHitsByTenant } from '@/lib/tenantSearchHitFilter';
 import { useLocale, useTranslations } from 'next-intl';
-import { liteClient as algoliasearch } from 'algoliasearch/lite';
-import { InstantSearch, Index, useSearchBox, useHits, Configure } from 'react-instantsearch';
-import 'instantsearch.css/themes/satellite.css';
 import { customerAccountsEnabled } from '@/lib/auth/customerAccounts';
-
-// =================================================================
-// --- ALGOLIA CONFIGURATION ---
-// =================================================================
-const ALGOLIA_APP_ID = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || 'WMDNV9WSOI';
-const ALGOLIA_SEARCH_KEY = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY || 'f485b4906072cedbd2f51a46e5ac2637';
-const INDEX_TOURS = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME || 'foxes_technology';
-
-const searchClient = algoliasearch(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
+import TourSearchStatus from '@/components/search/TourSearchStatus';
+import { useSiteTourSearch } from '@/hooks/useSiteTourSearch';
+import type { SiteTourHit } from '@/lib/search/searchSiteTours';
 
 const useSlidingText = (texts: string[], interval = 3000) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -425,16 +415,6 @@ MobileMenu.displayName = 'MobileMenu';
 // =================================================================
 // --- ALGOLIA SEARCH COMPONENTS ---
 // =================================================================
-function CustomSearchBox({ searchQuery, onSearchChange: _onSearchChange }: { searchQuery: string; onSearchChange: (value: string) => void }) {
-  const { refine } = useSearchBox();
-
-  useEffect(() => {
-    refine(searchQuery);
-  }, [searchQuery, refine]);
-
-  return null;
-}
-
 function TenantSearchScopeNote({ tenantName }: { tenantName: string }) {
   return (
     <div className="px-5 py-3 text-xs font-medium text-gray-500 bg-white border-t border-gray-100">
@@ -443,20 +423,8 @@ function TenantSearchScopeNote({ tenantName }: { tenantName: string }) {
   );
 }
 
-function TourHits({
-  onHitClick,
-  limit = 5,
-  tenantId,
-  locale,
-}: {
-  onHitClick?: () => void;
-  limit?: number;
-  tenantId?: string;
-  locale: string;
-}) {
-  const { hits } = useHits();
-  const tenantHits = filterTourSearchHitsByTenant(hits as any[], tenantId, locale);
-  const limitedHits = tenantHits.slice(0, limit);
+function TourHits({ hits, onHitClick, limit = 5 }: { hits: SiteTourHit[]; onHitClick?: () => void; limit?: number }) {
+  const limitedHits = hits.slice(0, limit);
 
   if (limitedHits.length === 0) return null;
 
@@ -468,13 +436,13 @@ function TourHits({
             <Landmark className="w-3 h-3 text-white" />
           </div>
           <span className="text-xs font-bold text-blue-900 uppercase tracking-wider">
-            Tours ({tenantHits.length})
+            Tours ({hits.length})
           </span>
         </div>
       </div>
       {limitedHits.map((hit: any) => (
         <a
-          key={hit.objectID}
+          key={hit._id || hit.slug}
           href={`/tours/${hit.slug || hit.objectID}`}
           onClick={onHitClick}
           className="block px-5 py-3.5 hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-transparent transition-all duration-200 border-b border-gray-100/50 last:border-0 group"
@@ -541,10 +509,9 @@ function TourHits({
 const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.memo(({ isOpen, onClose }) => {
   const ui = useTranslations('ui');
   const [searchQuery, setSearchQuery] = useState('');
+  const tourSearch = useSiteTourSearch(searchQuery);
   const containerRef = useRef<HTMLDivElement>(null);
   const { tenant, getSiteName } = useTenant();
-  const locale = useLocale();
-  const tenantId = tenant?.tenantId || 'default';
   const tenantName = getSiteName();
 
   useOnClickOutside(containerRef, onClose);
@@ -619,13 +586,8 @@ const MobileInlineSearch: FC<{ isOpen: boolean; onClose: () => void }> = React.m
                   transition={{ duration: 0.2 }}
                   className="absolute top-full mt-3 start-0 end-0 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden max-h-[70vh] overflow-y-auto"
                 >
-                  <InstantSearch searchClient={searchClient} indexName={INDEX_TOURS}>
-                    <CustomSearchBox searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-                    <Index indexName={INDEX_TOURS}>
-                      <Configure hitsPerPage={10} />
-                      <TourHits onHitClick={onClose} limit={10} tenantId={tenantId} locale={locale} />
-                    </Index>
-                  </InstantSearch>
+                  <TourSearchStatus search={tourSearch} query={searchQuery} />
+                  <TourHits hits={tourSearch.tours} onHitClick={onClose} limit={10} />
                   <TenantSearchScopeNote tenantName={tenantName} />
                 </motion.div>
               )}
