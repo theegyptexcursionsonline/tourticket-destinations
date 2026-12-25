@@ -1,4 +1,5 @@
 // app/blog/[slug]/page.tsx
+import { pageTitle } from '@/lib/seo/pageTitle';
 import { notFound } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
 import Blog from '@/lib/models/Blog';
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
     const blog = localizeBlogRecord(rawBlog as unknown as Record<string, unknown>, locale) as unknown as typeof rawBlog;
 
     return {
-      title: blog.metaTitle || `${blog.title} | ${siteName}`,
+      title: pageTitle(blog.metaTitle || `${blog.title} | ${siteName}`, tenant),
       description: blog.metaDescription || blog.excerpt,
       openGraph: {
         title: blog.metaTitle || blog.title,

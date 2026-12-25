@@ -1,5 +1,5 @@
 // app/categories/[slug]/page.tsx
-import { pageTitle } from '@/lib/seo/pageTitle';
+import { pageTitle, toursOf } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
 import TourModel from '@/lib/models/Tour';
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       locale,
       categoryTranslationFields.map((field) => field.key),
     );
-    const title = localizedCategory.metaTitle || `${localizedCategory.name} Tours | ${siteName}`;
+    const title = localizedCategory.metaTitle || `${toursOf(localizedCategory.name)} | ${siteName}`;
     const description = localizedCategory.metaDescription
       || (typeof localizedCategory.description === 'string'
         ? localizedCategory.description.substring(0, 160)

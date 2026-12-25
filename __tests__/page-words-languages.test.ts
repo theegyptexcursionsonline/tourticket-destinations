@@ -3,7 +3,7 @@ import path from 'node:path';
 import { flattenMessages, messagesFor, SITE_LOCALES, strictTranslator } from '@/test-support/realIntl';
 import { getAuthorRouteSlug } from '@/lib/blogAuthors';
 
-import { pageTitle } from '@/lib/seo/pageTitle';
+import { pageTitle, toursOf } from '@/lib/seo/pageTitle';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const PAGES = ['tours', 'contact', 'privacy', 'terms', 'destinations', 'about', 'search', 'blog', 'faqs', 'careers', 'interests', 'login', 'signup', 'forgot', 'checkout'];
@@ -54,5 +54,15 @@ describe('page titles, headings and lists in every site language', () => {
     expect(pageTitle('Dolphin trips by HURGHADA SPEEDBOAT', brand)).toEqual({ absolute: 'Dolphin trips by HURGHADA SPEEDBOAT' });
     expect(pageTitle('Dolphin Tours', brand)).toBe('Dolphin Tours');
     expect(pageTitle('Dolphin Tours', null)).toBe('Dolphin Tours');
+  });
+
+  it('puts every content page title through the same rule', () => {
+    for (const file of ['[slug]/TourDetailContent', 'attraction/[slug]/page', 'blog/[slug]/page', 'destinations/[slug]/page', 'categories/[slug]/page', 'interests/[slug]/page', 'tools/page']) {
+      expect({ file, ruled: /title: pageTitle\(/.test(read(`app/[locale]/${file}.tsx`)) }).toEqual({ file, ruled: true });
+    }
+  });
+
+  it('never says "Tours Tours"', () => {
+    expect(['Safari', 'Walking Tours', 'Luxor Tour', 'Tagesausflüge', 'Quad Touren'].map(toursOf)).toEqual(['Safari Tours', 'Walking Tours', 'Luxor Tour', 'Tagesausflüge', 'Quad Touren']);
   });
 });

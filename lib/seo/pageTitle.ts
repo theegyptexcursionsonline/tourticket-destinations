@@ -11,3 +11,8 @@ export function pageTitle(title: string, brand: Brand): string | { absolute: str
     .filter((name): name is string => Boolean(name));
   return names.some((name) => title.toLowerCase().includes(name)) ? { absolute: title } : title;
 }
+
+/** "Safari" becomes "Safari Tours"; "Walking Tours" already says it. */
+export function toursOf(name: string): string {
+  return /(tours?|touren|ausfl[uü]ge?)$/i.test(name.trim()) ? name.trim() : `${name.trim()} Tours`;
+}

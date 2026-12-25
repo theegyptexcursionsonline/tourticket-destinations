@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: AttractionPageProps): Promise
   const { page, canonicalPath } = result;
   const siteName = tenant?.name || 'Tours';
   return {
-    title: page.metaTitle || `${page.title} | ${siteName}`,
+    title: pageTitle(page.metaTitle || `${page.title} | ${siteName}`, tenant),
     description: page.metaDescription || page.description,
     keywords: page.keywords?.join(', '),
     openGraph: {

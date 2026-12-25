@@ -1,3 +1,4 @@
+import { pageTitle } from '@/lib/seo/pageTitle';
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -149,7 +150,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 
     return {
-      title: tour.metaTitle || `${tour.title} | ${siteName}`,
+      title: pageTitle(tour.metaTitle || `${tour.title} | ${siteName}`, tenant),
       description: tour.metaDescription || tour.description?.substring(0, 160),
       openGraph: {
         title: tour.title,
