@@ -6,6 +6,8 @@
  */
 
 // Mock NextResponse.json since the real one needs Web APIs not available in Node/Jest
+// The limiter counts in the database, which these tests do not have (see public-guessing.test.ts).
+jest.mock('@/lib/security/distributedAbuseLimit', () => ({ enforcePublicActionLimits: async () => ({ allowed: true }) }));
 jest.mock('next/server', () => {
   class MockNextResponse {
     body: any;

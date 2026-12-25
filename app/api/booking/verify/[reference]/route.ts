@@ -1,4 +1,5 @@
 // app/api/booking/verify/[reference]/route.ts
+import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
@@ -9,6 +10,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ reference: string }> }
 ) {
+  const limited = await guardPublicAction(request, 'booking-verify', { perVisitor: 30, minutes: 10 });
+  if (limited) return limited;
+
   try {
     const { reference } = await params;
 

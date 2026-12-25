@@ -1,3 +1,4 @@
+import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Discount from '@/lib/models/Discount';
@@ -6,11 +7,14 @@ import { getTenantFromRequest } from '@/lib/tenant';
 export async function POST(request: Request) {
   await dbConnect();
 
+  const limited = await guardPublicAction(request, 'discount-verify', { perVisitor: 20, minutes: 10 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { code } = body;
 
-    if (!code) {
+    if (!code || typeof code !== 'string') {
       return NextResponse.json({ success: false, error: 'Coupon code is required' }, { status: 400 });
     }
 

@@ -1,3 +1,4 @@
+import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/lib/models/user';
@@ -18,6 +19,12 @@ export async function POST(request: NextRequest) {
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
     }
+
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+    }
+    const limited = await guardPublicAction(request, 'customer-login', { perVisitor: 20, minutes: 10, subject: email.trim().toLowerCase(), perSubject: 10 });
+    if (limited) return limited;
 
     // --- Find User in Local DB ---
     // Explicitly select the password field as it's excluded by default in the schema

@@ -1,4 +1,5 @@
 // app/api/auth/signup/route.ts (Updated)
+import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/lib/models/user';
@@ -11,6 +12,9 @@ import { buildStrictTenantQuery, getTenantFromRequest, getTenantEmailBranding } 
 
 export async function POST(request: NextRequest) {
   await dbConnect();
+
+  const limited = await guardPublicAction(request, 'customer-signup', { perVisitor: 5, minutes: 60 });
+  if (limited) return limited;
 
   try {
     const { firstName, lastName, email, password } = await request.json();

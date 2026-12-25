@@ -13,6 +13,8 @@ import { POST as login } from '@/app/api/auth/login/route';
 import { POST as signup } from '@/app/api/auth/signup/route';
 
 // jose 6 ships as ESM only; load the real package through Node's own loader.
+// The limiter counts in the database, which these tests do not have (see public-guessing.test.ts).
+jest.mock('@/lib/security/distributedAbuseLimit', () => ({ enforcePublicActionLimits: async () => ({ allowed: true }) }));
 jest.mock('jose', () => (process as unknown as {
   getBuiltinModule: (id: 'module') => typeof import('node:module');
 }).getBuiltinModule('module').createRequire(__filename)('jose'));
