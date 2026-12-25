@@ -71,7 +71,7 @@ const BlogCard = ({ blog }: { blog: PublicBlogListItem }) => {
           </div>
           <div className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            <span>{t('readTime', { n: blog.readTime || 1 })}</span>
+            <span>{t('readTime', { count: blog.readTime || 1, n: blog.readTime || 1 })}</span>
           </div>
         </div>
         
@@ -146,7 +146,7 @@ const FeaturedBlogCard = ({ blog }: { blog: PublicBlogListItem }) => {
         </div>
         <div className="flex items-center gap-1">
           <Clock className="h-4 w-4" />
-          <span>{t('readTime', { n: blog.readTime || 1 })}</span>
+          <span>{t('readTime', { count: blog.readTime || 1, n: blog.readTime || 1 })}</span>
         </div>
         <div className="flex items-center gap-1">
           <Calendar className="h-4 w-4" />

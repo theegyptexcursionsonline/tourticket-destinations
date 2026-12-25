@@ -30,3 +30,8 @@ it('still takes nothing but letters and digits from a guest', async () => {
   await expect(wordsLookedFor('sa.*(fari)+$ [x]{9}')).resolves.toEqual(['sa', 'fari']);
   await expect(wordsLookedFor('.*')).resolves.toEqual([]);
 });
+
+it('gives every language the number its reading-time sentence asks for', () => {
+  const page = jest.requireActual('node:fs').readFileSync(`${process.cwd()}/app/[locale]/blog/BlogClientPage.tsx`, 'utf8') as string;
+  expect(page.match(/t\('readTime', \{ count: /g)).toHaveLength((page.match(/t\('readTime'/g) ?? []).length);
+});

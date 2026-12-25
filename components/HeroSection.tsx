@@ -1942,7 +1942,8 @@ export default function HeroSection({ initialSettings }: HeroSectionProps = {}) 
           }}
         />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center h-full text-center md:items-start md:text-start" style={{ overflow: 'visible' }}>
+        {/* One layer above the sections below, so an open results panel is never printed over. */}
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center h-full text-center md:items-start md:text-start" style={{ overflow: 'visible' }}>
           <div className="max-w-xl" style={{ overflow: 'visible', position: 'relative' }}>
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold uppercase leading-[0.98] tracking-tight text-shadow-lg">
               <span className="block text-white">{settings.title.main}</span>
