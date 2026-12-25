@@ -1,6 +1,7 @@
 import { assertCheckoutDepartures, DepartureAdmissionError, DepartureConfigurationError } from '@/lib/bookings/departureAdmission';
 import { createHash } from 'node:crypto';
 import dbConnect from '@/lib/dbConnect';
+import { SeatUnavailableError } from '@/lib/checkout/seatUnavailable';
 import { CartMetadataTooLargeError, packCartMetadata } from '@/lib/checkout/cartMetadata';
 import { normalizeCheckoutAttemptId } from '@/lib/checkout/checkoutAttempt';
 import {
@@ -193,6 +194,10 @@ export async function prepareStripeCheckout(
     }
     if (error instanceof PriceUnavailableError) {
       throw new StripeCheckoutInputError(409, error.code, error.message);
+    }
+    // Full or closed before the payment form opens: nothing is charged.
+    if (error instanceof SeatUnavailableError) {
+      throw new StripeCheckoutInputError(409, 'DEPARTURE_UNAVAILABLE', 'This departure is no longer available. Choose another date or time.');
     }
     throw error;
   }

@@ -1,4 +1,7 @@
 import { CATALOGUE_CURRENCY_SYMBOL, paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
+import { isRetryableOrderError, OrderBusyError, runOrderTransaction } from '@/lib/checkout/orderTransaction';
+import { findPaidOrderCase, savePaidOrderCase } from '@/lib/checkout/paidOrderCase';
+import { PAID_SEAT_UNAVAILABLE, SeatUnavailableError } from '@/lib/checkout/seatUnavailable';
 import { completePaidReplay } from '@/lib/checkout/completePaidReplay';
 import { readDepartureSnapshot, resolveCheckoutDepartureDeadlines, assertFutureDeparture, DepartureAdmissionError } from '@/lib/bookings/departureAdmission';
 // app/api/checkout/route.ts (With booking reference generation)
@@ -172,17 +175,17 @@ async function reserveAvailability(
     tenantId, tourId, startDate: { $lte: end }, endDate: { $gte: start },
     $or: [{ optionIds: { $size: 0 } }, ...(optionId ? [{ optionIds: optionId }] : [])],
   }).session(session);
-  if (stopped) throw new Error('Selected tour is unavailable for this date');
+  if (stopped) throw new SeatUnavailableError('Selected tour is unavailable for this date');
 
   const availability: any = await Availability.findOne({
     tenantId, tour: tourId, date: { $gte: start, $lte: end },
   }).session(session);
   if (!availability) return;
-  if (availability.stopSale) throw new Error('Selected tour is unavailable for this date');
+  if (availability.stopSale) throw new SeatUnavailableError('Selected tour is unavailable for this date');
   const slot = availability.slots.find((candidate: any) => candidate.time === time);
-  if (!slot || slot.blocked) throw new Error('Selected time is unavailable');
+  if (!slot || slot.blocked) throw new SeatUnavailableError('Selected time is unavailable');
   const remaining = Number(slot.capacity || 0) + Number(slot.extraCapacity || 0) - Number(slot.booked || 0);
-  if (remaining < guests) throw new Error('Not enough availability for the selected participants');
+  if (remaining < guests) throw new SeatUnavailableError('Not enough availability for the selected participants');
   slot.booked = Number(slot.booked || 0) + guests;
   await availability.save({ session });
 }
@@ -248,6 +251,22 @@ async function recoverSettledCheckout(
   ) throw new Error('Paid pricing details do not match this payment.');
 
   return { cart, pricing: { subtotal, serviceFee, tax, discount, total } };
+}
+
+function paymentStillProcessing() {
+  return NextResponse.json({ status: 'processing', code: 'PAYMENT_CONFIRMATION_PROCESSING', message: 'Your payment is being checked. Keep your booking details and try confirmation again shortly.' }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
+}
+
+/** The money was taken and the seat is gone: the page says so in the guest's language, with this reference. */
+function paidSeatUnavailableResponse(payment: { id: string; amount: number; currency: string }) {
+  return NextResponse.json({
+    success: false,
+    code: PAID_SEAT_UNAVAILABLE,
+    message: 'This departure is no longer available, so no booking was made. Our team will return your payment in full.',
+    paymentId: payment.id,
+    amountPaid: payment.amount / 100,
+    currency: payment.currency.toUpperCase(),
+  }, { status: 409, headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: Request) {
@@ -425,8 +444,10 @@ export async function POST(request: Request) {
     }
 
     if (needsCanonicalConfirmation) {
-      return NextResponse.json({ status: 'processing', code: 'PAYMENT_CONFIRMATION_PROCESSING', message: 'Your payment is being checked. Keep your booking details and try confirmation again shortly.' }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
+      return paymentStillProcessing();
     }
+
+    if (await findPaidOrderCase(tenantId, paymentResult.paymentId)) return paidSeatUnavailableResponse(paymentIntent);
 
     let user = null;
 
@@ -509,13 +530,14 @@ export async function POST(request: Request) {
 
     // Create every item atomically. A paid multi-item order must never leave a
     // partial set of bookings if one item fails validation or persistence.
-    const createdBookings = [];
+    const createdBookings: any[] = [];
     const lineSubtotals = cart.map((item: any) => lineTotal(item));
     const chargedLineTotals = allocateChargedTotal(lineSubtotals, pricing.total);
     const lineDiscounts = allocateChargedTotal(lineSubtotals, pricing.discount);
-    const bookingSession = await mongoose.startSession();
-    bookingSession.startTransaction();
     try {
+    await runOrderTransaction(async (bookingSession) => {
+    // The whole order can be tried again, so nothing from an earlier try is kept.
+    createdBookings.length = 0;
     for (let i = 0; i < cart.length; i++) {
       const cartItem = cart[i];
       try {
@@ -608,30 +630,41 @@ export async function POST(request: Request) {
         }
         
       } catch (bookingError: any) {
-        // Another writer (the Stripe webhook, or a retried request) already
-        // created this exact payment item. The unique index is the authority;
-        // converge on the existing row instead of failing the customer.
-        if (isDuplicateKeyError(bookingError)) {
-          const existing = await Booking.findOne({
-            tenantId,
-            paymentId: paymentResult.paymentId,
-            paymentItemIndex: i,
-          }).session(bookingSession);
-          if (existing && completePaidReplay([{ ...existing.toObject(), paymentItemIndex: 0 }], [cartItem], chargedLineTotals[i])) {
-            createdBookings.push(existing);
-            continue;
-          }
-        }
+        // Another writer (the Stripe webhook, or a retried request) already created this exact payment
+        // item. The database has ended this transaction, so the answer is decided after it, from what is saved.
+        if (isDuplicateKeyError(bookingError)) throw bookingError;
+        // A full departure, and a clash that is simply tried again, keep their own type.
+        if (bookingError instanceof SeatUnavailableError || isRetryableOrderError(bookingError)) throw bookingError;
         console.error('Error creating booking:', bookingError);
         throw new Error(`Failed to create booking for ${cartItem.title}: ${bookingError.message}`);
       }
     }
-    await bookingSession.commitTransaction();
+    });
     } catch (error) {
-      await bookingSession.abortTransaction();
+      if (error instanceof SeatUnavailableError) {
+        // The last seat may be this payment's own: the provider's message can write the order at the same moment.
+        if (await Booking.exists({ tenantId, paymentId: paymentResult.paymentId })) return paymentStillProcessing();
+        await savePaidOrderCase({
+          tenantId,
+          paymentId: paymentResult.paymentId,
+          amountMinor: paymentIntent.amount,
+          currency: paymentResult.currency,
+          reason: error.message,
+          customerName: `${customer.firstName} ${customer.lastName}`,
+          customerEmail: customer.email,
+          customerPhone: customer.phone,
+          items: cart.map((item: any) => ({
+            title: item.title,
+            date: ensureDateOnlyString(item.selectedDate),
+            time: item.selectedTime || '10:00',
+            guests: (item.quantity || 1) + (item.childQuantity || 0) + (item.infantQuantity || 0),
+          })),
+        });
+        return paidSeatUnavailableResponse(paymentIntent);
+      }
+      // The provider's message is writing this order, or the departure is very busy: ask again shortly.
+      if (error instanceof OrderBusyError || isDuplicateKeyError(error)) return paymentStillProcessing();
       throw error;
-    } finally {
-      await bookingSession.endSession();
     }
 
     // Count usage only after the order transaction commits. Failed/rolled-back

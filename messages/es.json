@@ -1409,5 +1409,14 @@
     "extraUpTo": "Hasta {count}",
     "extraMaximum": "Máximo {count}",
     "extraMaximumPerGuest": "Máximo {count}, uno por persona"
+  },
+  "paidSeat": {
+    "title": "Esta salida ya no está disponible",
+    "noBooking": "Las últimas plazas se ocuparon mientras pagabas, por lo que no se ha creado ninguna reserva.",
+    "moneyBack": "Nuestro equipo te devolverá íntegramente tu pago de {amount}.",
+    "payOnce": "No vuelvas a pagar por esta salida.",
+    "reference": "Referencia del pago",
+    "questions": "Preguntas sobre tu pago",
+    "otherTours": "Elegir otro tour"
   }
 }

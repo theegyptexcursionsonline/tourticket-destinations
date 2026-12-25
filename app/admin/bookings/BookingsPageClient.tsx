@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Search, Calendar, Users, DollarSign, RefreshCw, Eye, Download, AlertTriangle, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAdminTenant } from '@/contexts/AdminTenantContext';
+import PaidWithoutBooking from '@/components/admin/PaidWithoutBooking';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { BOOKING_STATUS, toBookingStatusCode } from '@/lib/constants/bookingStatus';
 import { toSafeCsvCell } from '@/lib/admin/csv';
@@ -534,6 +535,8 @@ const BookingsPage = () => {
           </button>
         </div>
       </div>
+
+      <PaidWithoutBooking tenantId={selectedTenantId} />
 
       <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
         {/* Row 1: Search */}

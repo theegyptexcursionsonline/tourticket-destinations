@@ -27,6 +27,7 @@ jest.mock('@/lib/security/checkoutPricing', () => ({
 import { DepartureAdmissionError } from '@/lib/bookings/departureAdmission';
 import { prepareStripeCheckout, StripeCheckoutInputError } from '@/lib/checkout/prepareStripeCheckout';
 import { PriceUnavailableError } from '@/lib/checkout/priceUnavailable';
+import { SeatUnavailableError } from '@/lib/checkout/seatUnavailable';
 
 const checkoutAttemptId = '123e4567-e89b-42d3-a456-426614174000';
 const body = {
@@ -74,6 +75,10 @@ describe('prepareStripeCheckout', () => {
     mockDepartures.mockRejectedValueOnce(new DepartureAdmissionError());
     await expect(prepareStripeCheckout(request(body), 'hosted')).rejects.toMatchObject({ status: 409, code: 'DEPARTURE_UNAVAILABLE' });
     expect(mockCalculatePricing).not.toHaveBeenCalled();
+  });
+  it('refuses a full departure before any payment is prepared', async () => {
+    mockCalculatePricing.mockRejectedValueOnce(new SeatUnavailableError('full'));
+    await expect(prepareStripeCheckout(request(body), 'hosted')).rejects.toMatchObject({ status: 409, code: 'DEPARTURE_UNAVAILABLE' });
   });
   it('ignores client totals and binds the hosted request to the authoritative tenant quote', async () => {
     const prepared = await prepareStripeCheckout(request(body), 'hosted');

@@ -64,8 +64,9 @@ describe('money-path writers', () => {
 
   it('treats a duplicate key as convergence, not a customer-facing failure', () => {
     expect(checkout).toContain('isDuplicateKeyError(bookingError)');
-    expect(webhook).toContain('isDuplicateKeyError(createError)');
-    // Both must look the existing row up by the same identity the unique index uses.
+    expect(webhook).toContain('isDuplicateKeyError(bookingError)');
+    // Both write the identity the unique index uses, and the webhook then accepts the order already saved.
+    expect(webhook).toContain('Booking.countDocuments({ tenantId, paymentId }) >= expectedBookingCount');
     expect(checkout).toContain('paymentItemIndex: i');
     expect(webhook).toContain('paymentItemIndex: cartIndex');
   });

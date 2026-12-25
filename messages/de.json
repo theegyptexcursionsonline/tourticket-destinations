@@ -1409,5 +1409,14 @@
     "extraUpTo": "Bis zu {count}",
     "extraMaximum": "Höchstens {count}",
     "extraMaximumPerGuest": "Höchstens {count}, einmal pro Gast"
+  },
+  "paidSeat": {
+    "title": "Dieser Termin ist nicht mehr verfügbar",
+    "noBooking": "Die letzten Plätze wurden während Ihrer Zahlung vergeben. Es wurde keine Buchung angelegt.",
+    "moneyBack": "Unser Team erstattet Ihnen Ihre Zahlung von {amount} vollständig.",
+    "payOnce": "Bitte bezahlen Sie für diesen Termin nicht noch einmal.",
+    "reference": "Zahlungsreferenz",
+    "questions": "Fragen zu Ihrer Zahlung",
+    "otherTours": "Andere Tour auswählen"
   }
 }

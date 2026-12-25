@@ -49,7 +49,8 @@ describe('per-tenant checkout presentation contract', () => {
     expect(model).toContain('paymentItemIndex: {');
     expect(model).toContain('checkoutItemKey: {');
     expect(model).toContain('immutable: true');
-    expect(webhook).toContain('await bookingSession.commitTransaction()');
+    expect(webhook).toContain('await runOrderTransaction(async (bookingSession) => {');
+    expect(source('lib/checkout/orderTransaction.ts')).toContain('await session.commitTransaction()');
     expect(webhook).toContain("await refundHostedPayment('hosted_booking_creation_failed')");
   });
 });

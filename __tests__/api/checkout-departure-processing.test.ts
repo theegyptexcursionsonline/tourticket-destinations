@@ -12,6 +12,7 @@ jest.mock('@/lib/models/user', () => ({ __esModule: true, default: { findOne: (.
 jest.mock('@/lib/models/Discount', () => ({ __esModule: true, default: {} }));
 jest.mock('@/lib/models/Availability', () => ({ __esModule: true, default: {} }));
 jest.mock('@/lib/models/StopSale', () => ({ __esModule: true, default: {} }));
+jest.mock('@/lib/checkout/paidOrderCase', () => ({ findPaidOrderCase: async () => null, savePaidOrderCase: jest.fn() }));
 jest.mock('mongoose', () => ({ __esModule: true, default: { startSession: (...args: unknown[]) => mockStartSession(...args) } }));
 jest.mock('@/lib/email/emailService', () => ({ EmailService: { sendWelcomeEmail: (...args: unknown[]) => mockSend(...args), sendBookingConfirmation: (...args: unknown[]) => mockSend(...args) } }));
 jest.mock('@/lib/tenant', () => ({ getTenantFromRequest: async () => 'brand-one', getTenantConfigCached: async () => ({ localization: { defaultTimezone: 'Africa/Cairo' }, payments: { supportedPaymentMethods: ['card'] } }) }));

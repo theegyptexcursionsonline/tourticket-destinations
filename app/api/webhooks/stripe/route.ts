@@ -21,6 +21,9 @@ import { TenantEmailBranding } from '@/lib/email/type';
 import { resolveTenantEmailWebsite } from '@/lib/email/tenantWebsite';
 import { deliverCheckoutNotifications } from '@/lib/bookings/checkoutNotificationDelivery';
 import { unpackCartMetadata } from '@/lib/checkout/cartMetadata';
+import { runOrderTransaction } from '@/lib/checkout/orderTransaction';
+import { findPaidOrderCase, savePaidOrderCase } from '@/lib/checkout/paidOrderCase';
+import { SeatUnavailableError } from '@/lib/checkout/seatUnavailable';
 import CheckoutPaymentQuote from '@/lib/models/CheckoutPaymentQuote';
 import Availability from '@/lib/models/Availability';
 import StopSale from '@/lib/models/StopSale';
@@ -149,7 +152,7 @@ async function reservePaidAvailability(
     endDate: { $gte: start },
     $or: [{ optionIds: { $size: 0 } }, ...(optionId ? [{ optionIds: optionId }] : [])],
   }).session(session);
-  if (stopped) throw new Error('Selected tour is unavailable for this date');
+  if (stopped) throw new SeatUnavailableError('Selected tour is unavailable for this date');
 
   const availability: any = await Availability.findOne({
     tenantId,
@@ -157,11 +160,11 @@ async function reservePaidAvailability(
     date: { $gte: start, $lte: end },
   }).session(session);
   if (!availability) return;
-  if (availability.stopSale) throw new Error('Selected tour is unavailable for this date');
+  if (availability.stopSale) throw new SeatUnavailableError('Selected tour is unavailable for this date');
   const slot = availability.slots.find((candidate: any) => candidate.time === time);
-  if (!slot || slot.blocked) throw new Error('Selected time is unavailable');
+  if (!slot || slot.blocked) throw new SeatUnavailableError('Selected time is unavailable');
   const remaining = Number(slot.capacity || 0) + Number(slot.extraCapacity || 0) - Number(slot.booked || 0);
-  if (remaining < guests) throw new Error('Not enough availability for the selected participants');
+  if (remaining < guests) throw new SeatUnavailableError('Not enough availability for the selected participants');
   slot.booked = Number(slot.booked || 0) + guests;
   await availability.save({ session });
 }
@@ -313,6 +316,10 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
       console.error(`[Webhook] Hosted quote for ${paymentId} could not be claimed (status ${current?.status || 'missing'})`);
       return { created: false, reason: 'hosted_quote_unclaimable' };
     }
+  }
+
+  if (!hostedCheckout && await findPaidOrderCase(tenantId, paymentId)) {
+    return { created: false, reason: 'paid_seat_unavailable' };
   }
 
   // ── Check if booking already exists (created by checkout endpoint) ───────
@@ -578,9 +585,10 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
   // Create every paid item atomically and increment the same availability rows
   // used by the browser checkout. A webhook retry cannot create a partial order.
   const createdBookings: Array<{ booking: any; tour: any }> = [];
-  const bookingSession = await mongoose.startSession();
-  bookingSession.startTransaction();
   try {
+    await runOrderTransaction(async (bookingSession) => {
+    // The whole order can be tried again, so nothing from an earlier try is kept.
+    createdBookings.length = 0;
     for (let cartIndex = 0; cartIndex < pricedLines.length; cartIndex++) {
       const { item, tour, bookingOption, guestPrices, selectedAddOns, selectedAddOnDetails } = pricedLines[cartIndex];
       const bookingTenantId = tenantId;
@@ -602,9 +610,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
       const itemDiscountShare = lineDiscounts[cartIndex];
       const bookingReference = await generateUniqueBookingReference(bookingTenantId, tenantConfig);
 
-      let booking: any;
-      try {
-      [booking] = await Booking.create([{
+      const [booking]: any[] = await Booking.create([{
         tenantId: bookingTenantId,
         bookingReference,
         tour: tour._id,
@@ -658,30 +664,41 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
         hotelPickupLocation: hotelPickupLocation || undefined,
         specialRequests: specialRequests || undefined,
       }], { session: bookingSession });
-      } catch (createError: any) {
-        // The checkout request already wrote this payment item; the webhook is
-        // a fallback, not a second source of truth.
-        if (!isDuplicateKeyError(createError)) throw createError;
-        booking = await Booking.findOne({
-          tenantId: bookingTenantId,
-          paymentId,
-          paymentItemIndex: cartIndex,
-        }).session(bookingSession);
-        if (!booking) throw createError;
-      }
       createdBookings.push({ booking, tour });
     }
-    await bookingSession.commitTransaction();
+    });
   } catch (bookingError) {
-    await bookingSession.abortTransaction();
+    // The checkout request, or a repeat of this message, wrote the same order first: that order stands.
+    if (isDuplicateKeyError(bookingError) && await Booking.countDocuments({ tenantId, paymentId }) >= expectedBookingCount) {
+      return { created: false, reason: 'already_booked' };
+    }
     console.error(`[Webhook] Atomic booking creation failed for ${paymentId}:`, bookingError);
     if (hostedCheckout) {
       await refundHostedPayment('hosted_booking_creation_failed');
       return { created: false, reason: 'hosted_payment_refunded' };
     }
+    if (bookingError instanceof SeatUnavailableError) {
+      // The last seat may be this payment's own: the guest's browser can write the order at the same moment.
+      if (await Booking.exists({ tenantId, paymentId })) return { created: false, reason: 'already_booked' };
+      await savePaidOrderCase({
+        tenantId,
+        paymentId,
+        amountMinor: paymentIntent.amount,
+        currency: paymentIntent.currency,
+        reason: bookingError.message,
+        customerName: `${customerFirstName} ${customerLastName}`,
+        customerEmail,
+        customerPhone,
+        items: pricedLines.map(({ item, tour }) => ({
+          title: tour.title,
+          date: ensureDateOnlyString(item.d),
+          time: item.tm || '10:00',
+          guests: Number(item.a || 1) + Number(item.c || 0) + Number(item.n || 0),
+        })),
+      });
+      return { created: false, reason: 'paid_seat_unavailable' };
+    }
     throw bookingError;
-  } finally {
-    await bookingSession.endSession();
   }
 
   if (createdBookings.length !== expectedBookingCount) {

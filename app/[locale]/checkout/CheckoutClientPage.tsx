@@ -1,6 +1,7 @@
 'use client';
 
 import { confirmPaidCheckout } from '@/lib/checkout/confirmPaidCheckout';
+import PaidSeatUnavailable, { paidSeatUnavailableFrom, type PaidSeatUnavailableDetails } from '@/components/checkout/PaidSeatUnavailable';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
@@ -1182,6 +1183,7 @@ export default function CheckoutPage() {
   const t = useTranslations();
 
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const [paidSeatUnavailable, setPaidSeatUnavailable] = useState<PaidSeatUnavailableDetails | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderedItems, setOrderedItems] = useState<CartItem[]>([]);
   const [finalPricing, setFinalPricing] = useState<any>(null);
@@ -1366,6 +1368,13 @@ export default function CheckoutPage() {
         return;
       }
 
+      const seatGone = paidSeatUnavailableFrom(response.status, result);
+      if (seatGone) {
+        setPaidSeatUnavailable(seatGone);
+        clearCart();
+        return;
+      }
+
       if (response.ok && result.success) {
         // Success - show thank you page
         setOrderedItems([...(cart || [])]);
@@ -1403,11 +1412,11 @@ export default function CheckoutPage() {
     if (shouldRedirectEmptyCheckout({
       isCartReady,
       cartLength: cart?.length ?? 0,
-      isConfirmed,
+      isConfirmed: isConfirmed || Boolean(paidSeatUnavailable),
     })) {
       router.replace('/');
     }
-  }, [cart, isCartReady, isConfirmed, router]);
+  }, [cart, isCartReady, isConfirmed, paidSeatUnavailable, router]);
 
   // Scroll to top when thank you page is shown
   useEffect(() => {
@@ -1425,6 +1434,14 @@ export default function CheckoutPage() {
         <div className="text-center p-4">
           <h1 className="text-3xl font-bold mb-4">{t('common.loading')}</h1>
         </div>
+      </main>
+    );
+  }
+
+  if (paidSeatUnavailable) {
+    return (
+      <main className="min-h-screen bg-slate-50 px-4 pt-28 pb-16">
+        <PaidSeatUnavailable details={paidSeatUnavailable} contactEmail={tenant?.contact?.email} />
       </main>
     );
   }

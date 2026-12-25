@@ -33,6 +33,7 @@ jest.mock('stripe', () => ({
     refunds: { create: (...args: unknown[]) => mockRefundCreate(...args) },
   })),
 }));
+jest.mock('@/lib/checkout/paidOrderCase', () => ({ findPaidOrderCase: async () => null, savePaidOrderCase: jest.fn() }));
 jest.mock('mongoose', () => ({
   __esModule: true,
   default: { startSession: async () => mockSession },

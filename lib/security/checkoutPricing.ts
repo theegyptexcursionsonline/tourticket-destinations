@@ -2,6 +2,7 @@ import Discount from '@/lib/models/Discount';
 import Tour from '@/lib/models/Tour';
 import { buildStrictTenantQuery } from '@/lib/tenant';
 import Availability from '@/lib/models/Availability';
+import { SeatUnavailableError } from '@/lib/checkout/seatUnavailable';
 import StopSale from '@/lib/models/StopSale';
 import { createHash, createHmac } from 'crypto';
 import {
@@ -75,20 +76,20 @@ async function assertBookable(item: CartItem, tenantId: string) {
     endDate: { $gte: start },
     $or: [{ optionIds: { $size: 0 } }, ...(optionId ? [{ optionIds: optionId }] : [])],
   });
-  if (stopSale) throw new Error('Selected tour is unavailable for this date');
+  if (stopSale) throw new SeatUnavailableError('Selected tour is unavailable for this date');
 
   const availability: any = await Availability.findOne({ tenantId, tour: tourId, date: { $gte: start, $lte: end } }).lean();
   if (!availability) return; // Absence means no capacity override has been configured.
-  if (availability.stopSale) throw new Error('Selected tour is unavailable for this date');
+  if (availability.stopSale) throw new SeatUnavailableError('Selected tour is unavailable for this date');
   const requested = Number(item.quantity || 0) + Number(item.childQuantity || 0) + Number(item.infantQuantity || 0);
   const matchingSlots = item.selectedTime
     ? availability.slots.filter((slot: any) => slot.time === item.selectedTime)
     : availability.slots;
-  if (item.selectedTime && matchingSlots.length === 0) throw new Error('Selected time is unavailable');
+  if (item.selectedTime && matchingSlots.length === 0) throw new SeatUnavailableError('Selected time is unavailable');
   const remaining = matchingSlots.reduce((sum: number, slot: any) => slot.blocked
     ? sum
     : sum + Math.max(0, Number(slot.capacity || 0) + Number(slot.extraCapacity || 0) - Number(slot.booked || 0)), 0);
-  if (remaining < requested) throw new Error('Not enough availability for the selected participants');
+  if (remaining < requested) throw new SeatUnavailableError('Not enough availability for the selected participants');
 }
 
 const count = (value: unknown, fallback = 0) => {
