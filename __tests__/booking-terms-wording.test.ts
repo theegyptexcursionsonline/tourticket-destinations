@@ -10,6 +10,7 @@ import {
   withoutFeePromises,
   withRealTerms,
 } from '@/lib/policy/bookingTerms';
+import { refundDue } from '@/lib/policy/refundDue';
 
 const root = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -21,13 +22,11 @@ const files = (dir: string): string[] =>
   });
 
 describe('cancellation and checkout charges are described as the code applies them', () => {
-  it('uses the refund steps of every route that cancels a booking', () => {
-    for (const route of ['app/api/bookings/[id]/cancel/route.ts', 'app/api/admin/bookings/[id]/cancel/route.ts', 'app/api/admin/bookings/[id]/route.ts']) {
-      const code = read(route);
-      expect(code).toContain(`if (daysUntilTour >= ${REFUND_STEPS.fullFromDays}) refundPercentage = 100;`);
-      expect(code).toContain(`else if (daysUntilTour >= ${REFUND_STEPS.halfFromDays}) refundPercentage = ${REFUND_STEPS.halfPercent};`);
-      expect(code).toContain('else refundPercentage = 0;');
-    }
+  it('uses the refund steps the cancellation applies', () => {
+    const now = new Date('2027-01-01T09:00:00Z');
+    const share = (date: string) => refundDue({ date, totalPrice: 100, paymentId: 'pi_1' }, now).percentage;
+    expect([share('2027-01-08'), share('2027-01-07'), share('2027-01-04'), share('2027-01-03')]).toEqual([100, REFUND_STEPS.halfPercent, 50, 0]);
+    expect(REFUND_STEPS).toEqual({ fullFromDays: 7, halfFromDays: 3, halfPercent: 50 });
   });
 
   it('uses the charges of the pricing code', () => {

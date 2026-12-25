@@ -8,6 +8,7 @@ import { Search, Calendar, Users, DollarSign, RefreshCw, Eye, Download, AlertTri
 import toast from 'react-hot-toast';
 import { useAdminTenant } from '@/contexts/AdminTenantContext';
 import PaidWithoutBooking from '@/components/admin/PaidWithoutBooking';
+import RefundsToSend, { REFUNDS_CHANGED } from '@/components/admin/RefundsToSend';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { BOOKING_STATUS, toBookingStatusCode } from '@/lib/constants/bookingStatus';
 import { toSafeCsvCell } from '@/lib/admin/csv';
@@ -393,7 +394,11 @@ const BookingsPage = () => {
       );
 
       clearBookingsCache();
+      window.dispatchEvent(new Event(REFUNDS_CHANGED));
       toast.success(`Booking status updated to ${savedStatus}`);
+      if (updatedBooking?.refundListed) {
+        toast('The guest paid. The refund is now on the list above and has to be sent by hand.', { duration: 10000 });
+      }
       // "Nothing silent": tell the admin when a notification email failed.
       if (updatedBooking?.notifications?.customer === 'failed') {
         toast.error('Status saved, but the CUSTOMER email failed to send — notify them manually.', { duration: 8000 });
@@ -536,6 +541,7 @@ const BookingsPage = () => {
         </div>
       </div>
 
+      <RefundsToSend tenantId={selectedTenantId} />
       <PaidWithoutBooking tenantId={selectedTenantId} />
 
       <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">

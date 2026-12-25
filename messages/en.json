@@ -837,7 +837,10 @@
     "email": "Email",
     "phone": "Phone",
     "country": "Country",
-    "welcomeBack": "Welcome back, {name}!"
+    "welcomeBack": "Welcome back, {name}!",
+    "cancelledRefundByTeam": "Booking cancelled. Our team will return {amount} to the payment method you used.",
+    "cancelledNoRefund": "Booking cancelled. By the cancellation rule, no refund is due.",
+    "cancelledDone": "Booking cancelled."
   },
   "contact": {
     "title": "Contact Us",

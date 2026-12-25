@@ -87,6 +87,13 @@ jest.mock('@/lib/email/emailService', () => ({
     get: (_target, name) => async () => { mockState.effects.push(`email:${String(name)}`); },
   }),
 }));
+// The cancellation step has its own tests; here it only has to be reached, or not, by the right caller.
+jest.mock('@/lib/refunds/cancelBooking', () => ({
+  cancelBookingWithRefundTask: async () => {
+    mockState.effects.push('booking:save');
+    return { paid: true, paidAmount: 120, percentage: 100, amount: 120 };
+  },
+}));
 jest.mock('@/lib/models/Tenant', () => ({
   __esModule: true,
   default: { findOne: () => mockQuery(() => null) },

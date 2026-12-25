@@ -2,6 +2,9 @@ import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/route.ts (Fixed - with correct EmailService)
 import { NextRequest, NextResponse } from 'next/server';
+import { cancelBookingWithRefundTask, listMissingRefund, withdrawRefundTask } from '@/lib/refunds/cancelBooking';
+import { providerReader, returnedAtProvider } from '@/lib/refunds/providerRefund';
+import type { RefundDue } from '@/lib/policy/refundDue';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
 import Tour from '@/lib/models/Tour';
@@ -236,8 +239,29 @@ async function PATCHHandler(
     const oldStatus = currentBooking.status;
     const statusChanged = toBookingStatusCode(String(oldStatus)) !== toBookingStatusCode(String(normalizedStatus));
 
-    currentBooking.status = normalizedStatus as any;
-    await currentBooking.save();
+    const staffContext = {
+      customerName: `${(currentBooking.user as any)?.firstName || ''} ${(currentBooking.user as any)?.lastName || ''}`.trim() || undefined,
+      customerEmail: (currentBooking.user as any)?.email,
+      tourTitle: (currentBooking.tour as any)?.title,
+    };
+    let cancellation: RefundDue | null = null;
+    let refundListed = false;
+    if (statusChanged && normalizedStatus === 'Cancelled') {
+      cancellation = await cancelBookingWithRefundTask(currentBooking, { cancelledBy: 'staff', ...staffContext });
+      if (!cancellation) return NextResponse.json({ success: false, message: 'This booking was already cancelled.' }, { status: 409 });
+      refundListed = cancellation.paid;
+    } else {
+      currentBooking.status = normalizedStatus as any;
+      await currentBooking.save();
+      if (statusChanged && (normalizedStatus === 'Refunded' || normalizedStatus === 'Partial Refunded')) {
+        // The label alone sends nothing. Unless the provider shows the money going back, it is listed.
+        if (!(await returnedAtProvider(currentBooking.paymentId, providerReader()))) {
+          refundListed = await listMissingRefund(currentBooking, normalizedStatus === 'Refunded' ? 'full' : 'part', staffContext);
+        }
+      } else if (statusChanged) {
+        await withdrawRefundTask(currentBooking._id);
+      }
+    }
 
     // Reload with lean for response
     const updatedBooking = await Booking.findOne(bookingQuery)
@@ -299,17 +323,7 @@ async function PATCHHandler(
 
       try {
         if (normalizedStatus === 'Cancelled') {
-          // Calculate potential refund for cancellation email
-          const bookingDateObj = new Date(updatedBooking.date);
-          const now = new Date();
-          const daysUntilTour = Math.ceil((bookingDateObj.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-          
-          let refundPercentage = 0;
-          if (daysUntilTour >= 7) refundPercentage = 100;
-          else if (daysUntilTour >= 3) refundPercentage = 50;
-          else refundPercentage = 0;
-
-          const refundAmount = (updatedBooking.totalPrice * refundPercentage) / 100;
+          const refundAmount = cancellation?.amount ?? 0;
 
           // Send cancellation confirmation email
           await EmailService.sendCancellationConfirmation({
@@ -319,7 +333,6 @@ async function PATCHHandler(
             bookingDate,
             bookingId,
             refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(updatedBooking.currency)}${refundAmount.toFixed(2)}` : undefined,
-            refundProcessingDays: refundAmount > 0 ? 5 : undefined,
             cancellationReason: 'Status changed to cancelled by administrator',
             baseUrl: process.env.NEXT_PUBLIC_BASE_URL || '',
             tenantBranding,
@@ -332,8 +345,12 @@ async function PATCHHandler(
             'Confirmed': '✓ Your booking has been confirmed! Get ready for an amazing experience.',
             'Pending': '⏳ Your booking is currently pending. We\'ll update you soon.',
             'Completed': '🌟 Thanks for joining us! Your booking has been marked as completed.',
-            'Refunded': '💳 Your booking has been refunded. If you have any questions, reply to this email.',
-            'Partial Refunded': '💳 A partial refund has been processed for your booking. If you have questions, reply to this email.',
+            'Refunded': refundListed
+              ? '💳 Our team is returning your payment. If you have any questions, reply to this email.'
+              : '💳 Your booking has been refunded. If you have any questions, reply to this email.',
+            'Partial Refunded': refundListed
+              ? '💳 Our team is returning part of your payment. If you have questions, reply to this email.'
+              : '💳 A partial refund has been processed for your booking. If you have questions, reply to this email.',
           };
 
           await EmailService.sendBookingStatusUpdate({
@@ -377,6 +394,8 @@ async function PATCHHandler(
           changedAt: new Date().toISOString(),
           totalPrice: `${paidCurrencySymbol(updatedBooking.currency)}${Number(updatedBooking.totalPrice || 0).toFixed(2)}`,
           paymentMethod: updatedBooking.paymentMethod,
+          refundToSend: cancellation?.paid ? `${paidCurrencySymbol(updatedBooking.currency)}${cancellation.amount.toFixed(2)}` : undefined,
+          paymentReference: updatedBooking.paymentId,
           adminDashboardLink,
           baseUrl,
           adminCcEmail: tenantBranding?.contactEmail,
@@ -409,6 +428,7 @@ async function PATCHHandler(
         name: finalUser.name || `${finalUser.firstName || ''} ${finalUser.lastName || ''}`.trim(),
       } : null,
       notifications,
+      refundListed,
     };
 
     return NextResponse.json(transformedBooking);

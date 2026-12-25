@@ -146,7 +146,6 @@ export interface CancellationData extends BaseEmailData {
   bookingDate: string;
   bookingId: string;
   refundAmount?: string;
-  refundProcessingDays?: number;
   cancellationReason?: string;
   baseUrl?: string;
 }
@@ -228,6 +227,9 @@ export interface AdminBookingStatusNotificationData {
   changedAt: string;
   totalPrice?: string;
   paymentMethod?: string;
+  /** Amount a person has to send back by hand; the mail then says so first. */
+  refundToSend?: string;
+  paymentReference?: string;
   adminDashboardLink?: string;
   baseUrl?: string;
   adminCcEmail?: string;

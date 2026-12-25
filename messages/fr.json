@@ -837,7 +837,10 @@
     "email": "Email",
     "phone": "Téléphone",
     "country": "Pays",
-    "welcomeBack": "Bienvenue à nouveau, {name}!"
+    "welcomeBack": "Bienvenue à nouveau, {name}!",
+    "cancelledRefundByTeam": "Réservation annulée. Notre équipe remboursera {amount} sur le moyen de paiement utilisé.",
+    "cancelledNoRefund": "Réservation annulée. Selon les conditions d'annulation, aucun remboursement n'est dû.",
+    "cancelledDone": "Réservation annulée."
   },
   "contact": {
     "title": "Nous Contacter",

@@ -837,7 +837,10 @@
     "email": "البريد الإلكتروني",
     "phone": "الهاتف",
     "country": "الدولة",
-    "welcomeBack": "مرحباً بعودتك، {name}!"
+    "welcomeBack": "مرحباً بعودتك، {name}!",
+    "cancelledRefundByTeam": "تم إلغاء الحجز. سيعيد فريقنا مبلغ {amount} إلى وسيلة الدفع التي استخدمتها.",
+    "cancelledNoRefund": "تم إلغاء الحجز. وفقًا لسياسة الإلغاء لا يوجد مبلغ مسترد.",
+    "cancelledDone": "تم إلغاء الحجز."
   },
   "contact": {
     "title": "اتصل بنا",

@@ -247,9 +247,10 @@ const UserBookingDetailPage = () => {
       const result = await response.json();
       
       toast.success(
-        result.refundAmount > 0 
-          ? `Booking cancelled. You'll receive a refund of $${result.refundAmount.toFixed(2)}`
-          : 'Booking cancelled successfully'
+        result.refundAmount > 0
+          ? t('user.cancelledRefundByTeam', { amount: `$${result.refundAmount.toFixed(2)}` })
+          : t(result.paid ? 'user.cancelledNoRefund' : 'user.cancelledDone'),
+        { duration: 12000 },
       );
       
       setShowCancelModal(false);

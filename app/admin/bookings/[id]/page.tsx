@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import QRCode from 'qrcode';
+import { REFUNDS_CHANGED } from '@/components/admin/RefundsToSend';
 import toast from 'react-hot-toast';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { useAdminTenant } from '@/contexts/AdminTenantContext';
@@ -484,7 +485,11 @@ const BookingDetailPage = () => {
       }
 
       setBooking(data);
+      window.dispatchEvent(new Event(REFUNDS_CHANGED));
       toast.success(`Booking status updated to ${newStatus}`);
+      if (data?.refundListed) {
+        toast('The guest paid. The refund is now on the list on the bookings page and has to be sent by hand.', { duration: 10000 });
+      }
       // "Nothing silent": surface notification email failures to the admin.
       if (data?.notifications?.customer === 'failed') {
         toast.error('Status saved, but the CUSTOMER email failed to send — notify them manually.', { duration: 8000 });

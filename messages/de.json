@@ -837,7 +837,10 @@
     "email": "E-Mail",
     "phone": "Telefon",
     "country": "Land",
-    "welcomeBack": "Willkommen zurück, {name}!"
+    "welcomeBack": "Willkommen zurück, {name}!",
+    "cancelledRefundByTeam": "Buchung storniert. Unser Team erstattet {amount} auf das Zahlungsmittel, mit dem Sie bezahlt haben.",
+    "cancelledNoRefund": "Buchung storniert. Nach den Stornierungsbedingungen ist keine Erstattung vorgesehen.",
+    "cancelledDone": "Buchung storniert."
   },
   "contact": {
     "title": "Kontakt",

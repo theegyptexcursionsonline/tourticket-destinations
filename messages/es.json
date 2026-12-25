@@ -837,7 +837,10 @@
     "email": "Correo Electrónico",
     "phone": "Teléfono",
     "country": "País",
-    "welcomeBack": "¡Bienvenido de vuelta, {name}!"
+    "welcomeBack": "¡Bienvenido de vuelta, {name}!",
+    "cancelledRefundByTeam": "Reserva cancelada. Nuestro equipo devolverá {amount} al medio de pago que utilizaste.",
+    "cancelledNoRefund": "Reserva cancelada. Según las condiciones de cancelación, no corresponde ningún reembolso.",
+    "cancelledDone": "Reserva cancelada."
   },
   "contact": {
     "title": "Contáctanos",

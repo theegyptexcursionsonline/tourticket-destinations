@@ -10,6 +10,7 @@ import { canAccessTenant, requireAdminAuth, tenantForbiddenResponse } from '@/li
 import { EmailService } from '@/lib/email/emailService';
 import Tenant from '@/lib/models/Tenant';
 import { getTenantEmailBranding } from '@/lib/tenant';
+import { cancelBookingWithRefundTask } from '@/lib/refunds/cancelBooking';
 
 // Helper to format dates consistently and avoid timezone issues
 function formatBookingDate(dateValue: Date | string | undefined): string {
@@ -73,22 +74,15 @@ async function POSTHandler(
     const user = booking.user as any;
     const tour = booking.tour as any;
 
-    // Calculate refund
-    const bookingDate = new Date(booking.date);
-    const now = new Date();
-    const daysUntilTour = Math.ceil((bookingDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    
-    let refundPercentage = 0;
-    if (daysUntilTour >= 7) refundPercentage = 100;
-    else if (daysUntilTour >= 3) refundPercentage = 50;
-    else refundPercentage = 0;
-
-    const refundAmount = (booking.totalPrice * refundPercentage) / 100;
-
-    // Update booking status
     const previousStatus = booking.status;
-    booking.status = 'Cancelled';
-    await booking.save();
+    const due = await cancelBookingWithRefundTask(booking, {
+      cancelledBy: 'staff',
+      customerName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || undefined,
+      customerEmail: user?.email,
+      tourTitle: tour?.title,
+    });
+    if (!due) return NextResponse.json({ error: 'Booking already cancelled' }, { status: 400 });
+    const { amount: refundAmount, percentage: refundPercentage } = due;
 
     // Load tenant branding for email
     const bookingTenantId = booking.tenantId || tour?.tenantId;
@@ -110,7 +104,6 @@ async function POSTHandler(
           bookingDate: formatBookingDate(booking.date),
           bookingId: (booking._id as any).toString(),
           refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
-          refundProcessingDays: refundAmount > 0 ? 5 : undefined,
           cancellationReason: reason || 'Cancelled by administrator',
           baseUrl,
           tenantBranding,
@@ -141,6 +134,8 @@ async function POSTHandler(
         changedAt: new Date().toISOString(),
         totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
         paymentMethod: booking.paymentMethod,
+        refundToSend: due.paid ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
+        paymentReference: booking.paymentId,
         baseUrl,
         adminCcEmail: tenantBranding?.contactEmail,
         tenantBranding,

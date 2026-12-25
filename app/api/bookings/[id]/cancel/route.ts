@@ -10,6 +10,7 @@ import { authenticateCustomerSession } from '@/lib/auth/customerSession';
 import { EmailService } from '@/lib/email/emailService';
 import Tenant from '@/lib/models/Tenant';
 import { getTenantEmailBranding } from '@/lib/tenant';
+import { cancelBookingWithRefundTask } from '@/lib/refunds/cancelBooking';
 
 // Helper to format dates consistently and avoid timezone issues
 function formatBookingDate(dateValue: Date | string | undefined): string {
@@ -86,21 +87,13 @@ export async function POST(
       // Body may be empty - that's fine
     }
 
-    // Calculate refund based on cancellation policy
-    const bookingDate = new Date(booking.date);
-    const now = new Date();
-    const daysUntilTour = Math.ceil((bookingDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-    let refundPercentage = 0;
-    if (daysUntilTour >= 7) refundPercentage = 100;
-    else if (daysUntilTour >= 3) refundPercentage = 50;
-    else refundPercentage = 0;
-
-    const refundAmount = (booking.totalPrice * refundPercentage) / 100;
-
-    // Update booking status
-    booking.status = 'Cancelled';
-    await booking.save();
+    const customerName = `${bookingUser.firstName || ''} ${bookingUser.lastName || ''}`.trim() || 'Valued Customer';
+    const due = await cancelBookingWithRefundTask(booking, {
+      cancelledBy: 'guest', customerName, customerEmail: bookingUser.email, tourTitle: tour?.title,
+    });
+    if (!due) return NextResponse.json({ error: 'Booking is already cancelled' }, { status: 400 });
+    const { amount: refundAmount, percentage: refundPercentage } = due;
+    const previousStatus = booking.status;
 
     // Load tenant branding for email
     const bookingTenantId = booking.tenantId || tour?.tenantId;
@@ -114,13 +107,12 @@ export async function POST(
     if (bookingUser && tour) {
       try {
         await EmailService.sendCancellationConfirmation({
-          customerName: `${bookingUser.firstName || ''} ${bookingUser.lastName || ''}`.trim() || 'Valued Customer',
+          customerName,
           customerEmail: bookingUser.email,
           tourTitle: tour.title,
           bookingDate: formatBookingDate(booking.date),
           bookingId: (booking._id as any).toString(),
           refundAmount: refundAmount > 0 ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
-          refundProcessingDays: refundAmount > 0 ? 5 : undefined,
           cancellationReason: reason || 'Cancelled by customer',
           baseUrl,
           tenantBranding,
@@ -129,6 +121,31 @@ export async function POST(
         console.error('Failed to send cancellation email:', emailError);
         // Don't fail the cancellation if email fails
       }
+      // The team hears about it too: nobody else will send the money.
+      try {
+        await EmailService.sendAdminBookingStatusUpdate({
+          bookingId: booking.bookingReference || String(booking._id),
+          tourTitle: tour.title,
+          customerName,
+          customerEmail: bookingUser.email,
+          bookingDate: formatBookingDate(booking.date),
+          bookingTime: booking.time,
+          oldStatus: String(previousStatus),
+          newStatus: 'Cancelled',
+          changedBy: 'The guest',
+          changedAt: new Date().toISOString(),
+          totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
+          paymentMethod: booking.paymentMethod,
+          refundToSend: refundAmount > 0 ? `${paidCurrencySymbol(booking.currency)}${refundAmount.toFixed(2)}` : undefined,
+          paymentReference: booking.paymentId,
+          adminDashboardLink: baseUrl ? `${baseUrl.replace(/\/$/, '')}/admin/bookings` : undefined,
+          baseUrl,
+          adminCcEmail: tenantBranding?.contactEmail,
+          tenantBranding,
+        });
+      } catch (emailError) {
+        console.error('Failed to tell the team about a cancellation:', emailError);
+      }
     }
 
     return NextResponse.json({
@@ -136,6 +153,7 @@ export async function POST(
       message: 'Booking cancelled successfully',
       refundAmount,
       refundPercentage,
+      paid: due.paid,
     });
 
   } catch (error: any) {

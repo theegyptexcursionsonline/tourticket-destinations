@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useAdminTenant } from "@/contexts/AdminTenantContext";
+import { REFUNDS_CHANGED } from "@/components/admin/RefundsToSend";
 import { APP_VERSION } from "@/lib/constants/version";
 
 // ✅ Updated navItems with Hero Settings and Tenants
@@ -74,6 +75,29 @@ const AdminSidebar = () => {
   const brandDomain = selectedTenant?.domain;
   const logoWidthClass = showLabel ? "w-36" : "w-12";
   const headerPaddingClass = showLabel ? "px-6" : "px-4";
+  const mayManageBookings = hasAnyPermission(["manageBookings"]);
+  const [refundsWaiting, setRefundsWaiting] = useState(0);
+
+  // Money that a person still has to send back shows on every admin page, not only on the list itself.
+  useEffect(() => {
+    if (!mayManageBookings) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch("/api/admin/refund-tasks?count=1", { credentials: "include", cache: "no-store" });
+        const data = await response.json();
+        if (active && response.ok && data.success) setRefundsWaiting(data.waiting);
+      } catch {
+        // The last known number stays; the bookings page reports a list that cannot be loaded.
+      }
+    };
+    void refresh();
+    window.addEventListener(REFUNDS_CHANGED, refresh);
+    return () => {
+      active = false;
+      window.removeEventListener(REFUNDS_CHANGED, refresh);
+    };
+  }, [mayManageBookings, pathname]);
   const pendingNavItem = navItems.find((item) => item.href === pendingHref);
   const isNavigating = Boolean(pendingHref && pendingHref !== pathname);
 
@@ -337,6 +361,15 @@ const AdminSidebar = () => {
                         }`}
                       >
                         {pending ? `Opening ${label}...` : label}
+                      </span>
+                    )}
+
+                    {href === "/admin/bookings" && refundsWaiting > 0 && (
+                      <span
+                        className={`rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white ${showLabel ? "ms-auto" : "absolute end-1 top-1"}`}
+                        aria-label={`${refundsWaiting} refunds to handle`}
+                      >
+                        {refundsWaiting > 99 ? "99+" : refundsWaiting}
                       </span>
                     )}
 

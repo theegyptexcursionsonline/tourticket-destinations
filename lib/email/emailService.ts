@@ -372,7 +372,9 @@ export class EmailService {
     ));
 
     const esc = (value: unknown) => this.escapeHtml(value);
-    const subject = `[${brandingData.companyName}] Booking Status Updated - ${data.bookingId}`;
+    const subject = data.refundToSend
+      ? `[${brandingData.companyName}] Refund to send by hand - ${data.bookingId}`
+      : `[${brandingData.companyName}] Booking Status Updated - ${data.bookingId}`;
     const adminDashboardLink = data.adminDashboardLink || (
       data.baseUrl ? `${data.baseUrl.replace(/\/$/, '')}/admin/bookings/${data.bookingId}` : ''
     );
@@ -440,6 +442,7 @@ export class EmailService {
                     <p style="margin:0; font-size:15px; line-height:24px; color:#4b5563;">${esc(data.changedBy || 'Admin')} changed <strong style="color:#111827;">${esc(data.tourTitle)}</strong> from ${esc(data.oldStatus)} to ${esc(data.newStatus)}.</p>
                   </td>
                 </tr>
+                ${data.refundToSend ? `<tr><td style="padding:16px 32px 0;"><div style="padding:16px 20px; border:2px solid #dc2626; border-radius:10px; font-size:14px; line-height:22px; color:#111827;"><strong>Refund to send by hand: ${esc(data.refundToSend)}</strong><br>This system does not send the money. Payment reference: ${esc(data.paymentReference || 'none, paid another way')}. Return it, then mark it as done on the bookings page.</div></td></tr>` : ''}
                 <tr>
                   <td style="padding:20px 32px 8px;">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px;">
