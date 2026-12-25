@@ -15,6 +15,9 @@ let mockLocale = 'en';
 jest.mock('@/lib/dbConnect', () => ({ __esModule: true, default: jest.fn(async () => undefined) }));
 jest.mock('@/lib/models/Tenant', () => ({ __esModule: true, default: { findOne: (...args: unknown[]) => mockFindOne(...args) } }));
 jest.mock('@/lib/mailgun', () => ({ sendEmail: (...args: unknown[]) => mockSend(...args) }));
+// The attachments carry no contact details and are slow to draw; the mails under test are the real ones.
+jest.mock('@/lib/utils/generateReceiptPdf', () => ({ generateReceiptPdf: async () => Buffer.from('pdf') }));
+jest.mock('@/lib/utils/qrcode', () => ({ generateBookingVerificationURL: (id: string) => `https://brand.example/booking/verify/${id}`, generateQRCodeBuffer: async () => Buffer.from('qr') }));
 jest.mock('next/headers', () => ({ headers: async () => new Map([['x-tenant-id', 'brand'], ['host', 'brand.example']]), cookies: async () => ({ get: () => undefined }) }));
 jest.mock('@/lib/seo/requestBaseUrl', () => ({ requestBaseUrl: async () => 'https://brand.example' }));
 jest.mock('@/contexts/TenantContext', () => ({ useTenant: () => ({ tenant: mockTenant, getLogo: () => '/l.png', getSiteName: () => 'Brand', isFeatureEnabled: () => true }) }));
@@ -35,6 +38,7 @@ jest.mock('@/components/Header', () => ({ __esModule: true, default: () => null 
 jest.mock('@/components/navigation/InternalLinkBlock', () => ({ __esModule: true, default: () => null }));
 
 import { contactFormUrl, publishedAddress, publishedContact, publishedNumber } from '@/lib/contact/publishedContact';
+import { contactCardRow } from '@/lib/contact/contactCards';
 import { whatsAppLink } from '@/lib/contact/whatsAppLink';
 import { clearTenantCache, getTenantEmailBranding, getTenantPublicConfig } from '@/lib/tenant';
 import { EmailService } from '@/lib/email/emailService';
@@ -142,6 +146,39 @@ describe('what a page receives', () => {
     expect(neither).toContain('<form');
     expect(neither).not.toContain('via phone');
     expect(neither).not.toMatch(/href="(tel|mailto):/);
+  });
+});
+
+describe('the row of contact cards', () => {
+  const cards = (contact: { email: string; phone: string }) => {
+    mockTenant = { tenantId: 'brand', contact: { ...contact, whatsapp: '' } };
+    const html = renderToStaticMarkup(<ContactClientPage />);
+    return { row: /class="(grid grid-cols-1 [^"]*gap-6 mb-20)"/.exec(html)?.[1], form: (html.match(/href="#name"/g) ?? []).length, phone: html.includes('href="tel:'), email: html.includes('href="mailto:') };
+  };
+
+  it('is left exactly as it was when the brand has a phone and an address', () => {
+    expect(cards(REAL)).toEqual({ row: 'grid grid-cols-1 md:grid-cols-3 gap-6 mb-20', form: 0, phone: true, email: true });
+  });
+
+  it.each([
+    ['phone', { email: REAL.email, phone: '' }, false, true],
+    ['address', { email: '', phone: REAL.phone }, true, false],
+  ])('puts one form card where the %s is missing and keeps three', (_, contact, phone, email) => {
+    expect(cards(contact)).toEqual({ row: 'grid grid-cols-1 md:grid-cols-3 gap-6 mb-20', form: 1, phone, email });
+  });
+
+  it('shows one form card, not two, beside the chat when both are missing, in the middle of the page', () => {
+    expect(cards({ email: '', phone: '' })).toEqual({ row: 'grid grid-cols-1 mx-auto max-w-4xl md:grid-cols-2 gap-6 mb-20', form: 1, phone: false, email: false });
+  });
+
+  it('keeps a single card in the middle too', () => {
+    expect(contactCardRow(1)).toBe('mx-auto max-w-md');
+  });
+
+  it.each(['en', 'de', 'fr', 'es', 'ru', 'ar'])('has its words in %s and promises no answering time', (locale) => {
+    const { form, send, formNote } = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'messages', `${locale}.json`), 'utf8')).contact;
+    expect([form, send, formNote].every((word) => typeof word === 'string' && word.length > 3)).toBe(true);
+    expect(formNote).not.toMatch(/\d/);
   });
 });
 

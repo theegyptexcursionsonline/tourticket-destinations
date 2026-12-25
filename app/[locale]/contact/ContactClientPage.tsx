@@ -14,6 +14,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { OFFICIAL_SOCIAL_LINKS } from '@/lib/config/socialLinks';
+import { contactCardRow } from '@/lib/contact/contactCards';
 
 // Extend Window interface for reCAPTCHA
 declare global {
@@ -143,8 +144,16 @@ export default function ContactClientPage() {
   // Tenant-specific contact info
   const contactPhone = tenant?.contact?.phone || '';
   const contactEmail = tenant?.contact?.email || '';
-  // The form below is always there; a card is shown only for a detail that reaches somebody.
-  const cardColumns = ['mx-auto max-w-md', 'md:grid-cols-2', 'md:grid-cols-3'][[contactPhone, contactEmail].filter(Boolean).length];
+  // A phone or address that reaches nobody is not shown; the form, which does reach the team, takes its place.
+  const showFormCard = !contactPhone || !contactEmail;
+  const cardRow = contactCardRow([contactPhone, contactEmail, showFormCard].filter(Boolean).length + 1);
+
+  const goToForm = (event: React.MouseEvent) => {
+    event.preventDefault();
+    const firstField = document.getElementById('name');
+    firstField?.scrollIntoView({ block: 'center' });
+    firstField?.focus({ preventScroll: true });
+  };
 
   // Track when form loads to detect bot submissions
   useEffect(() => {
@@ -284,7 +293,7 @@ export default function ContactClientPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className={`grid grid-cols-1 ${cardColumns} gap-6 mb-20`}
+            className={`grid grid-cols-1 ${cardRow} gap-6 mb-20`}
           >
             {/* Phone Card */}
             {contactPhone && (
@@ -309,6 +318,34 @@ export default function ContactClientPage() {
                     <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
                       <Clock size={14} className="text-green-500" />
                       <span className="font-medium">{t('contact.available247')}</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Contact Form Card */}
+            {showFormCard && (
+              <motion.div
+                whileHover={{ y: -8, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="relative group"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all opacity-0 group-hover:opacity-100" />
+                <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all border border-white/20 overflow-hidden">
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                  <div className="relative flex flex-col items-center text-center">
+                    <div className="p-4 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-all mb-4 group-hover:scale-110 transform">
+                      <Send size={28} className="text-white" />
+                    </div>
+                    <h3 className="font-bold text-slate-900 mb-2 text-lg">{t('contact.form')}</h3>
+                    <a href="#name" onClick={goToForm} className="text-red-600 font-bold hover:text-red-700 text-lg mb-3 hover:scale-105 transition-transform inline-block">
+                      {t('contact.send')}
+                    </a>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                      <span className="font-medium">{t('contact.formNote')}</span>
                     </div>
                   </div>
                 </div>

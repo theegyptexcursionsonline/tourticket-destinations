@@ -846,6 +846,7 @@
   "contact": {
     "form": "Contact form",
     "bookingForm": "Questions about your booking? Use our contact form",
+    "formNote": "Goes straight to our team",
     "title": "Contact Us",
     "subtitle": "We'd love to hear from you",
     "description": "Have a question about a tour? Need help with a booking? Our team is here to help.",
