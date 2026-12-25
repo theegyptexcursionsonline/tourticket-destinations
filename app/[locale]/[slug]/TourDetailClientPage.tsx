@@ -51,6 +51,7 @@ import { bookableTripPrice } from '@/lib/pricing/displayPrice';
 import { enhancementSections, hasGroupSize, hasList, hasText } from '@/lib/tours/enhancementSections';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 // Enhanced interfaces for additional tour data
 interface ItineraryItem {
@@ -1643,7 +1644,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                     )}
                   </div>
                   <div className="mt-4 text-xs text-slate-500">
-                    <p>{t('available247Response')}</p>
+                    <p>{answeringTime(locale).full}</p>
                   </div>
                 </div>
               </div>

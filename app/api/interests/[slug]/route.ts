@@ -226,7 +226,6 @@ export async function GET(
         `Expert-guided ${interestName.toLowerCase()} experiences`,
         'Small group sizes for personalized attention',
         bookingTerms('en').badge,
-        '24/7 customer support',
         'Best price guarantee'
       ],
       features: [

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CityDesign } from './design';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 export type OfferTour = {
   id: string;
@@ -413,7 +414,7 @@ export function ClosingCta({ view, design }: { view: OfferView; design: CityDesi
         <p className="relative mx-auto mt-4 max-w-xl text-white/75">
           Use code{' '}
           <span className="rounded-md bg-white/15 px-2 py-0.5 font-extrabold tracking-[0.14em] text-white">{view.code}</span>{' '}
-          at checkout{view.expiresNice ? ` before ${view.expiresNice}` : ''}. Questions? Your planner answers fast.
+          at checkout{view.expiresNice ? ` before ${view.expiresNice}` : ''}. Questions? {answeringTime('en').short}.
         </p>
         <div className="relative mt-7 flex flex-wrap items-center justify-center gap-3">
           <a href="#tours" className="rounded-full bg-white px-7 py-3 text-sm font-extrabold text-gray-900 transition hover:bg-gray-100">

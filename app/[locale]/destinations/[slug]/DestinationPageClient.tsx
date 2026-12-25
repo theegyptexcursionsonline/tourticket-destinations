@@ -287,7 +287,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
       `It varies by tour. Some tours include meals or snacks, while others don't. Each tour description clearly states what's included. Food tours naturally include multiple tastings as part of the experience.`,
     faqMeetingQ: 'How do I get to the meeting points?',
     faqMeetingA:
-      `All tour confirmations include detailed meeting point information with maps and directions. Most meeting points are at central, easy-to-reach locations with good public transport access. Our team is available 24/7 if you need assistance.`,
+      `All tour confirmations include detailed meeting point information with maps and directions. Most meeting points are at central, easy-to-reach locations with good public transport access.`,
     reviewsTitle: (destination: string) => `What Travelers Say About ${destination}`,
     reviewsSummary: (average: number, count: number) =>
       `${average.toFixed(1)}/5 from ${count} ${count === 1 ? 'review' : 'reviews'}`,
@@ -553,7 +553,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
       'Das ist von Tour zu Tour unterschiedlich. Manche Touren enthalten Mahlzeiten oder Snacks, andere nicht. In jeder Tourbeschreibung steht klar, was enthalten ist. Bei kulinarischen Touren sind mehrere Kostproben naturgemäß Teil des Erlebnisses.',
     faqMeetingQ: 'Wie komme ich zu den Treffpunkten?',
     faqMeetingA:
-      'Jede Tourbestätigung enthält ausführliche Angaben zum Treffpunkt mit Karten und Anfahrt. Die meisten Treffpunkte liegen zentral und sind mit guter Anbindung an den öffentlichen Verkehr leicht zu erreichen. Unser Team ist rund um die Uhr erreichbar, wenn Sie Hilfe brauchen.',
+      'Jede Tourbestätigung enthält ausführliche Angaben zum Treffpunkt mit Karten und Anfahrt. Die meisten Treffpunkte liegen zentral und sind mit guter Anbindung an den öffentlichen Verkehr leicht zu erreichen.',
     reviewsTitle: (destination: string) => `Was Reisende über ${destination} sagen`,
     reviewsSummary: (average: number, count: number) =>
       `${average.toFixed(1)}/5 aus ${count} ${count === 1 ? 'Bewertung' : 'Bewertungen'}`,
@@ -820,7 +820,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
       'Depende de la excursión. Algunas incluyen comidas o tentempiés y otras no. En la descripción de cada excursión se indica claramente qué está incluido. Las rutas gastronómicas incluyen, por supuesto, varias degustaciones como parte de la experiencia.',
     faqMeetingQ: '¿Cómo llego a los puntos de encuentro?',
     faqMeetingA:
-      'Todas las confirmaciones de excursión incluyen información detallada del punto de encuentro, con mapas e indicaciones. La mayoría de los puntos de encuentro están en lugares céntricos y de fácil acceso, con buena conexión de transporte público. Nuestro equipo está disponible 24 horas al día, 7 días a la semana, si necesitas ayuda.',
+      'Todas las confirmaciones de excursión incluyen información detallada del punto de encuentro, con mapas e indicaciones. La mayoría de los puntos de encuentro están en lugares céntricos y de fácil acceso, con buena conexión de transporte público.',
     reviewsTitle: (destination: string) => `Lo que dicen los viajeros sobre ${destination}`,
     reviewsSummary: (average: number, count: number) =>
       `${average.toFixed(1)}/5 de ${count} ${count === 1 ? 'opinión' : 'opiniones'}`,
@@ -955,7 +955,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
       'Это зависит от экскурсии. В некоторые входит питание или перекус, в другие — нет. В описании каждой экскурсии ясно указано, что включено. В гастрономических экскурсиях несколько дегустаций, разумеется, входят в программу.',
     faqMeetingQ: 'Как добраться до места встречи?',
     faqMeetingA:
-      'В каждом подтверждении экскурсии есть подробная информация о месте встречи с картами и схемой проезда. Большинство мест встречи находятся в центре, до них легко добраться, в том числе на общественном транспорте. Наша команда на связи круглосуточно, если вам понадобится помощь.',
+      'В каждом подтверждении экскурсии есть подробная информация о месте встречи с картами и схемой проезда. Большинство мест встречи находятся в центре, до них легко добраться, в том числе на общественном транспорте.',
     reviewsTitle: (destination: string) => `Что путешественники говорят о ${destination}`,
     reviewsSummary: (average: number, count: number) =>
       `${average.toFixed(1)}/5 — ${count} ${ruPlural(count, 'отзыв', 'отзыва', 'отзывов')}`,

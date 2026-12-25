@@ -5,6 +5,7 @@ import ContactClientPage from './ContactClientPage';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 import OrganizationSchema from '@/components/schema/OrganizationSchema';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   
   return {
     title: 'Contact Us - Get in Touch',
-    description: 'Have a question? Contact us for 24/7 support and expert travel advice.',
+    description: `Have a question? Contact us for expert travel advice. ${answeringTime('en').short}.`,
   };
 }
 
@@ -42,7 +43,7 @@ export default function ContactPage() {
   return (
     <>
       <OrganizationSchema />
-      <WebSiteSchema pageName="Contact Us - Egypt Excursions Online" pageDescription="Get in touch with Egypt Excursions Online. 24/7 support for your travel needs." pageUrl="/contact" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Contact', url: '/contact' }]} />
+      <WebSiteSchema pageName="Contact Us - Egypt Excursions Online" pageDescription={`Get in touch with Egypt Excursions Online. ${answeringTime('en').full}`} pageUrl="/contact" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Contact', url: '/contact' }]} />
       <ContactClientPage />
     </>
   );

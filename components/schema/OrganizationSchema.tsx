@@ -4,6 +4,7 @@ import { requestBaseUrl } from '@/lib/seo/requestBaseUrl';
 import { getTenantConfigCached, getTenantFromRequest } from '@/lib/tenant';
 import { serializeJsonLd } from '@/lib/security/serializeJsonLd';
 import { publishedContact } from '@/lib/contact/publishedContact';
+import { OFFICE_HOURS } from '@/lib/content/answeringTime';
 
 
 export default async function OrganizationSchema() {
@@ -67,9 +68,9 @@ export default async function OrganizationSchema() {
         paymentAccepted: 'Credit Card',
         openingHoursSpecification: {
           '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-          opens: '00:00',
-          closes: '23:59',
+          dayOfWeek: OFFICE_HOURS.days,
+          opens: OFFICE_HOURS.opens,
+          closes: OFFICE_HOURS.closes,
         },
         ...(brandSocial.length > 0 ? { sameAs: brandSocial } : {}),
         // A hardcoded 4.8 from 2,450 reviews used to be emitted here for every

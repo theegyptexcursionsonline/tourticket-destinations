@@ -11,10 +11,11 @@ import Script from 'next/script';
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useTenant } from '@/contexts/TenantContext';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { OFFICIAL_SOCIAL_LINKS } from '@/lib/config/socialLinks';
 import { contactCardRow } from '@/lib/contact/contactCards';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 // Extend Window interface for reCAPTCHA
 declare global {
@@ -28,6 +29,7 @@ declare global {
 // =================================================================
 function ModernHero() {
   const t = useTranslations();
+  const answering = answeringTime(useLocale());
   return (
     <div className="relative h-[600px] bg-gradient-to-br from-slate-950 via-slate-900 to-red-950 flex items-center justify-center text-white text-center px-4 overflow-hidden">
       {/* Background Image with Overlay */}
@@ -61,7 +63,7 @@ function ModernHero() {
         >
           <span className="px-6 py-2.5 bg-gradient-to-r from-red-600/30 to-orange-600/30 border border-red-400/40 rounded-full text-sm font-semibold backdrop-blur-md shadow-lg shadow-red-500/20">
             <span className="inline-block w-2 h-2 bg-green-400 rounded-full me-2 animate-pulse"></span>
-            {t('contact.available247')}
+            {answering.hours}
           </span>
         </motion.div>
 
@@ -103,7 +105,7 @@ function ModernHero() {
               <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
               <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
             </svg>
-            <span>{t('contact.replyIn1Hour')}</span>
+            <span>{answering.short}</span>
           </div>
           <div className="flex items-center gap-2">
             <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
@@ -131,6 +133,7 @@ function ModernHero() {
 export default function ContactClientPage() {
   const { tenant } = useTenant();
   const t = useTranslations();
+  const answering = answeringTime(useLocale());
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -317,7 +320,7 @@ export default function ContactClientPage() {
                     </a>
                     <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
                       <Clock size={14} className="text-green-500" />
-                      <span className="font-medium">{t('contact.available247')}</span>
+                      <span className="font-medium">{answering.hours}</span>
                     </div>
                   </div>
                 </div>
@@ -379,7 +382,7 @@ export default function ContactClientPage() {
                       <svg className="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z" />
                       </svg>
-                      <span className="font-medium">{t('contact.responseTime')}</span>
+                      <span className="font-medium">{answering.short}</span>
                     </div>
                   </div>
                 </div>
@@ -406,7 +409,7 @@ export default function ContactClientPage() {
                   <p className="text-green-600 font-bold text-lg mb-3">{t('contact.chatWithUs')}</p>
                   <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
                     <span className="inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="font-medium">{t('contact.instantSupport')}</span>
+                    <span className="font-medium">{answering.hours}</span>
                   </div>
                 </div>
               </div>
@@ -435,7 +438,7 @@ export default function ContactClientPage() {
                       <h2 className="text-3xl font-black text-slate-900 mb-2 bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
                         {t('contact.send')}
                       </h2>
-                      <p className="text-slate-600 font-medium">{t('contact.sentDescription')}</p>
+                      <p className="text-slate-600 font-medium">{answering.full}</p>
 
                       {/* Security badge */}
                       <div className="flex items-center gap-2 mt-3">
@@ -622,11 +625,11 @@ export default function ContactClientPage() {
                   <div className="space-y-4 text-sm">
                     <div className="flex justify-between items-center py-3 border-b border-white/10 group hover:border-red-400/30 transition-colors">
                       <span className="text-slate-400 group-hover:text-slate-300 transition-colors">{t('contact.mondayFriday')}</span>
-                      <span className="font-bold text-white">9:00 AM - 6:00 PM</span>
+                      <span dir="ltr" className="font-bold text-white">8:30 - 17:00</span>
                     </div>
                     <div className="flex justify-between items-center py-3 border-b border-white/10 group hover:border-red-400/30 transition-colors">
                       <span className="text-slate-400 group-hover:text-slate-300 transition-colors">{t('contact.saturday')}</span>
-                      <span className="font-bold text-white">10:00 AM - 4:00 PM</span>
+                      <span className="font-bold text-red-400">{t('contact.closed')}</span>
                     </div>
                     <div className="flex justify-between items-center py-3 group">
                       <span className="text-slate-400 group-hover:text-slate-300 transition-colors">{t('contact.sunday')}</span>
@@ -634,16 +637,14 @@ export default function ContactClientPage() {
                     </div>
                   </div>
 
-                  {contactPhone && (
-                    <div className="mt-6 p-4 bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-2xl border border-red-400/20 backdrop-blur-sm">
-                      <div className="flex items-start gap-2">
-                        <span className="text-lg">⚡</span>
-                        <p className="text-xs text-red-100 leading-relaxed font-medium">
-                          {t('contact.emergencySupport')}
-                        </p>
-                      </div>
+                  <div className="mt-6 p-4 bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-2xl border border-red-400/20 backdrop-blur-sm">
+                    <div className="flex items-start gap-2">
+                      <Clock size={16} className="mt-0.5 flex-shrink-0 text-red-100" aria-hidden="true" />
+                      <p className="text-xs text-red-100 leading-relaxed font-medium">
+                        {answering.full}
+                      </p>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
 
@@ -767,7 +768,7 @@ export default function ContactClientPage() {
                     {
                       icon: "⏱️",
                       question: t('contact.faqResponseTime'),
-                      answer: t('contact.faqResponseTimeAnswer'),
+                      answer: answering.full,
                       color: "from-blue-500 to-cyan-500"
                     },
                     {

@@ -135,7 +135,8 @@ describe('what a page receives', () => {
 
   it('keeps the form on the contact page and drops only the empty cards', () => {
     mockTenant = { tenantId: 'brand', contact: REAL };
-    expect(renderToStaticMarkup(<ContactClientPage />)).toContain('via phone');
+    // The emergency line by phone is gone for good: there is one answering time (answering-time.test.tsx).
+    expect(renderToStaticMarkup(<ContactClientPage />)).not.toContain('via phone');
     mockTenant = { tenantId: 'brand', contact: { email: REAL.email, phone: '', whatsapp: '' } };
     const html = renderToStaticMarkup(<ContactClientPage />);
     expect(html).toContain('<form');

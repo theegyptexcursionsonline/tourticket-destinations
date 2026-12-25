@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Rocket, Mail, Bell, Sparkles, Clock, MapPin } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
 import { Link } from '@/i18n/navigation';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 export default function ComingSoonPage() {
   const { tenant: config } = useTenant();
@@ -96,7 +97,7 @@ export default function ComingSoonPage() {
           </div>
           <div className="p-4 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
             <Bell className="w-6 h-6 mx-auto mb-2" style={{ color: primaryColor }} />
-            <p className="text-sm text-slate-300">24/7 Support</p>
+            <p className="text-sm text-slate-300">{answeringTime('en').short}</p>
           </div>
         </div>
 

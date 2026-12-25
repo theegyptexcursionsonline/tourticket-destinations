@@ -20,6 +20,7 @@ import {
 import CurrencyLanguageSwitcher from '@/components/shared/CurrencyLanguageSwitcher';
 import InternalLinkBlock from '@/components/navigation/InternalLinkBlock';
 import { OFFICIAL_SOCIAL_LINKS } from '@/lib/config/socialLinks';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 // =================================================================
 // --- FOOTER-SPECIFIC DATA ---
@@ -671,7 +672,7 @@ export default function Footer() {
                       >
                         <bdi dir="ltr">{contactPhone}</bdi>
                       </a>
-                      <span className="text-xs text-slate-500">{t('footer.support247')}</span>
+                      <span className="text-xs text-slate-500">{answeringTime(locale).hours}</span>
                     </div>
                   </li>
                 )}
@@ -687,7 +688,7 @@ export default function Footer() {
                       >
                         {contactEmail}
                       </a>
-                      <p className="text-xs text-slate-500">{t('footer.repliesWithinHour')}</p>
+                      <p className="text-xs text-slate-500">{answeringTime(locale).short}</p>
                     </div>
                   </li>
                 )}

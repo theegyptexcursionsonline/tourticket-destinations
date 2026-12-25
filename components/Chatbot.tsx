@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, User } from 'lucide-react';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 // Define the structure of a message
 interface Message {
@@ -108,7 +109,7 @@ export default function Chatbot() {
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">Live Support</h3>
-                  <p className="text-xs opacity-80">Typically replies in a few minutes</p>
+                  <p className="text-xs opacity-80">{answeringTime('en').short}</p>
                 </div>
               </div>
               <button onClick={toggleChat} className="p-1 rounded-full hover:bg-slate-700 transition-colors" aria-label="Close chat">

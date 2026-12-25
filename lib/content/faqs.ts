@@ -1,4 +1,5 @@
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 export type FaqCategory = { category: string; faqs: Array<{ question: string; answer: string }> };
 
@@ -123,11 +124,11 @@ const ENGLISH: FaqCategory[] = [
     faqs: [
       {
         question: "How can I contact customer support?",
-        answer: "You can contact our customer support team via our contact form on the 'Contact Us' page or through our live chat feature. Our team is available from 8:30 to 17:00 EET."
+        answer: "You can contact our customer support team via our contact form on the 'Contact Us' page or through our live chat feature. " + answeringTime('en').full
       },
       {
         question: "What are your customer service hours?",
-        answer: "Our customer service is available from 8:30 to 17:00 EET, Monday to Friday. We aim to respond to all inquiries within 2 working days."
+        answer: answeringTime('en').full
       },
       {
         question: "Where can I read reviews about your company?",
@@ -295,11 +296,11 @@ const GERMAN: FaqCategory[] = [
     faqs: [
       {
         question: "Wie kann ich den Kundensupport kontaktieren?",
-        answer: "Sie können unser Kundensupport-Team über unser Kontaktformular auf der Seite 'Kontakt' oder über unsere Live-Chat-Funktion erreichen. Unser Team ist von 8:30 bis 17:00 Uhr OEZ erreichbar."
+        answer: "Sie können unser Kundensupport-Team über unser Kontaktformular auf der Seite 'Kontakt' oder über unsere Live-Chat-Funktion erreichen. " + answeringTime('de').full
       },
       {
         question: "Was sind Ihre Kundenservice-Zeiten?",
-        answer: "Unser Kundenservice ist von 8:30 bis 17:00 Uhr OEZ, Montag bis Freitag, erreichbar. Wir bemühen uns, alle Anfragen innerhalb von 2 Werktagen zu beantworten."
+        answer: answeringTime('de').full
       },
       {
         question: "Wo kann ich Bewertungen über Ihr Unternehmen lesen?",

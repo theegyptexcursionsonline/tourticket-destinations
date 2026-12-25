@@ -593,7 +593,6 @@ export default async function HomePageServer() {
       tags: [
         tenantConfig?.name || 'Tours',
         'Best Prices',
-        '24/7 Support',
       ],
       animationSpeed: 5,
       tagCount: {

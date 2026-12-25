@@ -8,6 +8,7 @@ import { parseLocalDate } from '@/utils/date';
 import { useTenant } from '@/contexts/TenantContext';
 import Image from 'next/image';
 import { whatsAppLink } from '@/lib/contact/whatsAppLink';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 interface BookingDetails {
   bookingReference: string;
@@ -226,7 +227,7 @@ export default function BookingVerificationPage() {
         {/* Contact Support */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl p-8 text-white text-center">
           <h3 className="text-xl font-bold mb-2">Need Help?</h3>
-          <p className="mb-4 opacity-90">Our support team is here for you 24/7</p>
+          <p className="mb-4 opacity-90">{answeringTime('en').full}</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {contactEmail && (
               <a 

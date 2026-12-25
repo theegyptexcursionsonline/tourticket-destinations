@@ -49,6 +49,7 @@ import { AccountsUnavailableCheckoutNote } from '@/components/auth/AccountsUnava
 import { customerAccountsEnabled } from '@/lib/auth/customerAccounts';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
 import { Link } from '@/i18n/navigation';
+import { answeringTime } from '@/lib/content/answeringTime';
 
 const FormInput = ({ label, name, type = 'text', placeholder, required = true, value, onChange, disabled = false }: any) => (
   <div>
@@ -1167,11 +1168,12 @@ const handleDownloadReceipt = async () => {
 
 const TrustIndicators = () => {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 md:gap-12 py-6 sm:py-8 mt-8 sm:mt-12 border-t border-slate-200">
       <div className="flex items-center gap-2 text-sm sm:text-base text-slate-600"><Shield size={18} className="sm:w-5 sm:h-5 text-emerald-600" /><span>{t('checkout.securePayment')}</span></div>
       <div className="flex items-center gap-2 text-sm sm:text-base text-slate-600"><Smartphone size={18} className="sm:w-5 sm:h-5 text-red-600" /><span>{t('tourCard.mobileTicket')}</span></div>
-      <div className="flex items-center gap-2 text-sm sm:text-base text-slate-600"><Headphones size={18} className="sm:w-5 sm:h-5 text-slate-900" /><span>{t('tour.support247')}</span></div>
+      <div className="flex items-center gap-2 text-sm sm:text-base text-slate-600"><Headphones size={18} className="sm:w-5 sm:h-5 text-slate-900" /><span>{answeringTime(locale).short}</span></div>
     </div>
   );
 };
