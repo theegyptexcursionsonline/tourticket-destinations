@@ -33,7 +33,8 @@ export async function GET(
   request: NextRequest,
   { params }: RouteParams
 ) {
-  const auth = await requireAdminAuth(request);
+  // The whole record (contacts, payment set-up, mail settings) belongs to the brand settings page.
+  const auth = await requireAdminAuth(request, { permissions: ['manageTenants'] });
   if (auth instanceof NextResponse) return auth;
   try {
     await dbConnect();

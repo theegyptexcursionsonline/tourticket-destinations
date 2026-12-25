@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (typeof password !== 'string') return invalidCredentialsResponse();
+
     const identifier = String(email || username).toLowerCase().trim();
 
     const envUsername = process.env.ADMIN_USERNAME?.toLowerCase();
@@ -130,10 +132,9 @@ export async function POST(request: NextRequest) {
 
     if (!user.isActive) {
       await recordLoginAudit(request.headers, identifier, 'inactive');
-      return NextResponse.json(
-        { success: false, error: 'This admin account has been deactivated.' },
-        { status: 403 },
-      );
+      // Said to nobody: it would tell a stranger which staff accounts exist.
+      await bcrypt.compare(password, '$2b$10$C6UzMDM.H6dfI/f/IKcEe.3u5W4WcXHfsvhQ4FZ9DqI7I7M.JxH1K');
+      return invalidCredentialsResponse();
     }
 
     if (!user.password) {

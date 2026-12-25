@@ -160,7 +160,7 @@ const sanitizeGeneratedBucket = (
 async function POSTHandler(request: NextRequest) {
   // Authenticate before parsing or touching content. Model-specific permission
   // checks happen after the validated model type is known below.
-  const auth = await requireAdminAuth(request);
+  const auth = await requireAdminAuth(request, { permissions: ['manageTours', 'manageContent'], requireAll: false });
   if (auth instanceof NextResponse) return auth;
 
   const body = (await request.json().catch(() => null)) as {

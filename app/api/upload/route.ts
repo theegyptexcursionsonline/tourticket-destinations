@@ -24,7 +24,7 @@ function bufferToStream(buffer: Buffer): Readable {
 
 async function POSTHandler(request: NextRequest) {
   // Only authenticated admins can upload files
-  const auth = await requireAdminAuth(request);
+  const auth = await requireAdminAuth(request, { permissions: ['manageContent', 'manageTours'], requireAll: false });
   if (auth instanceof NextResponse) return auth;
   try {
     const formData = await request.formData();
