@@ -46,6 +46,7 @@ import { CATALOGUE_CURRENCY, CATALOGUE_CURRENCY_SYMBOL, formatChargedAmount } fr
 import { shouldRedirectEmptyCheckout } from '@/lib/checkout/cartReadiness';
 import { AccountsUnavailableCheckoutNote } from '@/components/auth/AccountsUnavailableNotice';
 import { customerAccountsEnabled } from '@/lib/auth/customerAccounts';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 const FormInput = ({ label, name, type = 'text', placeholder, required = true, value, onChange, disabled = false }: any) => (
   <div>
@@ -275,6 +276,7 @@ const SummaryItem: React.FC<{ item: CartItem }> = ({ item }) => {
 };
 
 const BookingSummary = ({ pricing, promoCode, setPromoCode, applyPromoCode, isProcessing, isApplyingCoupon, couponMessage, showPaymentLauncher }: any) => {
+  const locale = useLocale();
   const { formatPrice } = useSettings();
   const { cart } = useCart();
   const t = useTranslations();
@@ -306,6 +308,7 @@ const BookingSummary = ({ pricing, promoCode, setPromoCode, applyPromoCode, isPr
         </div>
         <ChargedAmount total={pricing.total} className="mt-1 text-end text-xs font-semibold text-slate-600" />
       </div>
+      <p data-testid="checkout-refund-rule" className="mt-3 text-xs sm:text-sm text-slate-600">{bookingTerms(locale).rule}</p>
 
       <div className="mt-4">
         <label className="block text-sm font-medium text-slate-700 mb-2 sm:hidden">{t('checkout.promoCode')}</label>
@@ -1086,6 +1089,7 @@ const handleDownloadReceipt = async () => {
                   <span className="text-base font-bold text-slate-900">{t('checkout.total')}</span>
                   <span className="text-2xl font-black text-slate-900">{formatPrice(pricing.total)}</span>
                 </div>
+                <p data-testid="confirmation-refund-rule" className="pt-2 text-sm text-slate-600">{bookingTerms(locale).rule}</p>
               </div>
             </div>
 

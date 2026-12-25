@@ -40,6 +40,7 @@ import { optionSubtotal } from '@/lib/bookings/optionSubtotal';
 import { displayGuestPrices, guestPricedSubtotal, resolveCatalogueGuestPrices } from '@/lib/revenue/guestPrices';
 import { groupAvailableAddOns } from '@/lib/bookings/addOnAvailability';
 import { capacityAvailability, isUnitPricedType, unitCount, unitNounKey, effectiveUnitSize } from '@/lib/bookings/unitPricing';
+import { bookingTerms, withoutFeePromises } from '@/lib/policy/bookingTerms';
 
 // Enhanced Types with database compatibility
 interface Tour {
@@ -1700,12 +1701,12 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
       discountPercent: tour.discountPercent,
       originalPrice: tour.originalPrice,
       maxGroupSize: tour.maxGroupSize || 15,
-      highlights: tour.highlights || [],
-      includes: tour.includes || [],
-      whatsIncluded: tour.whatsIncluded || [],
+      highlights: withoutFeePromises(tour.highlights),
+      includes: withoutFeePromises(tour.includes),
+      whatsIncluded: withoutFeePromises(tour.whatsIncluded),
       bookingOptions: tour.bookingOptions || [],
       tags: tour.tags || [],
-      cancellationPolicy: tour.cancellationPolicy || 'Free cancellation up to 24 hours in advance',
+      cancellationPolicy: bookingTerms(locale).rule,
       operatedBy: tour.operatedBy || 'Tour Operator',
       meetingPoint: tour.meetingPoint || 'Central meeting point',
       languages: tour.languages || ['English'],
@@ -1822,8 +1823,8 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
               optionId,
               optionSlots,
             ),
-            highlights: option.highlights || tourDisplayData?.highlights?.slice(0, 3) || ['Expert guide included', 'Small group experience', 'Photo opportunities'],
-            included: option.included || tourDisplayData?.includes?.slice(0, 3) || ['Professional guide', 'Entry tickets', 'Group photos'],
+            highlights: (option.highlights && withoutFeePromises(option.highlights)) || tourDisplayData?.highlights?.slice(0, 3) || ['Expert guide included', 'Small group experience', 'Photo opportunities'],
+            included: (option.included && withoutFeePromises(option.included)) || tourDisplayData?.includes?.slice(0, 3) || ['Professional guide', 'Entry tickets', 'Group photos'],
             groupSize: option.groupSize || `Max ${tourDisplayData?.maxGroupSize || 15} people`,
             // Only a difficulty the operator chose; none is not "Easy".
             difficulty: option.difficulty || undefined,
@@ -3013,6 +3014,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                   <span>{t('booking.total')}</span>
                   <span className="text-red-600">{formatPrice(total)}</span>
                 </div>
+                <p data-testid="booking-fee-note" className="text-sm text-gray-600">{bookingTerms(locale).feeNote}</p>
               </div>
             </div>
 
@@ -3027,6 +3029,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                 <span className="text-sm font-medium text-red-800">{t('tour.freeCancellationShort')}</span>
               </div>
             </div>
+            <p data-testid="booking-refund-rule" className="text-sm text-gray-600">{bookingTerms(locale).rule}</p>
           </motion.div>
         );
 

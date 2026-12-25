@@ -16,6 +16,7 @@ import {
   getTenantPublicConfig,
 } from '@/lib/tenant';
 import { localizeTour } from '@/lib/translation/getLocalizedField';
+import { withRealTerms } from '@/lib/policy/bookingTerms';
 import {
   localizeAndDedupeTours,
   selectLocalizedTourCandidate,
@@ -185,7 +186,7 @@ export default async function TourDetailPage({ params }: PageProps) {
       getStopSaleDatesForTour(tourIdString, tenantId, 6),
     ]);
 
-    const localizedTour = localizeTour(tour as any, locale) as any;
+    const localizedTour = withRealTerms(localizeTour(tour as any, locale) as any, locale);
     const localizedRelated = localizeAndDedupeTours(relatedTours as any[], locale) as any;
 
     return (

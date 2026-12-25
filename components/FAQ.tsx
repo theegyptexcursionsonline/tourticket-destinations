@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { isRTL } from '@/i18n/config';
 import type { IFAQContent, IFAQItem } from '@/lib/models/Tenant';
+import { bookingTerms, correctedFaq } from '@/lib/policy/bookingTerms';
 
 // Props interface for server-side content injection
 export interface FAQProps {
@@ -52,7 +53,7 @@ const FALLBACK_FAQS: Record<string, FAQItem[]> = {
         },
         {
             question: 'How do I cancel or reschedule?',
-            answer: 'Free cancellation is available up to 24 hours before your trip for a full refund. To reschedule or cancel, contact us via WhatsApp, email, or through your booking confirmation link.'
+            answer: bookingTerms('en').changeAnswer.replace('Yes. ', '')
         },
         {
             question: 'Is snorkeling equipment included?',
@@ -62,7 +63,7 @@ const FALLBACK_FAQS: Record<string, FAQItem[]> = {
     'default': [
         {
             question: 'Can I reschedule or cancel my tickets?',
-            answer: 'Yes, in most cases you can reschedule or cancel your tickets up to 24 hours in advance. Please check the specific conditions for your chosen tour or attraction on its product page. Some special events may have different policies.'
+            answer: bookingTerms('en').changeAnswer
         },
         {
             question: 'How long are open tickets valid?',
@@ -86,7 +87,7 @@ const FALLBACK_FAQS: Record<string, FAQItem[]> = {
         },
         {
             question: 'Are there any hidden fees?',
-            answer: 'The price you see on the product page is the final price. It includes all taxes and fees unless otherwise stated. We believe in transparent pricing, so you won\'t be surprised by any extra charges at checkout.'
+            answer: bookingTerms('en').feesAnswer
         },
         {
             question: 'Can I pay with a different currency?',
@@ -139,7 +140,7 @@ const FALLBACK_FAQS_AR: Record<string, FAQItem[]> = {
         },
         {
             question: 'كيف يمكنني الإلغاء أو إعادة الجدولة؟',
-            answer: 'يتوفر الإلغاء المجاني غالبًا حتى 24 ساعة قبل الرحلة. يمكن الإلغاء أو التعديل عبر واتساب أو البريد أو رابط تأكيد الحجز.'
+            answer: bookingTerms('ar').changeAnswer.replace('نعم. ', '')
         },
         {
             question: 'هل معدات السنوركل مشمولة؟',
@@ -149,7 +150,7 @@ const FALLBACK_FAQS_AR: Record<string, FAQItem[]> = {
     'default': [
         {
             question: 'هل يمكنني تعديل أو إلغاء التذاكر؟',
-            answer: 'نعم، في أغلب الحالات يمكنك التعديل أو الإلغاء حتى 24 ساعة قبل الموعد. راجع شروط المنتج المحدد لأن بعض الفعاليات لها سياسات مختلفة.'
+            answer: bookingTerms('ar').changeAnswer
         },
         {
             question: 'كم مدة صلاحية التذاكر المفتوحة؟',
@@ -173,7 +174,7 @@ const FALLBACK_FAQS_AR: Record<string, FAQItem[]> = {
         },
         {
             question: 'هل هناك رسوم مخفية؟',
-            answer: 'لا، السعر الظاهر هو النهائي ما لم يُذكر خلاف ذلك بوضوح في صفحة المنتج.'
+            answer: bookingTerms('ar').feesAnswer
         },
         {
             question: 'هل يمكن الدفع بعملة مختلفة؟',
@@ -232,7 +233,7 @@ export default function FAQ({ content: dbContent }: FAQProps) {
     // Use DB content if available, otherwise fall back to hardcoded content
     const localeFallback = rtl ? FALLBACK_FAQS_AR : FALLBACK_FAQS;
     const fallbackFaqs = localeFallback[tenantId] || localeFallback['default'];
-    const faqData = dbContent?.faqs?.length ? dbContent.faqs : fallbackFaqs;
+    const faqData = dbContent?.faqs?.length ? dbContent.faqs.map(correctedFaq) : fallbackFaqs;
     const title = dbContent?.title || t('faqTitle');
     const ctaText = dbContent?.ctaText || t('viewAllFaqs');
     const ctaLink = dbContent?.ctaLink || '/faqs';

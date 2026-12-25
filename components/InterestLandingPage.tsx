@@ -16,6 +16,7 @@ import RelatedInterests from './RelatedInterests';
 import PopularInterestsGrid from './PopularInterestsGrid';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { firstRealPrice } from '@/lib/pricing/effectivePrice';
+import { withoutFeePromises } from '@/lib/policy/bookingTerms';
 
 interface InterestData {
   name: string;
@@ -105,10 +106,10 @@ const TourCard = ({ tour, index }: { tour: Tour; index: number }) => {
             </div>
           )}
 
-          {tour.highlights && tour.highlights.length > 0 && (
+          {withoutFeePromises(tour.highlights).length > 0 && (
             <div className="mb-3">
               <div className="flex flex-wrap gap-1">
-                {tour.highlights.slice(0, 2).map((highlight, i) => (
+                {withoutFeePromises(tour.highlights).slice(0, 2).map((highlight, i) => (
                   <span 
                     key={i}
                     className="px-2 py-1 bg-green-50 text-green-700 rounded text-xs"

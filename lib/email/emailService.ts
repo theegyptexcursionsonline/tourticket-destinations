@@ -20,6 +20,7 @@ import type {
   EmailTemplate,
   TenantEmailBranding
 } from './type';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 export class EmailService {
   // Default subjects - {{companyName}} will be replaced with tenant name
@@ -88,6 +89,8 @@ export class EmailService {
       const brandingData = this.getBrandingTemplateData(branding);
       const templateData = {
         year: new Date().getFullYear(),
+        // The mails are written in English.
+        refundRule: bookingTerms('en').rule,
         ...brandingData,
         ...data,
       };

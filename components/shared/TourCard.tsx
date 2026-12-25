@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import { toDateOnlyString } from '@/utils/date';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { isRealPrice } from '@/lib/pricing/effectivePrice';
+import { withoutFeePromises } from '@/lib/policy/bookingTerms';
 
 // Offer badge data interface
 export interface OfferBadgeData {
@@ -59,6 +60,7 @@ const TourCard: React.FC<TourCardProps> = ({
 }) => {
   const { formatPrice } = useSettings();
   const t = useTranslations();
+  const highlights = withoutFeePromises(tour.highlights);
   const locale = useLocale();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const { addToCart } = useCart();
@@ -345,10 +347,10 @@ const TourCard: React.FC<TourCardProps> = ({
             </div>
             
             {/* Highlights */}
-            {tour.highlights && tour.highlights.length > 0 && (
+            {highlights.length > 0 && (
               <div className="mb-4">
                 <div className="flex flex-wrap gap-2">
-                  {tour.highlights.slice(0, 3).map((highlight, i) => (
+                  {highlights.slice(0, 3).map((highlight, i) => (
                     <span 
                       key={i}
                       className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium"
@@ -356,9 +358,9 @@ const TourCard: React.FC<TourCardProps> = ({
                       {highlight.length > 25 ? highlight.substring(0, 25) + '...' : highlight}
                     </span>
                   ))}
-                  {tour.highlights.length > 3 && (
+                  {highlights.length > 3 && (
                     <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium">
-                      +{tour.highlights.length - 3} {t('tourCard.more')}
+                      +{highlights.length - 3} {t('tourCard.more')}
                     </span>
                   )}
                 </div>

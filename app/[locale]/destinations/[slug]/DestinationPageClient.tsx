@@ -38,6 +38,7 @@ import { buildContentBreadcrumbs } from '@/lib/content/breadcrumbs';
 import ContentBreadcrumbs from '@/components/navigation/ContentBreadcrumbs';
 import { contentPath } from '@/lib/content/contentUrl';
 import ListingPrice from '@/components/pricing/ListingPrice';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 const DESTINATION_HERO_FALLBACK_IMAGE = '/hero2.jpg';
 
@@ -279,8 +280,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       `While we recommend booking in advance for popular tours, many experiences can be booked last minute subject to availability. However, skip-the-line tours and special experiences often sell out, so early booking is advisable.`,
     faqCancelQ: 'What is your cancellation policy?',
-    faqCancelA:
-      `Most tours offer free cancellation up to 24 hours before the start time for a full refund. Some special events may have different policies. Please check the specific tour details for exact cancellation terms.`,
+    faqCancelA: bookingTerms('en').rule,
     faqMealsQ: 'Are meals included in the tours?',
     faqMealsA:
       `It varies by tour. Some tours include meals or snacks, while others don't. Each tour description clearly states what's included. Food tours naturally include multiple tastings as part of the experience.`,
@@ -413,8 +413,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       `يمكن حجز كثير من الجولات في آخر لحظة حسب التوفر، لكن الجولات الأكثر طلبًا قد تنفد بسرعة لذلك يُفضّل الحجز المبكر.`,
     faqCancelQ: 'ما سياسة الإلغاء لديكم؟',
-    faqCancelA:
-      `معظم الجولات تتيح إلغاءً مجانيًا حتى 24 ساعة قبل وقت البدء لاسترداد كامل المبلغ. راجع تفاصيل كل جولة للسياسة الدقيقة.`,
+    faqCancelA: bookingTerms('ar').rule,
     faqMealsQ: 'هل الوجبات مشمولة في الجولات؟',
     faqMealsA:
       `يعتمد ذلك على نوع الجولة. بعض الجولات تشمل وجبات أو وجبات خفيفة، بينما أخرى لا تشمل. التفاصيل موضحة في كل جولة.`,
@@ -547,8 +546,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       'Für beliebte Touren empfehlen wir eine Buchung im Voraus, viele Erlebnisse lassen sich je nach Verfügbarkeit aber auch kurzfristig buchen. Touren ohne Warteschlange und besondere Erlebnisse sind jedoch oft ausverkauft, eine frühe Buchung ist daher ratsam.',
     faqCancelQ: 'Wie lauten Ihre Stornierungsbedingungen?',
-    faqCancelA:
-      'Die meisten Touren lassen sich bis 24 Stunden vor Beginn kostenlos stornieren, mit vollständiger Rückerstattung. Für einzelne besondere Veranstaltungen können andere Bedingungen gelten. Die genauen Stornierungsbedingungen finden Sie in den Details der jeweiligen Tour.',
+    faqCancelA: bookingTerms('de').rule,
     faqMealsQ: 'Sind Mahlzeiten in den Touren enthalten?',
     faqMealsA:
       'Das ist von Tour zu Tour unterschiedlich. Manche Touren enthalten Mahlzeiten oder Snacks, andere nicht. In jeder Tourbeschreibung steht klar, was enthalten ist. Bei kulinarischen Touren sind mehrere Kostproben naturgemäß Teil des Erlebnisses.',
@@ -681,8 +679,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       `Nous conseillons de réserver à l'avance pour les excursions très demandées, mais beaucoup d'expériences restent réservables à la dernière minute, selon les disponibilités. Les visites coupe-file et les expériences spéciales partent toutefois vite : mieux vaut réserver tôt.`,
     faqCancelQ: "Quelle est votre politique d'annulation ?",
-    faqCancelA:
-      `La plupart des excursions sont annulables gratuitement jusqu'à 24 heures avant le départ, avec remboursement intégral. Certains événements spéciaux peuvent suivre d'autres conditions. Consultez la fiche de l'excursion concernée pour connaître les conditions d'annulation exactes.`,
+    faqCancelA: bookingTerms('fr').rule,
     faqMealsQ: 'Les repas sont-ils inclus dans les excursions ?',
     faqMealsA:
       `Cela dépend de l'excursion. Certaines incluent des repas ou des collations, d'autres non. Chaque description indique clairement ce qui est compris. Les excursions gastronomiques comprennent naturellement plusieurs dégustations dans le cadre de l'expérience.`,
@@ -816,8 +813,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       'Para las excursiones más populares recomendamos reservar con antelación, aunque muchas experiencias pueden reservarse a última hora según la disponibilidad. Las visitas sin colas y las experiencias especiales suelen agotarse, así que conviene reservar pronto.',
     faqCancelQ: '¿Cuál es vuestra política de cancelación?',
-    faqCancelA:
-      'La mayoría de las excursiones permiten la cancelación gratuita hasta 24 horas antes de la hora de inicio, con reembolso completo. Algunos eventos especiales pueden tener condiciones distintas. Consulta los detalles de cada excursión para conocer las condiciones exactas de cancelación.',
+    faqCancelA: bookingTerms('es').rule,
     faqMealsQ: '¿Las comidas están incluidas en las excursiones?',
     faqMealsA:
       'Depende de la excursión. Algunas incluyen comidas o tentempiés y otras no. En la descripción de cada excursión se indica claramente qué está incluido. Las rutas gastronómicas incluyen, por supuesto, varias degustaciones como parte de la experiencia.',
@@ -952,8 +948,7 @@ const destinationPageCopy: Record<'en' | 'ar' | 'de' | 'fr' | 'es' | 'ru', Desti
     faqLastMinuteA:
       'Популярные экскурсии мы советуем бронировать заранее, но многие впечатления можно забронировать и в последний момент, при наличии мест. Экскурсии без очереди и особые программы часто распродаются, поэтому раннее бронирование предпочтительнее.',
     faqCancelQ: 'Какие у вас условия отмены?',
-    faqCancelA:
-      'Большинство экскурсий можно бесплатно отменить не позднее чем за 24 часа до начала и получить полный возврат. Для отдельных особых мероприятий условия могут отличаться. Точные условия отмены смотрите в описании конкретной экскурсии.',
+    faqCancelA: bookingTerms('ru').rule,
     faqMealsQ: 'Входит ли питание в экскурсии?',
     faqMealsA:
       'Это зависит от экскурсии. В некоторые входит питание или перекус, в другие — нет. В описании каждой экскурсии ясно указано, что включено. В гастрономических экскурсиях несколько дегустаций, разумеется, входят в программу.',

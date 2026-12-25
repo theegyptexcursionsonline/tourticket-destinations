@@ -5,7 +5,7 @@ import { useRouter } from '@/i18n/navigation';
 import { useParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowLeft,
   Calendar,
@@ -31,6 +31,7 @@ import QRCode from 'qrcode';
 import { isUnitPricedType } from '@/lib/bookings/unitPricing';
 import { guestPricedSubtotal, guestPricesFromBase } from '@/lib/revenue/guestPrices';
 import { storedAddOnUnits } from '@/lib/checkout/addOnPricing';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 interface BookingUser {
   _id: string;
@@ -142,6 +143,7 @@ const formatDisplayDate = (dateString: string | Date | undefined): string => {
 };
 
 const UserBookingDetailPage = () => {
+  const locale = useLocale();
   const { tenant } = useTenant();
   const t = useTranslations();
   const [booking, setBooking] = useState<BookingDetails | null>(null);
@@ -839,7 +841,7 @@ const UserBookingDetailPage = () => {
                 </li>
                 <li className="flex items-start">
                   <span className="me-2">•</span>
-                  <span>Free cancellation up to 24 hours before the tour starts</span>
+                  <span>{bookingTerms(locale).rule}</span>
                 </li>
               </ul>
             </div>
@@ -867,6 +869,7 @@ const UserBookingDetailPage = () => {
             <p className="text-slate-600 mb-4">
               Are you sure you want to cancel this booking? This action cannot be undone.
             </p>
+            <p className="text-sm text-slate-600 mb-4">{bookingTerms(locale).rule}</p>
             
             <div className="mb-4">
               <label className="block text-sm font-medium text-slate-700 mb-2">

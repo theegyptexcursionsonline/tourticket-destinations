@@ -50,6 +50,7 @@ import { effectiveTourPrice } from '@/lib/pricing/effectivePrice';
 import { bookableTripPrice } from '@/lib/pricing/displayPrice';
 import { enhancementSections, hasGroupSize, hasList, hasText } from '@/lib/tours/enhancementSections';
 import ListingPrice from '@/components/pricing/ListingPrice';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 // Enhanced interfaces for additional tour data
 interface ItineraryItem {
@@ -1061,7 +1062,7 @@ const OverviewSection = ({ tour, sectionRef }: { tour: Tour, sectionRef: React.R
       <div className="bg-slate-50 p-5 rounded-lg text-center border border-slate-100">
         <Calendar className="w-8 h-8 text-red-600 mx-auto mb-2" />
         <h3 className="font-semibold text-slate-900">{t('freeCancellation')}</h3>
-        <p className="text-sm text-slate-600">{tour.cancellationPolicy || t('upTo24Hours')}</p>
+        <p className="text-sm text-slate-600">{t('upTo24Hours')}</p>
       </div>
       <div className="bg-slate-50 p-5 rounded-lg text-center border border-slate-100">
         <Users className="w-8 h-8 text-red-600 mx-auto mb-2" />
@@ -1383,6 +1384,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                     align="right"
                   />
                 </div>
+                <p data-testid="headline-fee-note" className="mt-2 text-sm text-slate-600 lg:hidden">{bookingTerms(locale).feeNote}</p>
               </div>
 
               <TabNavigation
@@ -1561,6 +1563,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                       <Calendar size={20} />
                       <span>{t('selectDateTime')}</span>
                     </button>
+                    <p data-testid="trip-fee-note" className="mt-3 text-center text-sm text-slate-600">{bookingTerms(locale).feeNote}</p>
 
                   </div>
 

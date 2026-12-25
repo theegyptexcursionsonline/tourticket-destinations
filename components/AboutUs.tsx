@@ -6,6 +6,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import type { IAboutUsContent } from '@/lib/models/Tenant';
 import { useLocale } from 'next-intl';
 import { isRTL } from '@/i18n/config';
+import { bookingTerms, correctedSellingPoint } from '@/lib/policy/bookingTerms';
 
 // Props interface for server-side content injection
 export interface AboutUsProps {
@@ -30,7 +31,7 @@ const FALLBACK_CONTENT: Record<string, {
       { icon: 'anchor', text: 'Modern speedboat fleet maintained to highest standards' },
       { icon: 'shield', text: 'Licensed & insured with experienced captains' },
       { icon: 'users', text: 'Small groups for personalized experiences' },
-      { icon: 'clock', text: 'Free cancellation up to 24 hours before' },
+      { icon: 'clock', text: bookingTerms('en').badge },
     ],
     image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800',
     imageAlt: 'Speedboat on crystal clear Red Sea waters',
@@ -45,7 +46,7 @@ const FALLBACK_CONTENT: Record<string, {
       { icon: 'award', text: 'Official partner of top museums & attractions' },
       { icon: 'dollar', text: 'Best price guaranteed & simple booking process' },
       { icon: 'smartphone', text: 'No printer needed! Show your tickets on your smartphone' },
-      { icon: 'calendar', text: 'Cancel for free up to 8 hours in advance' },
+      { icon: 'calendar', text: bookingTerms('en').badge },
     ],
     image: '/about.png',
     imageAlt: 'A scenic view of a popular travel destination',
@@ -78,7 +79,7 @@ export default function WhyBookWithUs({ content: dbContent }: AboutUsProps) {
   const content = dbContent ? {
     title: dbContent.title,
     subtitle: dbContent.subtitle,
-    features: dbContent.features,
+    features: dbContent.features?.map((feature) => ({ ...feature, text: correctedSellingPoint(feature.text) })),
     image: dbContent.image,
     imageAlt: dbContent.imageAlt,
     ctaText: dbContent.ctaText,

@@ -1,3 +1,5 @@
+import { bookingTerms } from '@/lib/policy/bookingTerms';
+
 export type FaqCategory = { category: string; faqs: Array<{ question: string; answer: string }> };
 
 const ENGLISH: FaqCategory[] = [
@@ -51,11 +53,11 @@ const ENGLISH: FaqCategory[] = [
     faqs: [
       {
         question: "Are tickets refundable?",
-        answer: "Refund policies vary by tour. Most of our tickets are fully refundable if canceled within the free cancellation window. The specific refund details are listed on each product page and in your booking confirmation."
+        answer: bookingTerms('en').rule
       },
       {
         question: "Can I cancel or reschedule my tickets?",
-        answer: "Yes, you can cancel most tickets for free up to 8 hours before the scheduled activity time. To reschedule, you'll need to cancel your original booking and make a new one. Please check the specific policy for your chosen activity."
+        answer: bookingTerms('en').changeAnswer
       },
       {
         question: "Is my payment secure?",
@@ -67,7 +69,7 @@ const ENGLISH: FaqCategory[] = [
       },
       {
         question: "Are there any hidden fees?",
-        answer: "The price you see on the product page is the final price. It includes all taxes and fees unless otherwise stated. We believe in transparent pricing, so you won't be surprised by any extra charges at checkout."
+        answer: bookingTerms('en').feesAnswer
       },
       {
         question: "I have a discount code. How do I use it?",
@@ -223,11 +225,11 @@ const GERMAN: FaqCategory[] = [
     faqs: [
       {
         question: "Sind Tickets erstattungsfähig?",
-        answer: "Die Erstattungsrichtlinien variieren je nach Tour. Die meisten unserer Tickets sind vollständig erstattungsfähig, wenn sie innerhalb des kostenlosen Stornierungszeitraums storniert werden. Die spezifischen Erstattungsdetails sind auf jeder Produktseite und in Ihrer Buchungsbestätigung aufgeführt."
+        answer: bookingTerms('de').rule
       },
       {
         question: "Kann ich meine Tickets stornieren oder umbuchen?",
-        answer: "Ja, Sie können die meisten Tickets bis zu 8 Stunden vor der geplanten Aktivitätszeit kostenlos stornieren. Für eine Umbuchung müssen Sie Ihre ursprüngliche Buchung stornieren und eine neue vornehmen. Bitte überprüfen Sie die spezifische Richtlinie für Ihre gewählte Aktivität."
+        answer: bookingTerms('de').changeAnswer
       },
       {
         question: "Ist meine Zahlung sicher?",
@@ -239,7 +241,7 @@ const GERMAN: FaqCategory[] = [
       },
       {
         question: "Gibt es versteckte Gebühren?",
-        answer: "Der auf der Produktseite angezeigte Preis ist der Endpreis. Er beinhaltet alle Steuern und Gebühren, sofern nicht anders angegeben. Wir setzen auf transparente Preisgestaltung, sodass Sie beim Checkout nicht von zusätzlichen Kosten überrascht werden."
+        answer: bookingTerms('de').feesAnswer
       },
       {
         question: "Ich habe einen Rabattcode. Wie verwende ich ihn?",

@@ -9,6 +9,7 @@ import Review from '@/lib/models/Review';
 import User from '@/lib/models/user';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -224,7 +225,7 @@ export async function GET(
       highlights: [
         `Expert-guided ${interestName.toLowerCase()} experiences`,
         'Small group sizes for personalized attention',
-        'Flexible cancellation policies',
+        bookingTerms('en').badge,
         '24/7 customer support',
         'Best price guarantee'
       ],

@@ -100,7 +100,8 @@ export default async function TourSchema({ tour, reviews = [] }: Props) {
                   '@type': 'PriceSpecification',
                   price: tour.discountPrice.toString(),
                   priceCurrency: 'USD',
-                  valueAddedTaxIncluded: true,
+                  // Taxes are added at checkout, on top of this price.
+                  valueAddedTaxIncluded: false,
                 },
               }
             : {}),

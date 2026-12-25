@@ -13,6 +13,7 @@ import { parseLocalDate } from '@/utils/date';
 import { useLocale } from 'next-intl';
 import { isRTL } from '@/i18n/config';
 import { lineAddOnQuantity, lineGuestBreakdown, lineTotal } from '@/lib/checkout/lineTotals';
+import { bookingTerms } from '@/lib/policy/bookingTerms';
 
 const CartSidebar: FC = () => {
     const t = useTranslations();
@@ -249,6 +250,7 @@ const CartSidebar: FC = () => {
                                         <span className="text-lg font-semibold">{t('price.total')}</span>
                                         <span className="text-2xl font-bold text-red-600">{formatPrice(cartTotal)}</span>
                                     </div>
+                                    <p data-testid="basket-fee-note" className="text-sm text-slate-600">{bookingTerms(locale).feeNote}</p>
                                 </div>
 
                                 {/* Checkout Button */}
