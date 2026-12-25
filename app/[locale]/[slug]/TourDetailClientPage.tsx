@@ -1570,19 +1570,19 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                   <div className="mt-6 pt-6 border-t border-slate-200">
                     <div className="grid grid-cols-2 gap-4 text-sm text-slate-500">
                       <div className="flex items-center gap-2">
-                        <CheckCircle size={16} className="text-green-600" />
+                        <CheckCircle size={16} className="flex-shrink-0 text-green-600" />
                         <span>{t('freeCancellationShort')}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Smartphone size={16} className="text-blue-600" />
+                        <Smartphone size={16} className="flex-shrink-0 text-blue-600" />
                         <span>{t('mobileTicketShort')}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Shield size={16} className="text-purple-600" />
+                        <Shield size={16} className="flex-shrink-0 text-purple-600" />
                         <span>{t('safeAndSecure')}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Languages size={16} className="text-orange-600" />
+                        <Languages size={16} className="flex-shrink-0 text-orange-600" />
                         <span>{t('multiLanguage')}</span>
                       </div>
                     </div>
