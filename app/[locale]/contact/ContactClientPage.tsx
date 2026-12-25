@@ -142,7 +142,9 @@ export default function ContactClientPage() {
 
   // Tenant-specific contact info
   const contactPhone = tenant?.contact?.phone || '';
-  const contactEmail = tenant?.contact?.email || 'support@excursions.online';
+  const contactEmail = tenant?.contact?.email || '';
+  // The form below is always there; a card is shown only for a detail that reaches somebody.
+  const cardColumns = ['mx-auto max-w-md', 'md:grid-cols-2', 'md:grid-cols-3'][[contactPhone, contactEmail].filter(Boolean).length];
 
   // Track when form loads to detect bot submissions
   useEffect(() => {
@@ -282,66 +284,70 @@ export default function ContactClientPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20"
+            className={`grid grid-cols-1 ${cardColumns} gap-6 mb-20`}
           >
             {/* Phone Card */}
-            <motion.div
-              whileHover={{ y: -8, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="relative group"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all opacity-0 group-hover:opacity-100" />
-              <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all border border-white/20 overflow-hidden">
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-red-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            {contactPhone && (
+              <motion.div
+                whileHover={{ y: -8, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="relative group"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all opacity-0 group-hover:opacity-100" />
+                <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all border border-white/20 overflow-hidden">
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                <div className="relative flex flex-col items-center text-center">
-                  <div className="p-4 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-all mb-4 group-hover:scale-110 transform">
-                    <Phone size={28} className="text-white" />
-                  </div>
-                  <h3 className="font-bold text-slate-900 mb-2 text-lg">{t('contact.callUs')}</h3>
-                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="text-red-600 font-bold hover:text-red-700 text-xl mb-3 hover:scale-105 transition-transform inline-block">
-                    {contactPhone}
-                  </a>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
-                    <Clock size={14} className="text-green-500" />
-                    <span className="font-medium">{t('contact.available247')}</span>
+                  <div className="relative flex flex-col items-center text-center">
+                    <div className="p-4 bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-all mb-4 group-hover:scale-110 transform">
+                      <Phone size={28} className="text-white" />
+                    </div>
+                    <h3 className="font-bold text-slate-900 mb-2 text-lg">{t('contact.callUs')}</h3>
+                    <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="text-red-600 font-bold hover:text-red-700 text-xl mb-3 hover:scale-105 transition-transform inline-block">
+                      {contactPhone}
+                    </a>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                      <Clock size={14} className="text-green-500" />
+                      <span className="font-medium">{t('contact.available247')}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            )}
 
             {/* Email Card */}
-            <motion.div
-              whileHover={{ y: -8, scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 300 }}
-              className="relative group"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all opacity-0 group-hover:opacity-100" />
-              <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all border border-white/20 overflow-hidden">
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            {contactEmail && (
+              <motion.div
+                whileHover={{ y: -8, scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="relative group"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all opacity-0 group-hover:opacity-100" />
+                <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all border border-white/20 overflow-hidden">
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                <div className="relative flex flex-col items-center text-center">
-                  <div className="p-4 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/50 transition-all mb-4 group-hover:scale-110 transform">
-                    <Mail size={28} className="text-white" />
-                  </div>
-                  <h3 className="font-bold text-slate-900 mb-2 text-lg">{t('contact.emailUs')}</h3>
-                  <a
-                    href={`mailto:${contactEmail}`}
-                    className="text-blue-600 font-semibold hover:text-blue-700 text-sm break-all hover:scale-105 transition-transform inline-block mb-3"
-                  >
-                    {contactEmail}
-                  </a>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
-                    <svg className="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z" />
-                    </svg>
-                    <span className="font-medium">{t('contact.responseTime')}</span>
+                  <div className="relative flex flex-col items-center text-center">
+                    <div className="p-4 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/50 transition-all mb-4 group-hover:scale-110 transform">
+                      <Mail size={28} className="text-white" />
+                    </div>
+                    <h3 className="font-bold text-slate-900 mb-2 text-lg">{t('contact.emailUs')}</h3>
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="text-blue-600 font-semibold hover:text-blue-700 text-sm break-all hover:scale-105 transition-transform inline-block mb-3"
+                    >
+                      {contactEmail}
+                    </a>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                      <svg className="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z" />
+                      </svg>
+                      <span className="font-medium">{t('contact.responseTime')}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
+            )}
 
             {/* Chat Card */}
             <motion.div
@@ -591,14 +597,16 @@ export default function ContactClientPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 p-4 bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-2xl border border-red-400/20 backdrop-blur-sm">
-                    <div className="flex items-start gap-2">
-                      <span className="text-lg">⚡</span>
-                      <p className="text-xs text-red-100 leading-relaxed font-medium">
-                        {t('contact.emergencySupport')}
-                      </p>
+                  {contactPhone && (
+                    <div className="mt-6 p-4 bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-2xl border border-red-400/20 backdrop-blur-sm">
+                      <div className="flex items-start gap-2">
+                        <span className="text-lg">⚡</span>
+                        <p className="text-xs text-red-100 leading-relaxed font-medium">
+                          {t('contact.emergencySupport')}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
 

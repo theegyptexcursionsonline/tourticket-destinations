@@ -41,11 +41,13 @@ import {
   isCustomerPaymentMethod,
   resolveExecutablePaymentMethods,
 } from '@/lib/payments/paymentProviderPolicy';
+import { contactFormUrl, publishedContact } from '@/lib/contact/publishedContact';
 
 // Helper to convert tenant config to email branding
 function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl: string): TenantEmailBranding | undefined {
   if (!tenantConfig) return undefined;
   
+  const contact = publishedContact(tenantConfig.contact);
   return {
     tenantId: tenantConfig.tenantId,
     companyName: tenantConfig.name,
@@ -53,10 +55,11 @@ function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl: string): 
     primaryColor: tenantConfig.branding?.primaryColor || '#E63946',
     secondaryColor: tenantConfig.branding?.secondaryColor || '#1D3557',
     accentColor: tenantConfig.branding?.accentColor || '#F4A261',
-    contactEmail: tenantConfig.contact?.email || 'info@tours.com',
-    contactPhone: tenantConfig.contact?.phone || '+20 000 000 0000',
+    contactEmail: contact.email,
+    contactFormUrl: contactFormUrl(tenantConfig.domain),
+    contactPhone: contact.phone,
     website: resolveTenantEmailWebsite(tenantConfig.domain, baseUrl),
-    supportEmail: tenantConfig.contact?.supportEmail || tenantConfig.contact?.email,
+    supportEmail: contact.supportEmail,
     socialLinks: {
       facebook: tenantConfig.socialLinks?.facebook,
       instagram: tenantConfig.socialLinks?.instagram,
@@ -779,7 +782,7 @@ export async function POST(request: Request) {
         hotelPickupMapImage: hotelPickupMapImage || undefined,
         hotelPickupMapLink: hotelPickupMapLink || undefined,
         meetingPoint: mainTour?.meetingPoint || "Meeting point will be confirmed 24 hours before tour",
-        contactNumber: tenantConfig?.contact?.phone || "+20 11 42255624",
+        contactNumber: publishedContact(tenantConfig?.contact).phone || undefined,
         tourImage: mainTour?.image,
         baseUrl: emailBaseUrl,
         orderedItems: orderedItemsSummary,
@@ -875,7 +878,7 @@ export async function POST(request: Request) {
         dateBadge,
         bookedAt: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
         tenantBranding: getTenantEmailBranding(tenantConfig, baseUrl),
-        adminEmail: tenantConfig?.contact?.email,
+        adminEmail: publishedContact(tenantConfig?.contact).email || undefined,
       });
     } catch (emailError) {
       console.error(`❌ [Checkout] Failed to send operator notification email for booking ${bookingId}:`, emailError);

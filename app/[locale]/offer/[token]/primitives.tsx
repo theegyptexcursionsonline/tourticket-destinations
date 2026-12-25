@@ -438,6 +438,11 @@ export function ClosingCta({ view, design }: { view: OfferView; design: CityDesi
               Email your planner
             </a>
           )}
+          {!wa && !view.contact.email && (
+            <Link href="/contact" className="rounded-full border border-white/25 px-7 py-3 text-sm font-extrabold text-white transition hover:bg-white/10">
+              Contact form
+            </Link>
+          )}
         </div>
       </div>
     </Reveal>

@@ -15,6 +15,7 @@ export function paidSeatUnavailableFrom(status: number, result: Record<string, u
 /** Replaces the checkout form, so a guest whose seat has gone is never invited to pay a second time. */
 export default function PaidSeatUnavailable({ details, contactEmail }: { details: PaidSeatUnavailableDetails; contactEmail?: string }) {
   const t = useTranslations('paidSeat');
+  const tContact = useTranslations('contact');
   const locale = useLocale();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -34,12 +35,12 @@ export default function PaidSeatUnavailable({ details, contactEmail }: { details
       <dl className="mt-6 rounded-xl bg-slate-50 p-4 text-sm">
         <dt className="font-medium text-slate-600">{t('reference')}</dt>
         <dd dir="ltr" className="mt-1 break-all text-start font-mono text-slate-900">{details.paymentId}</dd>
-        {contactEmail && (
-          <>
-            <dt className="mt-3 font-medium text-slate-600">{t('questions')}</dt>
-            <dd className="mt-1"><a className="break-all font-semibold underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></dd>
-          </>
-        )}
+        <dt className="mt-3 font-medium text-slate-600">{t('questions')}</dt>
+        <dd className="mt-1">
+          {contactEmail
+            ? <a className="break-all font-semibold underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            : <Link className="font-semibold underline" href="/contact">{tContact('form')}</Link>}
+        </dd>
       </dl>
       <Link href="/tours" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-slate-900 px-6 py-3 font-bold text-white hover:bg-slate-800">{t('otherTours')}</Link>
     </section>

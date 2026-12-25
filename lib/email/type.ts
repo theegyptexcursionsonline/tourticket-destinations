@@ -10,6 +10,8 @@ export interface TenantEmailBranding {
   accentColor?: string;
   contactEmail: string;
   contactPhone: string;
+  /** Where a mail sends a guest when the brand has no address or number to give. */
+  contactFormUrl?: string;
   website?: string;
   supportEmail?: string;
   socialLinks?: {
@@ -119,7 +121,7 @@ export interface TripReminderData extends BaseEmailData {
   bookingDate: string;
   bookingTime: string;
   meetingPoint: string;
-  contactNumber: string;
+  contactNumber?: string;
   weatherInfo?: string;
   whatToBring?: string[];
   importantNotes?: string;

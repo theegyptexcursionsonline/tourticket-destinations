@@ -9,6 +9,7 @@ import { resolveTenantEmailWebsite } from './email/tenantWebsite';
 import { getTenantPresentationSourceTenantId, resolveTenantPresentation } from './tenantPresentation';
 import { resolveExecutablePaymentMethods } from './payments/paymentProviderPolicy';
 import { paymentExperienceOrDefault, type PaymentExperience } from './checkout/paymentExperience';
+import { contactFormUrl, publishedContact } from '@/lib/contact/publishedContact';
 
 // ============================================
 // TYPES
@@ -305,6 +306,8 @@ export async function getTenantPublicConfig(tenantId: string): Promise<TenantPub
         : null;
     const { branding, theme } = resolveTenantPresentation(tenant, sourceTenant);
 
+    const contact = publishedContact(tenant.contact);
+
     // Return only public/safe configuration (with fallbacks for missing nested objects)
     return {
       tenantId: tenant.tenantId,
@@ -320,9 +323,9 @@ export async function getTenantPublicConfig(tenantId: string): Promise<TenantPub
         googleTagManagerId: tenant.seo?.googleTagManagerId ?? '',
       },
       contact: {
-        email: tenant.contact?.email ?? '',
-        phone: tenant.contact?.phone ?? '',
-        whatsapp: tenant.contact?.whatsapp ?? '',
+        email: contact.email,
+        phone: contact.phone,
+        whatsapp: contact.whatsapp,
       },
       socialLinks: tenant.socialLinks,
       features: tenant.features,
@@ -736,6 +739,7 @@ export function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl?: s
   const branding = resolveTenantBranding(tenantConfig);
   const website = resolveTenantEmailWebsite(tenantConfig.domain, baseUrl);
 
+  const contact = publishedContact(tenantConfig.contact);
   return {
     tenantId: tenantConfig.tenantId,
     companyName: tenantConfig.name,
@@ -743,10 +747,11 @@ export function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl?: s
     primaryColor: branding.primaryColor,
     secondaryColor: branding.secondaryColor,
     accentColor: branding.accentColor,
-    contactEmail: tenantConfig.contact?.email || 'info@tours.com',
-    contactPhone: tenantConfig.contact?.phone || '+20 000 000 0000',
+    contactEmail: contact.email,
+    contactFormUrl: contactFormUrl(tenantConfig.domain),
+    contactPhone: contact.phone,
     website,
-    supportEmail: tenantConfig.contact?.supportEmail || tenantConfig.contact?.email,
+    supportEmail: contact.supportEmail,
     socialLinks: {
       facebook: tenantConfig.socialLinks?.facebook,
       instagram: tenantConfig.socialLinks?.instagram,

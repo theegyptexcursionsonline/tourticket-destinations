@@ -60,9 +60,11 @@ export class EmailService {
       primaryColor: branding?.primaryColor || '#E63946',
       secondaryColor: branding?.secondaryColor || '#1D3557',
       accentColor: branding?.accentColor || '#F4A261',
-      contactEmail: branding?.contactEmail || 'info@excursions.online',
+      // An empty address means the brand has none a guest can reach: the mail offers the contact form.
+      contactEmail: branding ? branding.contactEmail : 'info@excursions.online',
       contactPhone: branding?.contactPhone || '',
-      supportEmail: branding?.supportEmail || branding?.contactEmail || 'support@excursions.online',
+      supportEmail: branding ? branding.supportEmail || branding.contactEmail : 'support@excursions.online',
+      contactFormUrl: branding?.contactFormUrl || `${baseUrl.replace(/\/$/, '')}/contact`,
       website,
       facebookUrl: branding?.socialLinks?.facebook,
       instagramUrl: branding?.socialLinks?.instagram,

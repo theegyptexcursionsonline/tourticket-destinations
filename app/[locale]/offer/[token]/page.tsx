@@ -17,6 +17,7 @@ import { clampOfferEnd, looksLikeCampaignCode, looksLikeOfferSlug, priceAfterDis
 import OfferPageClient, { type OfferTour, type OfferView } from './OfferPageClient';
 import { OFFER_FONT_CLASS } from './fonts';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { publishedContact } from '@/lib/contact/publishedContact';
 
 // The offer is personal and time-boxed: never cached, never indexed.
 export const dynamic = 'force-dynamic';
@@ -332,7 +333,8 @@ export default async function PlannerOfferPage({
   const expiresNice = ends ? `${ends.getUTCDate()} ${MONTHS[ends.getUTCMonth()]} ${ends.getUTCFullYear()}` : null;
 
   const digits = (value: string | null | undefined) => (value || '').replace(/[^\d]/g, '');
-  const whatsappDigits = digits(tenant?.contact?.whatsapp) || null;
+  const contact = publishedContact(tenant?.contact);
+  const whatsappDigits = digits(contact.whatsapp) || null;
 
   const view: OfferView = {
     tenantId,
@@ -354,8 +356,8 @@ export default async function PlannerOfferPage({
     quotes,
     contact: {
       whatsapp: whatsappDigits,
-      phone: tenant?.contact?.phone || null,
-      email: tenant?.contact?.email || null,
+      phone: contact.phone || null,
+      email: contact.email || null,
     },
   };
 

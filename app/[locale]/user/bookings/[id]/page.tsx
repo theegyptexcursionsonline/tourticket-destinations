@@ -32,6 +32,7 @@ import { isUnitPricedType } from '@/lib/bookings/unitPricing';
 import { guestPricedSubtotal, guestPricesFromBase } from '@/lib/revenue/guestPrices';
 import { storedAddOnUnits } from '@/lib/checkout/addOnPricing';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { Link } from '@/i18n/navigation';
 
 interface BookingUser {
   _id: string;
@@ -153,7 +154,7 @@ const UserBookingDetailPage = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
   
   // Tenant-specific contact info
-  const contactPhone = tenant?.contact?.phone || '+20 11 42255624';
+  const contactPhone = tenant?.contact?.phone || '';
   const [cancelReason, setCancelReason] = useState('');
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   
@@ -838,7 +839,11 @@ const UserBookingDetailPage = () => {
                 </li>
                 <li className="flex items-start">
                   <span className="me-2">•</span>
-                  <span>Contact us at {contactPhone} if you have any questions</span>
+                  {contactPhone ? (
+                    <span>Contact us at {contactPhone} if you have any questions</span>
+                  ) : (
+                    <Link href="/contact" className="underline">Use our contact form if you have any questions</Link>
+                  )}
                 </li>
                 <li className="flex items-start">
                   <span className="me-2">•</span>

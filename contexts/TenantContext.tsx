@@ -256,7 +256,7 @@ const DEFAULT_TENANT_CONFIG: TenantConfig = {
   },
   contact: {
     email: 'info@egypt-excursionsonline.com',
-    phone: '+20 000 000 0000',
+    phone: '',
   },
   socialLinks: {},
   features: {

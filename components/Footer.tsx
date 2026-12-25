@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Facebook, Instagram, Twitter, Youtube, Phone, Mail, MessageSquare, Loader2, ScanLine, Smartphone, X } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Twitter, Youtube, PenLine, Phone, Mail, MessageSquare, Loader2, ScanLine, Smartphone, X } from "lucide-react";
 import Image from "next/image";
 import QRCode from "qrcode";
 import { Link } from '@/i18n/navigation';
@@ -81,7 +81,7 @@ export default function Footer() {
   
   // Get contact info from tenant
   const contactPhone = tenant?.contact?.phone || '';
-  const contactEmail = tenant?.contact?.email || 'support@excursions.online';
+  const contactEmail = tenant?.contact?.email || '';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -659,34 +659,52 @@ export default function Footer() {
             <div className="rounded-2xl border p-5 bg-white border-slate-100">
               <h3 className="font-semibold text-base lg:text-lg mb-4 text-slate-900 tracking-wide">{t('footer.contactInfo')}</h3>
               <ul className="space-y-3 text-sm text-slate-600">
-                <li className="flex gap-3">
-                  <span className="h-10 w-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary-color)' }}>
-                    <Phone size={18} />
-                  </span>
-                  <div className={`flex flex-col ${rtl ? 'text-right' : 'text-left'}`}>
-                    <a
-                      href={`tel:${contactPhone.replace(/\s/g, '')}`}
-                      className="font-semibold text-slate-900 transition-colors hover:text-[var(--primary-color)]"
+                {contactPhone && (
+                  <li className="flex gap-3">
+                    <span className="h-10 w-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary-color)' }}>
+                      <Phone size={18} />
+                    </span>
+                    <div className={`flex flex-col ${rtl ? 'text-right' : 'text-left'}`}>
+                      <a
+                        href={`tel:${contactPhone.replace(/\s/g, '')}`}
+                        className="font-semibold text-slate-900 transition-colors hover:text-[var(--primary-color)]"
+                      >
+                        <bdi dir="ltr">{contactPhone}</bdi>
+                      </a>
+                      <span className="text-xs text-slate-500">{t('footer.support247')}</span>
+                    </div>
+                  </li>
+                )}
+                {contactEmail && (
+                  <li className="flex gap-3">
+                    <span className="h-10 w-10 rounded-full flex items-center justify-center bg-[var(--primary-light)] text-[var(--primary-color)]">
+                      <Mail size={18} />
+                    </span>
+                    <div>
+                      <a
+                        href={`mailto:${contactEmail}`}
+                        className="font-semibold text-slate-900 transition-colors break-all hover:text-[var(--primary-color)]"
+                      >
+                        {contactEmail}
+                      </a>
+                      <p className="text-xs text-slate-500">{t('footer.repliesWithinHour')}</p>
+                    </div>
+                  </li>
+                )}
+                {!(contactPhone && contactEmail) && (
+                  <li className="flex gap-3">
+                    <span className="h-10 w-10 rounded-full flex items-center justify-center bg-[var(--primary-light)] text-[var(--primary-color)]">
+                      <PenLine size={18} />
+                    </span>
+                    <Link
+                      href="/contact"
+                      data-contact-form-link
+                      className="self-center font-semibold text-slate-900 transition-colors hover:text-[var(--primary-color)]"
                     >
-                      <bdi dir="ltr">{contactPhone}</bdi>
-                    </a>
-                    <span className="text-xs text-slate-500">{t('footer.support247')}</span>
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <span className="h-10 w-10 rounded-full flex items-center justify-center bg-[var(--primary-light)] text-[var(--primary-color)]">
-                    <Mail size={18} />
-                  </span>
-                  <div>
-                    <a
-                      href={`mailto:${contactEmail}`}
-                      className="font-semibold text-slate-900 transition-colors break-all hover:text-[var(--primary-color)]"
-                    >
-                      {contactEmail}
-                    </a>
-                    <p className="text-xs text-slate-500">{t('footer.repliesWithinHour')}</p>
-                  </div>
-                </li>
+                      {t('contact.form')}
+                    </Link>
+                  </li>
+                )}
                 <li className="flex gap-3">
                   <span className="h-10 w-10 rounded-full flex items-center justify-center bg-[var(--primary-light)] text-[var(--primary-color)]">
                     <MessageSquare size={18} />

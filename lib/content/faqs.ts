@@ -123,7 +123,7 @@ const ENGLISH: FaqCategory[] = [
     faqs: [
       {
         question: "How can I contact customer support?",
-        answer: "You can contact our customer support team via our contact form on the 'Contact Us' page, by phone, or through our live chat feature. Our team is available from 8:30 to 17:00 EET."
+        answer: "You can contact our customer support team via our contact form on the 'Contact Us' page or through our live chat feature. Our team is available from 8:30 to 17:00 EET."
       },
       {
         question: "What are your customer service hours?",
@@ -295,7 +295,7 @@ const GERMAN: FaqCategory[] = [
     faqs: [
       {
         question: "Wie kann ich den Kundensupport kontaktieren?",
-        answer: "Sie können unser Kundensupport-Team über unser Kontaktformular auf der Seite 'Kontakt', telefonisch oder über unsere Live-Chat-Funktion erreichen. Unser Team ist von 8:30 bis 17:00 Uhr OEZ erreichbar."
+        answer: "Sie können unser Kundensupport-Team über unser Kontaktformular auf der Seite 'Kontakt' oder über unsere Live-Chat-Funktion erreichen. Unser Team ist von 8:30 bis 17:00 Uhr OEZ erreichbar."
       },
       {
         question: "Was sind Ihre Kundenservice-Zeiten?",

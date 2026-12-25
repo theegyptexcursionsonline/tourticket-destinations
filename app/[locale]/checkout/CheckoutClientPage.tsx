@@ -48,6 +48,7 @@ import { shouldRedirectEmptyCheckout } from '@/lib/checkout/cartReadiness';
 import { AccountsUnavailableCheckoutNote } from '@/components/auth/AccountsUnavailableNotice';
 import { customerAccountsEnabled } from '@/lib/auth/customerAccounts';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { Link } from '@/i18n/navigation';
 
 const FormInput = ({ label, name, type = 'text', placeholder, required = true, value, onChange, disabled = false }: any) => (
   <div>
@@ -1155,7 +1156,9 @@ const handleDownloadReceipt = async () => {
           transition={{ delay: 1 }}
           className="text-center text-xs text-slate-400 mt-8"
         >
-          {tenant?.contact?.email && t('checkoutPage.helpContact', { email: tenant.contact.email })}
+          {tenant?.contact?.email
+            ? t('checkoutPage.helpContact', { email: tenant.contact.email })
+            : <Link href="/contact" className="underline">{t('contact.bookingForm')}</Link>}
         </motion.p>
       </motion.div>
     </div>

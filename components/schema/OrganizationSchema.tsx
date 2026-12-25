@@ -3,6 +3,7 @@ import React from 'react';
 import { requestBaseUrl } from '@/lib/seo/requestBaseUrl';
 import { getTenantConfigCached, getTenantFromRequest } from '@/lib/tenant';
 import { serializeJsonLd } from '@/lib/security/serializeJsonLd';
+import { publishedContact } from '@/lib/contact/publishedContact';
 
 
 export default async function OrganizationSchema() {
@@ -13,8 +14,10 @@ export default async function OrganizationSchema() {
   // address and social profiles.
   const tenant = await getTenantConfigCached(await getTenantFromRequest()).catch(() => null);
   const brandName = tenant?.name || 'Egypt Excursions Online';
-  const brandEmail = tenant?.contact?.email || 'info@egypt-excursionsonline.com';
-  const brandPhone = tenant?.contact?.phone || '+20-100-000-0000';
+  // Left out when there is none to give: a search engine repeats whatever stands here.
+  const { email: brandEmail, phone: brandPhone } = tenant
+    ? publishedContact(tenant.contact)
+    : { email: 'info@egypt-excursionsonline.com', phone: '' };
   const brandCity = tenant?.contact?.city || 'Hurghada';
   const brandLogo = tenant?.branding?.logo || `${BASE_URL}/logo.png`;
   const brandSocial = [
@@ -38,8 +41,8 @@ export default async function OrganizationSchema() {
         },
         image: `${BASE_URL}/og-image.jpg`,
         description: `${brandName} offers tours, day trips and excursions across Egypt.`,
-        telephone: brandPhone,
-        email: brandEmail,
+        ...(brandPhone ? { telephone: brandPhone } : {}),
+        ...(brandEmail ? { email: brandEmail } : {}),
         address: {
           '@type': 'PostalAddress',
           addressLocality: brandCity,

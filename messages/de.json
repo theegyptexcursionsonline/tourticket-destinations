@@ -843,6 +843,8 @@
     "cancelledDone": "Buchung storniert."
   },
   "contact": {
+    "form": "Kontaktformular",
+    "bookingForm": "Fragen zu Ihrer Buchung? Nutzen Sie unser Kontaktformular",
     "title": "Kontakt",
     "subtitle": "Wir freuen uns auf Ihre Nachricht",
     "description": "Fragen zu einer Tour? Hilfe bei einer Buchung? Unser Team ist für Sie da.",

@@ -7,6 +7,7 @@ import User from '@/lib/models/user';
 import Tenant from '@/lib/models/Tenant';
 import { EmailService } from '@/lib/email/emailService';
 import { getTenantEmailBranding } from '@/lib/tenant';
+import { publishedContact } from '@/lib/contact/publishedContact';
 
 // Helper to format dates consistently and avoid timezone issues
 function formatBookingDate(dateValue: Date | string | undefined): string {
@@ -67,7 +68,7 @@ export async function sendTripReminders() {
           bookingDate: formatBookingDate(booking.date),
           bookingTime: booking.time,
           meetingPoint: (booking.tour as any).meetingPoint || "Meeting point will be provided via WhatsApp",
-          contactNumber: tenantConfig?.contact?.phone || "+20 11 42255624",
+          contactNumber: publishedContact(tenantConfig?.contact).phone || undefined,
           weatherInfo: "Sunny, 28°C - Perfect weather for sightseeing!",
           whatToBring: [
             "Comfortable walking shoes",

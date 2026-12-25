@@ -123,7 +123,7 @@
                     <tr>
                         <td class="px" style="padding:24px 48px 36px;">
                             <p style="margin:0 0 6px; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.8px; text-transform:uppercase; color:#8898aa;">Need help?</p>
-                            <p style="margin:0; font-size:14px; line-height:22px; color:#425466;">Reply to this email or contact us at <a href="mailto:{{contactEmail}}" style="color:{{primaryColor}}; font-weight:600;">{{contactEmail}}</a>{{#if contactPhone}} or {{contactPhone}}{{/if}}.</p>
+                            <p style="margin:0; font-size:14px; line-height:22px; color:#425466;">Reply to this email or {{#if contactEmail}}contact us at <a href="mailto:{{contactEmail}}" style="color:{{primaryColor}}; font-weight:600;">{{contactEmail}}</a>{{else}}contact us through <a href="{{contactFormUrl}}" style="color:{{primaryColor}}; font-weight:600;">our contact form</a>{{/if}}{{#if contactPhone}} or {{contactPhone}}{{/if}}.</p>
                         </td>
                     </tr>
                 </table>
@@ -132,7 +132,7 @@
                 <table role="presentation" width="600" class="container" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px;">
                     <tr>
                         <td align="center" style="padding:24px 48px;">
-                            <p style="margin:0; font-size:12px; line-height:19px; color:#8898aa;">{{companyName}} · <a href="mailto:{{supportEmail}}" style="color:#8898aa; text-decoration:underline;">{{supportEmail}}</a></p>
+                            <p style="margin:0; font-size:12px; line-height:19px; color:#8898aa;">{{companyName}} · {{#if supportEmail}}<a href="mailto:{{supportEmail}}" style="color:#8898aa; text-decoration:underline;">{{supportEmail}}</a>{{else}}<a href="{{contactFormUrl}}" style="color:#8898aa; text-decoration:underline;">our contact form</a>{{/if}}</p>
                             <p style="margin:4px 0 0; font-size:12px; line-height:19px; color:#aab7c4;">© {{year}} {{companyName}}. This email was sent because your booking status changed.</p>
                         </td>
                     </tr>

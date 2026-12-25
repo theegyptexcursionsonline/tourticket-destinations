@@ -3,6 +3,7 @@
 import React from 'react';
 import { Wrench, Clock, RefreshCw, Mail } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
+import { Link } from '@/i18n/navigation';
 
 export default function MaintenancePage() {
   const { tenant: config } = useTenant();
@@ -79,14 +80,25 @@ export default function MaintenancePage() {
           <p className="text-slate-500 text-sm">
             Need immediate assistance?
           </p>
-          <a 
-            href={`mailto:${config?.contact?.email || 'support@excursions.online'}`}
-            className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
-            style={{ color: primaryColor }}
-          >
-            <Mail className="w-4 h-4" />
-            Contact Support
-          </a>
+          {config?.contact?.email ? (
+            <a 
+              href={`mailto:${config.contact.email}`}
+              className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
+              style={{ color: primaryColor }}
+            >
+              <Mail className="w-4 h-4" />
+              Contact Support
+            </a>
+          ) : (
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
+              style={{ color: primaryColor }}
+            >
+              <Mail className="w-4 h-4" />
+              Contact form
+            </Link>
+          )}
         </div>
 
         {/* Footer */}

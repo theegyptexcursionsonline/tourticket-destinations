@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useInView } from 'framer-motion';
 import {
   Star, Clock, Users, MapPin, Calendar, Heart, Share2, ArrowLeft,
   Check, X, Camera, Shield, ChevronDown, ChevronUp, MessageCircle,
-  Phone, Mail, ShoppingCart, Info, CheckCircle,
+  PenLine, Phone, Mail, ShoppingCart, Info, CheckCircle,
   Umbrella, Bus, Utensils, Mountain, Languages,
   CreditCard, Navigation, Backpack,
   Sun, Snowflake, Eye, Accessibility,
@@ -1110,8 +1110,9 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
 
   // Tenant-specific contact info
+  const tContact = useTranslations('contact');
   const contactPhone = tenant?.contact?.phone || '';
-  const contactEmail = tenant?.contact?.email || 'support@excursions.online';
+  const contactEmail = tenant?.contact?.email || '';
 
   const tourIsWishlisted = isWishlisted(tour._id);
 
@@ -1622,14 +1623,24 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                       <MessageCircle size={18} />
                       <span>{t('chatWithUs')}</span>
                     </button>
-                    <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-3 text-slate-600 hover:text-red-600 transition-colors">
-                      <Phone size={18} />
-                      <span>{contactPhone}</span>
-                    </a>
-                    <a href={`mailto:${contactEmail}`} className="flex items-center gap-3 text-slate-600 hover:text-red-600 transition-colors">
-                      <Mail size={18} />
-                      <span>{t('emailSupport')}</span>
-                    </a>
+                    {contactPhone && (
+                      <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-3 text-slate-600 hover:text-red-600 transition-colors">
+                        <Phone size={18} />
+                        <span>{contactPhone}</span>
+                      </a>
+                    )}
+                    {contactEmail && (
+                      <a href={`mailto:${contactEmail}`} className="flex items-center gap-3 text-slate-600 hover:text-red-600 transition-colors">
+                        <Mail size={18} />
+                        <span>{t('emailSupport')}</span>
+                      </a>
+                    )}
+                    {!(contactPhone && contactEmail) && (
+                      <Link href="/contact" data-contact-form-link className="flex items-center gap-3 text-slate-600 hover:text-red-600 transition-colors">
+                        <PenLine size={18} />
+                        <span>{tContact('form')}</span>
+                      </Link>
+                    )}
                   </div>
                   <div className="mt-4 text-xs text-slate-500">
                     <p>{t('available247Response')}</p>

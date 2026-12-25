@@ -39,6 +39,7 @@ import { resolveEffectivePrice } from '@/lib/revenue/pricingResolver';
 import { STANDARD_OPTION_KEY } from '@/lib/revenue/pricingContract';
 import { guestPricedSubtotal } from '@/lib/revenue/guestPrices';
 import { ParticipantCountError, validateParticipantCounts } from '@/lib/bookings/participantCounts';
+import { contactFormUrl, publishedContact } from '@/lib/contact/publishedContact';
 
 function splitName(fullName: string): { firstName: string; lastName: string } {
   const safe = String(fullName || '').trim();
@@ -57,6 +58,7 @@ function ensureDateOnlyString(dateInput: string): string | null {
 function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl: string): TenantEmailBranding | undefined {
   if (!tenantConfig) return undefined;
 
+  const contact = publishedContact(tenantConfig.contact);
   return {
     tenantId: tenantConfig.tenantId,
     companyName: tenantConfig.name,
@@ -64,10 +66,11 @@ function getTenantEmailBranding(tenantConfig: ITenant | null, baseUrl: string): 
     primaryColor: tenantConfig.branding?.primaryColor || '#E63946',
     secondaryColor: tenantConfig.branding?.secondaryColor || '#1D3557',
     accentColor: tenantConfig.branding?.accentColor || '#F4A261',
-    contactEmail: tenantConfig.contact?.email || 'info@tours.com',
-    contactPhone: tenantConfig.contact?.phone || '+20 000 000 0000',
+    contactEmail: contact.email,
+    contactFormUrl: contactFormUrl(tenantConfig.domain),
+    contactPhone: contact.phone,
     website: resolveTenantEmailWebsite(tenantConfig.domain, baseUrl),
-    supportEmail: tenantConfig.contact?.supportEmail || tenantConfig.contact?.email,
+    supportEmail: contact.supportEmail,
     socialLinks: {
       facebook: tenantConfig.socialLinks?.facebook,
       instagram: tenantConfig.socialLinks?.instagram,
@@ -400,7 +403,7 @@ async function POSTHandler(request: NextRequest) {
           specialRequests: specialRequests ? String(specialRequests) : undefined,
           hotelPickupDetails: hotelPickupDetails ? String(hotelPickupDetails) : undefined,
           meetingPoint: (tour as any).meetingPoint || 'Meeting point will be confirmed',
-          contactNumber: tenantConfig?.contact?.phone || undefined,
+          contactNumber: publishedContact(tenantConfig?.contact).phone || undefined,
           tourImage: (tour as any).image,
           baseUrl: emailBaseUrl,
           orderedItems: [
@@ -443,7 +446,7 @@ async function POSTHandler(request: NextRequest) {
     // Admin/operator alert email (always try; independent of customer confirmation toggle)
     try {
       const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-      const operatorEmail = tenantConfig?.contact?.email || process.env.ADMIN_NOTIFICATION_EMAIL;
+      const operatorEmail = publishedContact(tenantConfig?.contact).email || process.env.ADMIN_NOTIFICATION_EMAIL;
       console.log(`📧 [Manual Booking] Sending operator notification for booking ${bookingDoc.bookingReference || bookingDoc._id} to: ${operatorEmail || 'NOT CONFIGURED'}`);
 
       await EmailService.sendAdminBookingAlert({
@@ -486,7 +489,7 @@ async function POSTHandler(request: NextRequest) {
         ],
         bookedAt: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
         tenantBranding: getTenantEmailBranding(tenantConfig, baseUrl),
-        adminEmail: tenantConfig?.contact?.email,
+        adminEmail: publishedContact(tenantConfig?.contact).email || undefined,
       } as any);
     } catch (e) {
       console.error(`❌ [Manual Booking] Failed to send operator notification email for booking ${bookingDoc.bookingReference || bookingDoc._id}:`, e);

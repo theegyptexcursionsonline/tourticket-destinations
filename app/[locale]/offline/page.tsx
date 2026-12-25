@@ -3,6 +3,7 @@
 import React from 'react';
 import { WifiOff, Mail, Phone } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
+import { Link } from '@/i18n/navigation';
 
 export default function OfflinePage() {
   const { tenant: config } = useTenant();
@@ -45,14 +46,25 @@ export default function OfflinePage() {
             Contact us directly:
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a 
-              href={`mailto:${config?.contact?.email || 'support@excursions.online'}`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
-              style={{ backgroundColor: primaryColor }}
-            >
-              <Mail className="w-5 h-5" />
-              Email Us
-            </a>
+            {config?.contact?.email ? (
+              <a 
+                href={`mailto:${config.contact.email}`}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
+                style={{ backgroundColor: primaryColor }}
+              >
+                <Mail className="w-5 h-5" />
+                Email Us
+              </a>
+            ) : (
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
+                style={{ backgroundColor: primaryColor }}
+              >
+                <Mail className="w-5 h-5" />
+                Contact form
+              </Link>
+            )}
             {config?.contact?.phone && (
               <a 
                 href={`tel:${config.contact.phone}`}

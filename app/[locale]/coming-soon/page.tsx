@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Rocket, Mail, Bell, Sparkles, Clock, MapPin } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
+import { Link } from '@/i18n/navigation';
 
 export default function ComingSoonPage() {
   const { tenant: config } = useTenant();
@@ -146,14 +147,20 @@ export default function ComingSoonPage() {
         {/* Contact */}
         <div className="pt-8 border-t border-white/10">
           <p className="text-slate-500 text-sm">
-            Questions? Contact us at{' '}
-            <a 
-              href={`mailto:${config?.contact?.email || 'support@excursions.online'}`}
-              className="hover:underline"
-              style={{ color: primaryColor }}
-            >
-              {config?.contact?.email || 'support@excursions.online'}
-            </a>
+            {config?.contact?.email ? (
+              <>
+                Questions? Contact us at{' '}
+                <a 
+                  href={`mailto:${config.contact.email}`}
+                  className="hover:underline"
+                  style={{ color: primaryColor }}
+                >
+                  {config.contact.email}
+                </a>
+              </>
+            ) : (
+              <Link href="/contact" className="hover:underline" style={{ color: primaryColor }}>Questions? Use our contact form</Link>
+            )}
           </p>
         </div>
       </div>

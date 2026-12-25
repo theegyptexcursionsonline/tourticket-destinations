@@ -36,6 +36,7 @@ import {
   recoveryTourSubtotal,
   type RecoveryCartItem,
 } from '@/lib/checkout/recoveryPricing';
+import { contactFormUrl, publishedContact } from '@/lib/contact/publishedContact';
 
 // Lazy Stripe initialization to avoid build-time errors
 let stripeInstance: Stripe | null = null;
@@ -59,6 +60,7 @@ const getWebhookSecret = () => process.env.STRIPE_WEBHOOK_SECRET || '';
 function getTenantEmailBrandingFromConfig(tenantConfig: ITenant | null, baseUrl: string): TenantEmailBranding | undefined {
   if (!tenantConfig) return undefined;
 
+  const contact = publishedContact(tenantConfig.contact);
   return {
     tenantId: tenantConfig.tenantId,
     companyName: tenantConfig.name,
@@ -66,10 +68,11 @@ function getTenantEmailBrandingFromConfig(tenantConfig: ITenant | null, baseUrl:
     primaryColor: tenantConfig.branding?.primaryColor || '#E63946',
     secondaryColor: tenantConfig.branding?.secondaryColor || '#1D3557',
     accentColor: tenantConfig.branding?.accentColor || '#F4A261',
-    contactEmail: tenantConfig.contact?.email || 'info@tours.com',
-    contactPhone: tenantConfig.contact?.phone || '+20 000 000 0000',
+    contactEmail: contact.email,
+    contactFormUrl: contactFormUrl(tenantConfig.domain),
+    contactPhone: contact.phone,
     website: resolveTenantEmailWebsite(tenantConfig.domain, baseUrl),
-    supportEmail: tenantConfig.contact?.supportEmail || tenantConfig.contact?.email,
+    supportEmail: contact.supportEmail,
     socialLinks: {
       facebook: tenantConfig.socialLinks?.facebook,
       instagram: tenantConfig.socialLinks?.instagram,
@@ -227,7 +230,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
   // The symbol follows the currency the payment was taken in, not the brand's setting.
   const currencySymbol = paidCurrencySymbol(paymentIntent.currency);
   const formatMoney = (value: number) => formatCurrencyValue(value, currencySymbol);
-  const contactNumber = tenantConfig?.contact?.phone || '+20 000 000 0000';
+  const contactNumber = publishedContact(tenantConfig?.contact).phone || undefined;
   const hostedCheckout = metadata.checkout_experience === 'hosted';
   const hostedQuote: any = hostedCheckout
     ? await CheckoutPaymentQuote.findOne({
@@ -827,7 +830,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
         };
       }));
 
-      const adminEmail = tenantConfig?.contact?.email || process.env.ADMIN_NOTIFICATION_EMAIL;
+      const adminEmail = publishedContact(tenantConfig?.contact).email || process.env.ADMIN_NOTIFICATION_EMAIL;
 
       await EmailService.sendAdminBookingAlert({
       customerName: `${customerFirstName} ${customerLastName}`,

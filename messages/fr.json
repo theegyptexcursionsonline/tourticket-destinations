@@ -843,6 +843,8 @@
     "cancelledDone": "Réservation annulée."
   },
   "contact": {
+    "form": "Formulaire de contact",
+    "bookingForm": "Des questions sur votre réservation ? Utilisez notre formulaire de contact",
     "title": "Nous Contacter",
     "subtitle": "Nous aimerions beaucoup vous entendre",
     "description": "Avez-vous des questions sur une visite? Besoin d'aide pour une réservation? Notre équipe est là pour vous aider.",
