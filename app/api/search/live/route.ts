@@ -3,17 +3,15 @@ import Tour from '@/lib/models/Tour';
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
-import { rankLiveSearchResults } from '@/lib/search/liveSearchRanking';
+import { normalizeSearchText, rankLiveSearchResults } from '@/lib/search/liveSearchRanking';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 
 // Helper function for flexible live search
 function createLiveSearchConditions(searchQuery: string) {
     if (!searchQuery) return null;
     
-    const keywords = searchQuery
-        .toLowerCase()
-        .replace(/[^\w\s]/g, ' ')
-        .split(/\s+/)
+    const keywords = normalizeSearchText(searchQuery)
+        .split(' ')
         .filter(word => word.length > 1); // More lenient for live search
     
     if (keywords.length === 0) return null;

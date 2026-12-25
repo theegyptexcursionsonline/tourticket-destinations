@@ -7,7 +7,8 @@ export type SearchRankableTour = {
   bookings?: unknown;
 };
 
-const normalize = (value: unknown): string =>
+/** Lower case, and letters and digits of every alphabet: "Wüste" and "الأهرامات" stay whole words. */
+export const normalizeSearchText = (value: unknown): string =>
   typeof value === 'string'
     ? value.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
     : '';
@@ -26,12 +27,12 @@ const popularity = (value: unknown): number => {
 };
 
 const relevanceScore = (tour: SearchRankableTour, query: string): number => {
-  const normalizedQuery = normalize(query);
+  const normalizedQuery = normalizeSearchText(query);
   const keywords = normalizedQuery.split(' ').filter(word => word.length > 1);
-  const title = normalize(tour.title);
-  const tags = normalize(Array.isArray(tour.tags) ? tour.tags.join(' ') : tour.tags);
-  const location = normalize(tour.location);
-  const destination = normalize(destinationName(tour.destination));
+  const title = normalizeSearchText(tour.title);
+  const tags = normalizeSearchText(Array.isArray(tour.tags) ? tour.tags.join(' ') : tour.tags);
+  const location = normalizeSearchText(tour.location);
+  const destination = normalizeSearchText(destinationName(tour.destination));
 
   if (!normalizedQuery || keywords.length === 0) return 0;
 
