@@ -4,10 +4,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { normalizeSearchText, rankLiveSearchResults } from '@/lib/search/liveSearchRanking';
+import { getLocalizedField } from '@/lib/translation/getLocalizedField';
+import { locales } from '@/i18n/config';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
 
 // Helper function for flexible live search
-function createLiveSearchConditions(searchQuery: string) {
+function createLiveSearchConditions(searchQuery: string, locale: string | null) {
     if (!searchQuery) return null;
     
     const keywords = normalizeSearchText(searchQuery)
@@ -20,6 +22,8 @@ function createLiveSearchConditions(searchQuery: string) {
     const conditions = keywords.map(keyword => ({
         $or: [
             { title: { $regex: keyword, $options: 'i' } },
+            // The title the guest reads, when the trip is translated into the page's language.
+            ...(locale ? [`translations.${locale}.fields.title`, `translations.${locale}.title`].map((path) => ({ [path]: { $regex: keyword, $options: 'i' } })) : []),
             { location: { $regex: keyword, $options: 'i' } },
             { tags: { $regex: keyword, $options: 'i' } }
         ]
@@ -38,6 +42,8 @@ export async function GET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
         const searchQuery = searchParams.get('q');
+        // Only a known language may become part of a field name.
+        const locale = locales.find((known) => known === searchParams.get('locale')) ?? null;
         const tenantFilter = buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId);
 
         if (!searchQuery) {
@@ -99,7 +105,7 @@ export async function GET(req: NextRequest) {
         }
 
         // Enhanced live search with flexible matching
-        const searchConditions = createLiveSearchConditions(searchQuery);
+        const searchConditions = createLiveSearchConditions(searchQuery, locale);
         
         if (!searchConditions) {
             return NextResponse.json({ success: true, data: [] });
@@ -111,13 +117,17 @@ export async function GET(req: NextRequest) {
               searchConditions,
             ]
         })
-            .select('title slug image rating reviews reviewCount destination location tags duration price discountPrice tenantId')
+            .select('title slug image rating reviews reviewCount destination location tags duration price discountPrice tenantId' + (locale ? ` translations.${locale}` : ''))
             .populate('destination', 'name')
             .sort({ rating: -1, bookings: -1 }) // Prioritize high-rated popular tours
             .limit(30)
             .lean();
 
-        return NextResponse.json({ success: true, data: rankLiveSearchResults(tours, searchQuery).slice(0, 10) });
+        const read = tours.map(({ translations, ...tour }) => (
+            locale ? { ...tour, title: getLocalizedField({ title: tour.title, translations } as never, 'title', locale) } : tour
+        ));
+
+        return NextResponse.json({ success: true, data: rankLiveSearchResults(read, searchQuery).slice(0, 10) });
 
     } catch (error) {
         console.error(error);

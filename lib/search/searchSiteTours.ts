@@ -21,7 +21,8 @@ export interface SiteTourHit {
 export async function searchSiteTours(query: string, signal?: AbortSignal): Promise<SiteTourHit[]> {
   const wanted = query.trim();
   if (wanted.length < 2) return [];
-  const response = await fetch(`/api/search/live?q=${encodeURIComponent(wanted)}`, { cache: 'no-store', signal });
+  const locale = document.documentElement.lang;
+  const response = await fetch(`/api/search/live?q=${encodeURIComponent(wanted)}${locale ? `&locale=${encodeURIComponent(locale)}` : ''}`, { cache: 'no-store', signal });
   const answer = await response.json();
   if (!response.ok || !answer?.success || !Array.isArray(answer.data)) throw new Error('Trip search failed');
   return answer.data;
