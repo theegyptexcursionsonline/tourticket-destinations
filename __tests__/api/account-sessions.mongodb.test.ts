@@ -14,10 +14,10 @@ jest.mock('jose', () => (process as unknown as {
 }).getBuiltinModule('module').createRequire(__filename)('jose'));
 jest.mock('@/lib/email/emailService', () => ({ EmailService: new Proxy({}, { get: () => jest.fn(async () => undefined) }) }));
 jest.mock('@/lib/tenant', () => ({ ...jest.requireActual('@/lib/tenant'), getTenantFromRequest: async () => 'makadi-bay' }));
-const mockProvider: { signedInAt?: number; uid?: string; email?: string; changedAt?: string } = {};
+const mockProvider: { signedInAt?: number; uid?: string; email?: string; changedAt?: string; name?: string; emailVerified?: boolean } = {};
 jest.mock('@/lib/firebase/admin', () => ({
   verifyFirebaseToken: async (token: string) => (token === 'provider-token'
-    ? { success: true, uid: mockProvider.uid, email: mockProvider.email, emailVerified: true, signedInAt: mockProvider.signedInAt, decodedToken: {} }
+    ? { success: true, uid: mockProvider.uid, email: mockProvider.email, emailVerified: mockProvider.emailVerified ?? true, signedInAt: mockProvider.signedInAt, decodedToken: { name: mockProvider.name } }
     : { success: false, error: 'not a provider token' }),
   getFirebaseUser: async () => ({ success: true, user: { tokensValidAfterTime: mockProvider.changedAt } }),
 }));
@@ -29,6 +29,7 @@ import { GET as myBookings } from '@/app/api/user/bookings/route';
 import { GET as myAccount } from '@/app/api/auth/me/route';
 import { POST as changePassword } from '@/app/api/user/change-password/route';
 import { POST as signIn } from '@/app/api/auth/login/route';
+import { POST as signUp } from '@/app/api/auth/signup/route';
 import { POST as providerSync } from '@/app/api/auth/firebase/sync/route';
 import { GET as staffMe } from '@/app/api/admin/auth/me/route';
 import { PATCH as editMember, DELETE as removeMember } from '@/app/api/admin/team/[id]/route';
@@ -48,6 +49,7 @@ beforeAll(async () => {
   server = await MongoMemoryServer.create();
   process.env.MONGODB_URI = server.getUri('sessions');
   process.env.JWT_SECRET = SECRET;
+  process.env.NEXT_PUBLIC_CUSTOMER_ACCOUNTS_ENABLED = 'true';
   for (const name of ['log', 'error', 'warn'] as const) jest.spyOn(console, name).mockImplementation(() => undefined);
   await dbConnect();
 }, 120_000);
@@ -238,5 +240,43 @@ describe('sign-in through the outside provider', () => {
     await providerGuest({ isActive: false });
     expect((await sync()).status).toBe(401);
     expect((await calls())[0]).toBe(401);
+  });
+});
+
+describe('a stranger registers somebody else’s address with a password', () => {
+  const typed = () => person({ email: `owner-${count += 1}@example.test`, firstName: 'Typed', lastName: 'Stranger', wishlist: [new mongoose.Types.ObjectId()], ...RESET_LINKS });
+  const owner = (guest: Doc, extra: Record<string, unknown> = {}) => Object.assign(mockProvider, { uid: `owner-${count}`, email: guest.email, name: 'Real Owner', signedInAt: now() - 1, changedAt: undefined, emailVerified: true, ...extra });
+  const ownerSync = () => providerSync(ask('/api/auth/firebase/sync', { bearer: 'provider-token', method: 'POST', body: { uid: mockProvider.uid } }));
+  const booking = (guest: Doc) => mongoose.connection.collection('bookings').insertOne({ user: guest._id, tenantId: 'makadi-bay', bookingReference: `QA-${guest._id}` });
+
+  it('cannot do it here while accounts are paused: sign-up and sign-in answer so, and nothing is read or kept', async () => {
+    const guest = await person();
+    const before = await User.countDocuments({});
+    delete process.env.NEXT_PUBLIC_CUSTOMER_ACCOUNTS_ENABLED;
+    try {
+      const answers = [
+        await signUp(ask('/api/auth/signup', { method: 'POST', body: { firstName: 'A', lastName: 'B', email: 'victim@example.test', password: OLD } })),
+        await signIn(ask('/api/auth/login', { method: 'POST', body: { email: guest.email, password: OLD } })),
+        await signIn(ask('/api/auth/login', { method: 'POST', body: { email: 'nobody@example.test', password: OLD } })),
+      ];
+      expect(answers.map((answer) => answer.status)).toEqual([503, 503, 503]);
+      const bodies = await Promise.all(answers.map((answer) => answer.json()));
+      expect(bodies.every((body) => body.code === 'ACCOUNTS_PAUSED' && !('token' in body))).toBe(true);
+      expect(bodies[1]).toEqual(bodies[2]);
+    } finally {
+      process.env.NEXT_PUBLIC_CUSTOMER_ACCOUNTS_ENABLED = 'true';
+    }
+    expect(await User.countDocuments({})).toBe(before);
+  });
+
+  it('the real owner’s sign-in is never joined to that account, which stays as it was', async () => {
+    const guest = await typed();
+    owner(guest);
+    const before = await User.collection.findOne({ _id: guest._id });
+    const answer = await ownerSync();
+    expect(answer.status).toBe(500);
+    expect(JSON.stringify(await answer.json())).not.toContain('Stranger');
+    expect(await User.collection.findOne({ _id: guest._id })).toEqual(before);
+    expect(await User.countDocuments({ firebaseUid: mockProvider.uid })).toBe(0);
   });
 });

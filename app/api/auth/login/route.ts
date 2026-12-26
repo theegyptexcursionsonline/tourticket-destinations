@@ -1,3 +1,4 @@
+import { customerAccountsPausedResponse } from '@/lib/auth/customerAccountsPaused';
 import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -10,6 +11,9 @@ import { failedAdminLoginUpdate, loginRetryAfterSeconds } from '@/lib/security/a
 const invalidCredentials = () => NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
 
 export async function POST(request: NextRequest) {
+  const paused = customerAccountsPausedResponse();
+  if (paused) return paused;
+
   await dbConnect();
 
   try {

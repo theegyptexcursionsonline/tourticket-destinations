@@ -1,4 +1,5 @@
 // app/api/auth/signup/route.ts (Updated)
+import { customerAccountsPausedResponse } from '@/lib/auth/customerAccountsPaused';
 import { guardPublicAction } from '@/lib/security/guardPublicAction';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -11,6 +12,9 @@ import Tenant from '@/lib/models/Tenant';
 import { buildStrictTenantQuery, getTenantFromRequest, getTenantEmailBranding } from '@/lib/tenant';
 
 export async function POST(request: NextRequest) {
+  const paused = customerAccountsPausedResponse();
+  if (paused) return paused;
+
   await dbConnect();
 
   const limited = await guardPublicAction(request, 'customer-signup', { perVisitor: 5, minutes: 60 });

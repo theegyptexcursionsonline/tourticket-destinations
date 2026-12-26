@@ -26,6 +26,8 @@ const calls: Record<string, () => Promise<Response>> = {
   'promo code': async () => (await import('@/app/api/discounts/verify/route')).POST(post('/api/discounts/verify', { code: 'SAVE' })),
   'booking reference': async () => (await import('@/app/api/booking/verify/[reference]/route')).GET(new NextRequest('https://brand.example/api/booking/verify/X-1'), { params: Promise.resolve({ reference: 'X-1' }) }),
 };
+// The password addresses answer only while accounts are switched on.
+beforeAll(() => { process.env.NEXT_PUBLIC_CUSTOMER_ACCOUNTS_ENABLED = 'true'; });
 beforeEach(() => { mockAsked.mockClear(); mockLimits.mockReset(); mockLimits.mockResolvedValue({ allowed: true }); jest.spyOn(console, 'error').mockImplementation(() => {}); });
 afterEach(() => { jest.restoreAllMocks(); });
 

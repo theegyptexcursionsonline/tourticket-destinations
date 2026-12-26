@@ -90,6 +90,8 @@ function bearer(token: string) {
   });
 }
 
+// The password addresses answer only while accounts are switched on.
+beforeAll(() => { process.env.NEXT_PUBLIC_CUSTOMER_ACCOUNTS_ENABLED = 'true'; });
 beforeAll(async () => {
   process.env.JWT_SECRET = 'unit-test-customer-sign-in-secret-0123456789';
   const password = await bcrypt.hash(PASSWORD, 4);
