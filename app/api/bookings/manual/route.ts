@@ -1,3 +1,4 @@
+import { addressMarks, SIGN_IN_FIELDS } from '@/lib/bookings/accountBookings';
 import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import type { Types } from 'mongoose';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
@@ -295,7 +296,7 @@ async function POSTHandler(request: NextRequest) {
 
     // Find or create user by email
     const emailLower = String(customerEmail).trim().toLowerCase();
-    let user: any = await User.findOne({ email: emailLower }).lean();
+    let user: any = await User.findOne({ email: emailLower }).select(SIGN_IN_FIELDS).lean();
     if (!user) {
       const nameParts = splitName(String(customerName));
       const created = await User.create({
@@ -317,6 +318,7 @@ async function POSTHandler(request: NextRequest) {
       bookingReference,
       tour: tourId,
       user: (user as any)._id,
+      ...addressMarks(user, { name: String(customerName), by: 'staff' }),
       source: 'manual',
       // The model turns the signed-in user's id into a record id when it saves.
       createdBy: auth.userId === 'env-admin' ? undefined : (auth.userId as unknown as Types.ObjectId),

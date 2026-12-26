@@ -186,7 +186,8 @@ describe('Stripe webhook — hosted checkout lifecycle', () => {
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_unit';
     mockBookingFind.mockResolvedValue([]);
     mockTourFindOne.mockResolvedValue(tour);
-    mockUserFindOne.mockResolvedValue({ _id: 'user-1', email: 'qa@example.com', firstName: 'QA', lastName: 'Guest' });
+    const account = { _id: 'user-1', email: 'qa@example.com', firstName: 'QA', lastName: 'Guest' };
+    mockUserFindOne.mockReturnValue({ select: async (fields: string) => (fields.includes('+password') ? { ...account, password: 'set' } : account) });
     mockBookingCreate.mockImplementation(async ([doc]: [Record<string, unknown>]) => [{ ...doc, _id: 'booking-1' }]);
     mockQuoteUpdateOne.mockResolvedValue({ matchedCount: 1, modifiedCount: 1 });
     mockRefundCreate.mockResolvedValue({ id: 're_test_1' });

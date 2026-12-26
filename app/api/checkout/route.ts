@@ -1,3 +1,5 @@
+import { addressMarks, SIGN_IN_FIELDS } from '@/lib/bookings/accountBookings';
+import { authenticateCustomerSession } from '@/lib/auth/customerSession';
 import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import { CATALOGUE_CURRENCY_SYMBOL, paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { isRetryableOrderError, OrderBusyError, runOrderTransaction } from '@/lib/checkout/orderTransaction';
@@ -458,7 +460,7 @@ export async function POST(request: Request) {
     // Associate checkout by normalized email; never trust a client-supplied user id.
     {
       const normalizedCustomerEmail = String(customer.email).trim().toLowerCase();
-      const existingUser = await User.findOne({ email: normalizedCustomerEmail });
+      const existingUser = await User.findOne({ email: normalizedCustomerEmail }).select(SIGN_IN_FIELDS);
       
       if (existingUser) {
         user = existingUser;
@@ -517,13 +519,17 @@ export async function POST(request: Request) {
           }
         } catch (userError: any) {
           if (userError.code === 11000) {
-            user = await User.findOne({ email: customer.email });
+            user = await User.findOne({ email: customer.email }).select(SIGN_IN_FIELDS);
           } else {
             throw userError;
           }
         }
       }
     }
+
+    // A session only says who is booking; a refused or missing one means a guest.
+    const session = request.headers.get('authorization') ? await authenticateCustomerSession(request) : null;
+    const signedInAccountId = session?.success ? String(session.user._id) : null;
 
     if (!user) {
       return NextResponse.json(
@@ -585,6 +591,7 @@ export async function POST(request: Request) {
           bookingReference, // Provide the reference explicitly
           tour: tour._id,
           user: user._id,
+          ...addressMarks(user, { name: `${customer.firstName} ${customer.lastName}`, by: 'guest', signedInAccountId }),
           date: bookingDate,
           dateString: bookingDateString, // Store original YYYY-MM-DD for timezone-safe display
           time: bookingTime,

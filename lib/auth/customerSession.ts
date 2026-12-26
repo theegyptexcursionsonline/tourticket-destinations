@@ -69,7 +69,7 @@ async function customerForPlatformToken(token: string): Promise<IUser | null> {
  * (eeo/tourticket lib/auth/passwordReset.ts), never a JWT.
  */
 export async function authenticateCustomerSession(
-  request: NextRequest,
+  request: Pick<NextRequest, 'headers'>,
 ): Promise<CustomerAuthenticationResult> {
   const authorization = request.headers.get('authorization');
   if (!authorization?.startsWith('Bearer ')) return rejected('Authentication required');

@@ -1,5 +1,6 @@
 // app/api/bookings/[id]/cancel/route.ts
 // User-facing booking cancellation endpoint with ownership verification
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -72,6 +73,9 @@ export async function POST(
     if (!bookingUser || bookingUser._id.toString() !== authenticatedUserId) {
       return NextResponse.json({ error: 'You can only cancel your own bookings' }, { status: 403 });
     }
+    if (booking.awaitingAddressProof && authentication.user.emailVerified !== true) {
+      return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    }
 
     // Check if already cancelled
     if (booking.status === 'Cancelled') {
@@ -87,7 +91,7 @@ export async function POST(
       // Body may be empty - that's fine
     }
 
-    const customerName = `${bookingUser.firstName || ''} ${bookingUser.lastName || ''}`.trim() || 'Valued Customer';
+    const customerName = bookingGuestName(booking, bookingUser) || 'Valued Customer';
     const due = await cancelBookingWithRefundTask(booking, {
       cancelledBy: 'guest', customerName, customerEmail: bookingUser.email, tourTitle: tour?.title,
     });

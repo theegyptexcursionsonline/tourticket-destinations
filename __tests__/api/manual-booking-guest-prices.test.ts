@@ -35,7 +35,7 @@ jest.mock('@/lib/models/Tour', () => ({
 }));
 jest.mock('@/lib/models/user', () => ({
   __esModule: true,
-  default: { findOne: () => ({ lean: async () => ({ _id: 'user-1', email: 'qa@example.com' }) }), create: jest.fn() },
+  default: { findOne: () => ({ select: (fields: string) => ({ lean: async () => ({ _id: 'user-1', email: 'qa@example.com', ...(fields.includes('+password') ? { password: 'set' } : {}) }) }) }), create: jest.fn() },
 }));
 jest.mock('@/lib/models/SpecialOffer', () => ({
   __esModule: true,
@@ -148,6 +148,7 @@ describe('POST /api/bookings/manual — guest prices', () => {
     const response = await POST(request({ ...baseBody, bookingOptionType: 'Family', bookingOptionKey: 'family-key' }));
     expect(response.status).toBe(200);
     expect(recorded()).toMatchObject({ totalPrice: 285, guestPrices: { adult: 100, child: 70, infant: 15 } });
+    expect(recorded()).toMatchObject({ source: 'manual', bookedAs: 'staff', awaitingAddressProof: true });
     expect(mockSendConfirmation.mock.calls[0][0].participantBreakdown).toBe('2 x Adult ($100.00), 1 x Child ($70.00), 1 x Infant ($15.00)');
     expect(mockSendConfirmation.mock.calls[0][0].orderedItems[0].guestPrices).toEqual({ adult: 100, child: 70, infant: 15 });
   });

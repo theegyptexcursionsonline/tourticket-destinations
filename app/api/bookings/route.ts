@@ -1,3 +1,4 @@
+import { bookingGuestName, bookingsOfAccount } from '@/lib/bookings/accountBookings';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/bookings/route.ts
 import { NextResponse } from 'next/server';
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
           { status: authentication.statusCode }
         );
       }
-      query.user = authentication.user._id;
+      Object.assign(query, bookingsOfAccount(authentication.user));
     }
 
     const skip = (page - 1) * limit;
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
       user: booking.user ? {
         ...booking.user,
         id: booking.user._id,
-        name: booking.user.name || `${booking.user.firstName || ''} ${booking.user.lastName || ''}`.trim(),
+        name: bookingGuestName(booking, booking.user),
       } : null,
     }));
 

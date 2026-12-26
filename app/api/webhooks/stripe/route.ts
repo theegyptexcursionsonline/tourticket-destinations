@@ -1,3 +1,4 @@
+import { addressMarks, SIGN_IN_FIELDS } from '@/lib/bookings/accountBookings';
 import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { completePaidReplay } from '@/lib/checkout/completePaidReplay';
@@ -395,7 +396,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
   if (!Number.isSafeInteger(succeededAtSeconds) || succeededAtSeconds <= 0) throw new Error('Trusted payment completion time unavailable');
   deadlines.forEach((deadline) => assertFutureDeparture(deadline, succeededAtSeconds * 1000));
 
-  let user = await User.findOne({ email: customerEmail });
+  let user = await User.findOne({ email: customerEmail }).select(SIGN_IN_FIELDS);
   if (!user) {
     try {
       user = await User.create({
@@ -407,7 +408,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
       console.log('[Webhook] Created guest user');
     } catch (userError: any) {
       if (userError.code === 11000) {
-        user = await User.findOne({ email: customerEmail });
+        user = await User.findOne({ email: customerEmail }).select(SIGN_IN_FIELDS);
       } else {
         throw userError;
       }
@@ -619,6 +620,8 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
         bookingReference,
         tour: tour._id,
         user: user._id,
+        ...addressMarks(user, { name: `${customerFirstName} ${customerLastName}`, by: 'guest' }),
+        finishedByPaymentEvent: true,
         date: bookingDate,
         dateString: bookingDateString,
         time: bookingTime,

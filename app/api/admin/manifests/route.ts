@@ -1,5 +1,6 @@
 // app/api/admin/manifests/route.ts
 import { NextRequest, NextResponse } from 'next/server';
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
 import Tour from '@/lib/models/Tour';
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     .populate({
         path: 'user',
         model: User,
-        select: 'name email', // Select the fields you need from the User model
+        select: 'firstName lastName name email', // Select the fields you need from the User model
     })
     .sort({ time: 1 }); // Sort by the booking time for an organized list
 
@@ -62,7 +63,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
         tour,
         date: startDate.toISOString().split('T')[0], // Return the queried date
-        bookings,
+        bookings: bookings.map((booking) => {
+            const row = booking.toJSON() as any;
+            return row.user ? { ...row, user: { ...row.user, name: bookingGuestName(row, row.user) } } : row;
+        }),
     });
 
   } catch (error) {

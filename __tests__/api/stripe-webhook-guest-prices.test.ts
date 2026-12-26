@@ -189,7 +189,8 @@ describe('Stripe webhook — guest prices on the recorded booking', () => {
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_unit';
     mockBookingFind.mockResolvedValue([]);
     mockTourFindOne.mockResolvedValue(tour);
-    mockUserFindOne.mockResolvedValue({ _id: 'user-1', email: 'qa@example.com', firstName: 'QA', lastName: 'Guest' });
+    const account = { _id: 'user-1', email: 'qa@example.com', firstName: 'QA', lastName: 'Guest' };
+    mockUserFindOne.mockReturnValue({ select: async (fields: string) => (fields.includes('+password') ? { ...account, password: 'set' } : account) });
     mockBookingCreate.mockImplementation(async ([doc]: [Record<string, unknown>]) => [{ ...doc, _id: 'booking-1' }]);
     mockSendConfirmation.mockResolvedValue(undefined);
     mockSendAdminAlert.mockResolvedValue(undefined);
@@ -236,6 +237,8 @@ describe('Stripe webhook — guest prices on the recorded booking', () => {
     const { response, paymentIntent } = await fire([{ bo: 'legacy', a: 2, c: 1, n: 1 }], legacySubtotal);
     expect(response.status).toBe(200);
     expect(mockBookingCreate).toHaveBeenCalledTimes(1);
+    expect(recorded()).toMatchObject({ awaitingAddressProof: true, bookedAs: 'guest', finishedByPaymentEvent: true });
+    expect(recorded().bookedForName).toBeTruthy();
     expect(recorded()).toMatchObject({
       guestPrices: { adult: 100, child: 50, infant: 0 },
       adultGuests: 2, childGuests: 1, infantGuests: 1,

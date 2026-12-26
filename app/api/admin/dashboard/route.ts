@@ -1,4 +1,5 @@
 // app/api/admin/dashboard/route.ts
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
@@ -160,7 +161,7 @@ async function fetchDashboardStats(
           try {
             const tourTitle = booking.tour?.title || 'Unknown Tour';
             const userName = booking.user
-              ? `${booking.user.firstName || ''} ${booking.user.lastName || ''}`.trim() || booking.user.email || 'Unknown User'
+              ? bookingGuestName(booking, booking.user) || booking.user.email || 'Unknown User'
               : 'Unknown User';
             return {
               id: booking._id.toString(),

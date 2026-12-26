@@ -1,3 +1,4 @@
+import { bookingGuestName, bookingGuestPhone } from '@/lib/bookings/accountBookings';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/resend-notification/route.ts
@@ -56,7 +57,7 @@ async function POSTHandler(
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
     const tenantBranding = getTenantEmailBranding(tenantConfig as any, baseUrl);
 
-    const customerName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.name || 'Valued Customer';
+    const customerName = bookingGuestName(booking, user) || 'Valued Customer';
     const common = {
       customerName,
       customerEmail: user.email,
@@ -83,7 +84,7 @@ async function POSTHandler(
         const totalGuests = adults + children + infants || Number(booking.guests || 1);
         await EmailService.sendBookingConfirmation({
           ...common,
-          customerPhone: user.phone,
+          customerPhone: bookingGuestPhone(booking, user),
           bookingTime: booking.time,
           participants: `${totalGuests} participant${totalGuests !== 1 ? 's' : ''}`,
           totalPrice: `${paidCurrencySymbol(booking.currency)}${Number(booking.totalPrice || 0).toFixed(2)}`,
@@ -122,7 +123,7 @@ async function POSTHandler(
         tourTitle: tour.title,
         customerName,
         customerEmail: user.email,
-        customerPhone: user.phone,
+        customerPhone: bookingGuestPhone(booking, user),
         bookingDate: formatBookingDate(booking.date),
         bookingTime: booking.time,
         oldStatus: booking.status,

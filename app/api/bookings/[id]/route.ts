@@ -1,4 +1,5 @@
 // app/api/bookings/[id]/route.ts
+import { bookingGuestName, bookingsOfAccount } from '@/lib/bookings/accountBookings';
 import { isRecordId } from '@/lib/utils/recordId';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -30,7 +31,7 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'A valid booking ID is required' }, { status: 400 });
     }
 
-    const booking = await Booking.findOne({ _id: id, user: userId })
+    const booking = await Booking.findOne({ _id: id, ...bookingsOfAccount(authentication.user) })
       .populate({
         path: 'tour',
         model: Tour,
@@ -80,7 +81,7 @@ export async function GET(
       user: bookingUser ? {
         ...bookingUser,
         id: bookingUser._id,
-        name: bookingUser.name || `${bookingUser.firstName || ''} ${bookingUser.lastName || ''}`.trim(),
+        name: bookingGuestName(booking, bookingUser),
       } : null,
     };
 

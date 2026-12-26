@@ -1,5 +1,6 @@
 // app/api/checkout/receipt/route.ts - Premium Ticket-Style Receipt
 // Uses the shared generateReceiptPdf utility for consistency
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import { NextRequest, NextResponse } from 'next/server';
 import { generateReceiptPdf } from '@/lib/utils/generateReceiptPdf';
 import dbConnect from '@/lib/dbConnect';
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
     const payload = {
       orderId,
       customer: {
-        name: [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Guest',
+        name: bookingGuestName(first, user) || 'Guest',
         email: user.email,
         phone: first.customerPhone,
       },

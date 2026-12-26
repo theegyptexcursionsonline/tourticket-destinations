@@ -1,4 +1,5 @@
 // app/api/tours/[tourId]/reviews/check/route.ts
+import { bookingsOfAccount } from '@/lib/bookings/accountBookings';
 import { isRecordId } from '@/lib/utils/recordId';
 import dbConnect from '@/lib/dbConnect';
 import Booking, { type BookingStatus } from '@/lib/models/Booking';
@@ -67,7 +68,7 @@ export async function GET(
 
     const eligibleBooking = await Booking.findOne({
       tour: new mongoose.Types.ObjectId(tourId),
-      user: new mongoose.Types.ObjectId(userId),
+      ...bookingsOfAccount(authentication.user),
       tenantId: (tour as any).tenantId,
       status: { $in: REVIEW_ELIGIBLE_STATUSES },
       date: { $lt: new Date() },

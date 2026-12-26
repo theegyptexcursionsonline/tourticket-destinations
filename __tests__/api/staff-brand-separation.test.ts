@@ -63,7 +63,7 @@ describe('the booking list', () => {
 
   it('gives a guest their own, and never an unlimited page', async () => {
     await list('/api/bookings?limit=100000&page=-4');
-    expect(asked('find')).toEqual({ user: 'guest-1' });
+    expect(asked('find')).toEqual({ user: 'guest-1', awaitingAddressProof: { $ne: true } });
     expect([asked('limit'), asked('skip')]).toEqual([100, 0]);
   });
 });
@@ -71,7 +71,7 @@ describe('the booking list', () => {
 it('one guest booking is looked up with its owner, so another guest’s is "not found"', async () => {
   const { GET } = await import('@/app/api/bookings/[id]/route');
   const answer = await GET(get('/api/bookings/507f1f77bcf86cd799439011'), { params: Promise.resolve({ id: '507f1f77bcf86cd799439011' }) });
-  expect(asked('findOne')).toEqual({ _id: '507f1f77bcf86cd799439011', user: 'guest-1' });
+  expect(asked('findOne')).toEqual({ _id: '507f1f77bcf86cd799439011', user: 'guest-1', awaitingAddressProof: { $ne: true } });
   expect(answer.status).toBe(404);
 });
 

@@ -1,3 +1,4 @@
+import { bookingGuestName, bookingGuestPhone } from '@/lib/bookings/accountBookings';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/route.ts (Fixed - with correct EmailService)
@@ -150,7 +151,7 @@ export async function GET(
       user: user ? {
         ...user,
         id: user._id,
-        name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        name: bookingGuestName(booking, user),
       } : null,
     };
 
@@ -240,7 +241,7 @@ async function PATCHHandler(
     const statusChanged = toBookingStatusCode(String(oldStatus)) !== toBookingStatusCode(String(normalizedStatus));
 
     const staffContext = {
-      customerName: `${(currentBooking.user as any)?.firstName || ''} ${(currentBooking.user as any)?.lastName || ''}`.trim() || undefined,
+      customerName: bookingGuestName(currentBooking, currentBooking.user as any) || undefined,
       customerEmail: (currentBooking.user as any)?.email,
       tourTitle: (currentBooking.tour as any)?.title,
     };
@@ -308,11 +309,9 @@ async function PATCHHandler(
       operator: 'skipped',
     };
     if (statusChanged && updatedUser && updatedTour) {
-      const customerName = updatedUser.name ||
-        `${updatedUser.firstName || ''} ${updatedUser.lastName || ''}`.trim() ||
-        'Valued Customer';
+      const customerName = bookingGuestName(updatedBooking, updatedUser) || 'Valued Customer';
       const customerEmail = updatedUser.email || '';
-      const customerPhone = updatedBooking.customerPhone || updatedUser.phone;
+      const customerPhone = bookingGuestPhone(updatedBooking, updatedUser);
       const tourTitle = updatedTour.title || 'Tour';
       const bookingDate = formatBookingDate(updatedBooking.dateString || updatedBooking.date);
       const bookingTime = updatedBooking.time;
@@ -425,7 +424,7 @@ async function PATCHHandler(
       user: finalUser ? {
         ...finalUser,
         id: finalUser._id,
-        name: finalUser.name || `${finalUser.firstName || ''} ${finalUser.lastName || ''}`.trim(),
+        name: bookingGuestName(updatedBooking, finalUser),
       } : null,
       notifications,
       refundListed,

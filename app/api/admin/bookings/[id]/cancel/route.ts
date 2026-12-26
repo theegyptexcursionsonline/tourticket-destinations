@@ -1,3 +1,4 @@
+import { bookingGuestName, bookingGuestPhone } from '@/lib/bookings/accountBookings';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/admin/bookings/[id]/cancel/route.ts
@@ -77,7 +78,7 @@ async function POSTHandler(
     const previousStatus = booking.status;
     const due = await cancelBookingWithRefundTask(booking, {
       cancelledBy: 'staff',
-      customerName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || undefined,
+      customerName: bookingGuestName(booking, user) || undefined,
       customerEmail: user?.email,
       tourTitle: tour?.title,
     });
@@ -98,7 +99,7 @@ async function POSTHandler(
     if (user && tour) {
       try {
         await EmailService.sendCancellationConfirmation({
-          customerName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Valued Customer',
+          customerName: bookingGuestName(booking, user) || 'Valued Customer',
           customerEmail: user.email,
           tourTitle: tour.title,
           bookingDate: formatBookingDate(booking.date),
@@ -123,9 +124,9 @@ async function POSTHandler(
       await EmailService.sendAdminBookingStatusUpdate({
         bookingId: (booking._id as any).toString(),
         tourTitle: tour?.title || 'Tour',
-        customerName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Customer',
+        customerName: bookingGuestName(booking, user) || 'Customer',
         customerEmail: user?.email || '',
-        customerPhone: user?.phone,
+        customerPhone: bookingGuestPhone(booking, user),
         bookingDate: formatBookingDate(booking.date),
         bookingTime: booking.time,
         oldStatus: previousStatus,

@@ -1,3 +1,4 @@
+import { bookingsOfAccount } from '@/lib/bookings/accountBookings';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
@@ -24,12 +25,12 @@ export async function GET(request: NextRequest) {
     console.log('📚 Booking model:', Booking.modelName);
 
     // 4. Fetch bookings count first
-    const bookingCount = await Booking.countDocuments({ user: userId });
+    const bookingCount = await Booking.countDocuments(bookingsOfAccount(user));
     console.log('📊 Total bookings for user:', bookingCount);
 
     // 5. Fetch bookings with detailed logging
     console.log('🔍 Fetching bookings...');
-    const bookings = await Booking.find({ user: userId })
+    const bookings = await Booking.find(bookingsOfAccount(user))
       .populate({
         path: 'tour',
         model: Tour,

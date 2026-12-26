@@ -24,6 +24,14 @@ export interface IBooking extends Document {
   bookingReference: string;
   tour: mongoose.Types.ObjectId;
   user: mongoose.Types.ObjectId;
+  /** Made as a guest while the account's address was unproven (lib/bookings/accountBookings.ts). */
+  awaitingAddressProof?: boolean;
+  /** The guest's own name, kept when the account's name may be somebody else's. */
+  bookedForName?: string;
+  /** How it was made: by a signed-in account, by a guest typing an address, or entered by staff. */
+  bookedAs?: 'signed_in' | 'guest' | 'staff';
+  /** Written by the payment provider's event because the checkout never finished. */
+  finishedByPaymentEvent?: boolean;
   // Booking source tracking
   source?: 'online' | 'manual' | 'app';
   createdBy?: mongoose.Types.ObjectId; // Admin user who created manual booking
@@ -198,6 +206,10 @@ const BookingSchema: Schema<IBooking> = new Schema({
       message: 'Invalid user ID format'
     }
   },
+  awaitingAddressProof: { type: Boolean },
+  bookedForName: { type: String, trim: true, maxlength: 160 },
+  bookedAs: { type: String, enum: ['signed_in', 'guest', 'staff'] },
+  finishedByPaymentEvent: { type: Boolean },
 
   source: {
     type: String,

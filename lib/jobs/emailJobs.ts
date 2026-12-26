@@ -1,4 +1,5 @@
 // lib/jobs/emailJobs.ts
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import type { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import Booking from '@/lib/models/Booking';
@@ -62,7 +63,7 @@ export async function sendTripReminders() {
         const companyName = tenantConfig?.name || 'Excursions Online';
 
         await EmailService.sendTripReminder({
-          customerName: `${(booking.user as any).firstName} ${(booking.user as any).lastName}`,
+          customerName: bookingGuestName(booking, booking.user as any) || 'there',
           customerEmail: (booking.user as any).email,
           tourTitle: (booking.tour as any).title,
           bookingDate: formatBookingDate(booking.date),
@@ -128,7 +129,7 @@ export async function sendTripCompletionEmails() {
         const tenantBranding = getTenantEmailBranding(tenantConfig as any, baseUrl);
 
         await EmailService.sendTripCompletion({
-          customerName: `${(booking.user as any).firstName} ${(booking.user as any).lastName}`,
+          customerName: bookingGuestName(booking, booking.user as any) || 'there',
           customerEmail: (booking.user as any).email,
           tourTitle: (booking.tour as any).title,
           bookingDate: formatBookingDate(booking.date),
