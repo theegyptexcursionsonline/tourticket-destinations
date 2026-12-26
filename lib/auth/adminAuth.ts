@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/jwt';
+import { sessionPredatesCutoff } from '@/lib/auth/sessionValidity';
 import {
   AdminPermission,
   AdminRole,
@@ -126,7 +127,7 @@ export async function requireAdminAuth(
   ]);
   await dbConnect();
   const user = await User.findById(String(payload.sub))
-    .select('+password email firstName lastName role permissions tenantIds adminPortalScopes isActive twoFactorEnabled twoFactorRecoveryPending')
+    .select('+password email firstName lastName role permissions tenantIds adminPortalScopes isActive twoFactorEnabled twoFactorRecoveryPending sessionsValidFrom')
     .lean<any>();
   if (!user || !user.isActive || !user.role || user.role === 'customer') {
     return unauthorizedResponse();
@@ -137,7 +138,7 @@ export async function requireAdminAuth(
   const tenantIds = resolveAdminNetworkTenantIds(role, user.tenantIds);
 
   // A changed password or a lowered role ends every session already open.
-  if (!staffSessionStillStands(payload, user, {
+  if (sessionPredatesCutoff(payload.iat, user.sessionsValidFrom) || !staffSessionStillStands(payload, user, {
     permissions: heldPermissions,
     tenantIds: [...tenantIds, ...serializeTenantIds(user.tenantIds)],
   })) {

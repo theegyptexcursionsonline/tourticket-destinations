@@ -1,4 +1,5 @@
 // app/api/admin/accept-invitation/route.ts
+import { sessionsValidFromNow, withoutOpenResetLinks } from '@/lib/auth/sessionValidity';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import dbConnect from '@/lib/dbConnect';
@@ -93,6 +94,7 @@ async function POSTHandler(request: NextRequest) {
     if (granted.tenantIds) set.tenantIds = granted.tenantIds;
     if (requiresPasswordSetup) {
       set.password = await bcrypt.hash(password as string, 10);
+      set.sessionsValidFrom = sessionsValidFromNow();
     }
 
     const accepted = await User.findOneAndUpdate(
@@ -111,6 +113,7 @@ async function POSTHandler(request: NextRequest) {
         $unset: {
           invitationToken: 1,
           invitationExpires: 1,
+          ...(requiresPasswordSetup ? withoutOpenResetLinks : {}),
           ...Object.fromEntries(PENDING_ADMIN_FIELDS.map((field) => [field, 1])),
           pendingAdminTenantIds: 1,
         },

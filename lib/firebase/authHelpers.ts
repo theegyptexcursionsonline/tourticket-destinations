@@ -1,7 +1,8 @@
 // Firebase Authentication helper utilities
-import { verifyFirebaseToken } from './admin';
+import { getFirebaseUser, verifyFirebaseToken } from './admin';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/lib/models/user';
+import { sessionPredatesCutoff } from '@/lib/auth/sessionValidity';
 import { NextRequest } from 'next/server';
 
 /**
@@ -66,6 +67,14 @@ export async function authenticateFirebaseUser(request: NextRequest) {
     };
   }
 
+  if (sessionPredatesCutoff(verifyResult.signedInAt, user.sessionsValidFrom)) {
+    return {
+      success: false,
+      error: 'Invalid or expired token',
+      statusCode: 401,
+    };
+  }
+
   return {
     success: true,
     user,
@@ -74,6 +83,9 @@ export async function authenticateFirebaseUser(request: NextRequest) {
     emailVerified: verifyResult.emailVerified,
   };
 }
+
+/** The account was switched off, or its password changed after this sign-in. */
+export class EndedSessionError extends Error {}
 
 /**
  * Sync Firebase user with MongoDB
@@ -86,6 +98,8 @@ export async function syncFirebaseUserToMongo(firebaseUser: {
   photoURL?: string | null;
   emailVerified: boolean;
   providerData?: any[];
+  /** When the person signed in, in seconds. */
+  signedInAt?: number;
 }) {
   await dbConnect();
 
@@ -110,8 +124,11 @@ export async function syncFirebaseUserToMongo(firebaseUser: {
   // Check if user already exists by Firebase UID
   let user = await User.findOne({ firebaseUid: firebaseUser.uid });
   let isNewUser = false;
+  const mayStillSignIn = (account: { isActive?: boolean; sessionsValidFrom?: Date }) =>
+    account.isActive !== false && !sessionPredatesCutoff(firebaseUser.signedInAt, account.sessionsValidFrom);
 
   if (user) {
+    if (!mayStillSignIn(user)) throw new EndedSessionError();
     // Update existing user (same Firebase account)
     user.email = firebaseUser.email || user.email;
     user.emailVerified = firebaseUser.emailVerified;
@@ -119,6 +136,13 @@ export async function syncFirebaseUserToMongo(firebaseUser: {
     user.authProvider = authProvider;
     user.lastLoginAt = new Date();
     await user.save();
+    // A password reset through the provider's own link never passes through
+    // here. The main site and the app learn of it at the next sign-in.
+    const provider = await getFirebaseUser(firebaseUser.uid);
+    const changedAt = Date.parse(provider.user?.tokensValidAfterTime ?? '');
+    if (Number.isFinite(changedAt)) {
+      await User.updateOne({ _id: user._id }, { $max: { sessionsValidFrom: new Date(changedAt) } });
+    }
   } else {
     if (!firebaseUser.emailVerified || !firebaseUser.email) {
       throw new Error('A verified Firebase email is required');

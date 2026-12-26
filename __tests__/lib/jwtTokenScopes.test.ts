@@ -86,7 +86,7 @@ describe('token verifiers', () => {
 });
 
 describe('token minters', () => {
-  it('are only customer sign-in, checkout receipts and admin sessions', () => {
+  it('are only customer sign-in, a changed password, checkout receipts and admin sessions', () => {
     const minters = [...sourceFiles(path.join(ROOT, 'app')), ...sourceFiles(path.join(ROOT, 'lib'))]
       .filter((file) => /\bsignToken\(/.test(fs.readFileSync(file, 'utf8')))
       .map(relative)
@@ -97,6 +97,8 @@ describe('token minters', () => {
       'app/api/auth/login/route.ts',
       'app/api/auth/signup/route.ts',
       'app/api/checkout/route.ts',
+      // The device that changes the password gets a new customer session; every other one ends.
+      'app/api/user/change-password/route.ts',
       'lib/auth/adminSession.ts',
     ]);
   });

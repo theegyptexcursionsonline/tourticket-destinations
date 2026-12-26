@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseToken } from '@/lib/firebase/admin';
-import { syncFirebaseUserToMongo } from '@/lib/firebase/authHelpers';
+import { EndedSessionError, syncFirebaseUserToMongo } from '@/lib/firebase/authHelpers';
 
 /**
  * POST /api/auth/firebase/sync
@@ -72,8 +72,15 @@ export async function POST(request: NextRequest) {
         providerData: claims.firebase?.sign_in_provider
           ? [{ providerId: claims.firebase.sign_in_provider }]
           : [],
+        signedInAt: verifyResult.signedInAt,
       });
     } catch (syncError: any) {
+      if (syncError instanceof EndedSessionError) {
+        return NextResponse.json(
+          { success: false, code: 'SESSION_ENDED', error: 'Invalid or expired token' },
+          { status: 401 },
+        );
+      }
       console.error('MongoDB sync error:', syncError);
       return NextResponse.json(
         { success: false, error: 'Unable to sign in with this Firebase account' },

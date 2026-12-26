@@ -105,6 +105,11 @@ jest.mock('@/lib/models/user', () => ({
       mockQuery(() => mockState.users.find((user) => mockMatches(user, filter)) ?? null),
     findById: (id: unknown) =>
       mockQuery(() => mockState.users.find((user) => String(user._id) === String(id)) ?? null),
+    updateOne: async (filter: Record<string, unknown>) => {
+      const user = mockState.users.find((candidate) => mockMatches(candidate, filter));
+      if (user) mockState.effects.push('user:update');
+      return { matchedCount: user ? 1 : 0 };
+    },
     findByIdAndUpdate: (id: unknown) => mockQuery(() => {
       mockState.effects.push('user:update');
       return mockState.users.find((user) => String(user._id) === String(id)) ?? null;

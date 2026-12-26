@@ -49,6 +49,8 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
 }
 
+const SESSION_ENDED = Symbol('session ended');
+
 // --- Context Creation ---
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -101,6 +103,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       } else {
         // Get detailed error from response
         const errorData = await response.json().catch(() => ({}));
+        if (errorData.code === 'SESSION_ENDED') {
+          // The password changed or the account was switched off: sign out here
+          // too, so the page does not show a signed-in guest the server refuses.
+          const auth = await getFirebaseAuth();
+          if (auth) await signOut(auth);
+          return SESSION_ENDED;
+        }
         console.error('Failed to sync user with backend:', {
           status: response.status,
           error: errorData.error || 'Unknown error',
@@ -142,6 +151,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
           // Sync with backend and get MongoDB user data
           const mongoUser = await syncUserWithBackend(fbUser);
+          if (mongoUser === SESSION_ENDED) return;
 
           if (mongoUser) {
             // Normalize user data
@@ -210,6 +220,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // Sync with backend
       const mongoUser = await syncUserWithBackend(firebaseUser);
+      if (mongoUser === SESSION_ENDED) return;
       if (mongoUser) {
         const normalizedUser: User = {
           id: mongoUser.id || mongoUser._id || firebaseUser.uid,

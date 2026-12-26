@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/lib/models/user';
+import { sessionsValidFromNow } from '@/lib/auth/sessionValidity';
 import { requireAdminAuth } from '@/lib/auth/adminAuth';
 import {
   ADMIN_PERMISSIONS,
@@ -102,7 +103,8 @@ async function PATCHHandler(
   // While this has a theoretical race condition risk, it's acceptable for this use case
   // since team updates are infrequent and we need pre/post values for email notifications.
   // For high-frequency updates, consider using findByIdAndUpdate with versioning.
-  const user = await User.findById(id).select('+password');
+  const user = await User.findById(id)
+    .select('+password +passwordResetTokenHash +passwordResetToken +passwordResetExpires');
 
   if (!user || user.role === 'customer') {
     return NextResponse.json(
@@ -170,6 +172,7 @@ async function PATCHHandler(
   
   if (typeof updates.isActive === 'boolean') {
     user.isActive = updates.isActive;
+    if (!updates.isActive) user.sessionsValidFrom = sessionsValidFromNow();
   }
 
   if (updates.role) {
@@ -188,6 +191,10 @@ async function PATCHHandler(
       );
     }
     user.password = await bcrypt.hash(updates.password, 10);
+    user.sessionsValidFrom = sessionsValidFromNow();
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
   }
 
   await user.save();
@@ -356,7 +363,7 @@ async function DELETEHandler(
   if (revocation.outcome === 'reverted_to_customer') {
     // Never delete the person. Bookings, profile and storefront sign-in belong
     // to them, not to the admin role being removed.
-    update.$set = { role: 'customer', permissions: [], tenantIds: [] };
+    update.$set = { role: 'customer', permissions: [], tenantIds: [], sessionsValidFrom: sessionsValidFromNow() };
     (update.$unset as Record<string, unknown>).adminPortalScopes = 1;
   } else {
     update.$set = {

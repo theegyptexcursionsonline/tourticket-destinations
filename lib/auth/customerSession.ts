@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import { verifyToken } from '@/lib/jwt';
+import { sessionPredatesCutoff } from '@/lib/auth/sessionValidity';
 import { verifyFirebaseToken } from '@/lib/firebase/admin';
 import User, { type IUser } from '@/lib/models/user';
 
@@ -50,7 +51,8 @@ async function customerForPlatformToken(token: string): Promise<IUser | null> {
   if (payload?.scope !== CUSTOMER_SESSION_SCOPE || !/^[a-f\d]{24}$/i.test(subject)) {
     return null;
   }
-  return activeCustomer(await User.findOne({ _id: subject, isActive: NOT_DEACTIVATED }));
+  const user = activeCustomer(await User.findOne({ _id: subject, isActive: NOT_DEACTIVATED }));
+  return user && !sessionPredatesCutoff(payload.iat, user.sessionsValidFrom) ? user : null;
 }
 
 /**
@@ -79,7 +81,9 @@ export async function authenticateCustomerSession(
   const firebase = await verifyFirebaseToken(token);
   if (firebase.success && firebase.uid) {
     const user = activeCustomer(await User.findOne({ firebaseUid: firebase.uid, isActive: NOT_DEACTIVATED }));
-    return user ? { success: true, user } : rejected();
+    return user && !sessionPredatesCutoff(firebase.signedInAt, user.sessionsValidFrom)
+      ? { success: true, user }
+      : rejected();
   }
 
   const user = await customerForPlatformToken(token);

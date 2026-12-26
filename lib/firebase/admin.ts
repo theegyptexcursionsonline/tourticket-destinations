@@ -194,9 +194,13 @@ async function _getAdminDb() {
 export async function verifyFirebaseToken(idToken: string) {
   try {
     const auth = await getAdminAuth();
-    const decodedToken = await auth.verifyIdToken(idToken);
+    // The second argument asks the provider whether the password was changed or
+    // the account disabled since. Without it an old sign-in lasts up to an hour more.
+    const decodedToken = await auth.verifyIdToken(idToken, true);
     return {
       success: true,
+      // When the person signed in. `iat` moves with every hourly renewal.
+      signedInAt: decodedToken.auth_time,
       uid: decodedToken.uid,
       email: decodedToken.email,
       emailVerified: decodedToken.email_verified,

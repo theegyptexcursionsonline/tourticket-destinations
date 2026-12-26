@@ -71,6 +71,12 @@ export interface IUser extends Document {
   invitationToken?: string;
   invitationExpires?: Date;
   requirePasswordChange?: boolean;
+  /** Sign-ins older than this moment no longer count (lib/auth/sessionValidity.ts). */
+  sessionsValidFrom?: Date;
+  // Written by the main site and by the app; read here only to end them.
+  passwordResetTokenHash?: string;
+  passwordResetToken?: string;
+  passwordResetExpires?: Date;
   // Admin access an invitee has been offered but has NOT yet accepted. Nothing
   // here grants access: the grant only moves onto role/permissions/scopes when
   // the invitation is accepted, so an existing customer keeps shopping with the
@@ -182,6 +188,10 @@ const UserSchema: Schema<IUser> = new Schema({
     type: Boolean,
     default: false,
   },
+  sessionsValidFrom: { type: Date },
+  passwordResetTokenHash: { type: String, select: false },
+  passwordResetToken: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false },
   pendingAdminRole: {
     type: String,
     enum: ADMIN_ROLES.filter((role) => role !== 'customer'),
