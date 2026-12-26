@@ -1,8 +1,18 @@
 import { execFileSync } from 'node:child_process';
-import { validateNetlifyRevenueEvidence, validateRevenueProductionReadiness, type RevenueProductionProfile } from '../lib/revenue/productionVerifier';
+import {
+  REVENUE_PRODUCTION_PROFILES,
+  validateNetlifyRevenueEvidence,
+  validateRevenueProductionReadiness,
+  type RevenueProductionProfile,
+} from '../lib/revenue/productionVerifier';
 
-const BASE_URL = (process.env.REVENUEPILOT_BASE_URL || '').replace(/\/$/, '');
-const NETLIFY_SITE_ID = process.env.REVENUEPILOT_NETLIFY_SITE_ID || '';
+// Every public address of this deployment: each answers for itself.
+const SITES = [
+  'hurghadaspeedboat.com', 'hurghadaexcursionsonline.com', 'cairoexcursionsonline.com', 'makadibayexcursions.com',
+  'elgounaexcursions.com', 'luxorexcursions.com', 'aswanexcursions.com', 'sharmexcursionsonline.com',
+  'dahabexcursions.com', 'marsaalamexcursions.online',
+];
+const NETLIFY_SITE_ID = 'ee465df7-1474-43c2-a70b-e2db93bb3656';
 const NETLIFY_CLI = 'netlify-cli@26.2.0';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -27,8 +37,8 @@ function netlifyLogs() {
   return raw.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.startsWith('{')).map((line) => JSON.parse(line));
 }
 
-async function jsonRequest(path: string, init?: RequestInit) {
-  const response = await fetch(`${BASE_URL}${path}`, {
+async function jsonRequest(site: string, path: string, init?: RequestInit) {
+  const response = await fetch(`https://${site}${path}`, {
     ...init,
     redirect: 'error',
     signal: AbortSignal.timeout(20_000),
@@ -52,32 +62,62 @@ function machineUnauthorized(body: unknown) {
     && (error as { code?: unknown }).code === 'MACHINE_UNAUTHORIZED';
 }
 
-async function run() {
-  assert(/^https:\/\/[a-z0-9.-]+$/i.test(BASE_URL), 'REVENUEPILOT_BASE_URL must be an HTTPS origin.');
-  assert(/^[a-z0-9-]{8,}$/i.test(NETLIFY_SITE_ID), 'REVENUEPILOT_NETLIFY_SITE_ID is required.');
-  const profile = process.env.REVENUEPILOT_PRODUCTION_PROFILE || 'closed';
-  assert(profile === 'closed' || profile === 'canary-staged', 'REVENUEPILOT_PRODUCTION_PROFILE must be closed or canary-staged.');
-
-  const readiness = await jsonRequest('/api/v1/revenue/readiness');
+async function verifyWritingOff(site: string, profile: RevenueProductionProfile) {
+  const readiness = await jsonRequest(site, '/api/v1/revenue/readiness');
   assert(readiness.response.status === 200, 'Revenue readiness endpoint did not return 200.');
   assert((readiness.response.headers.get('cache-control') || '').includes('no-store'), 'Revenue readiness response must be no-store.');
-  const posture = validateRevenueProductionReadiness(readiness.body, profile as RevenueProductionProfile);
+  const posture = validateRevenueProductionReadiness(readiness.body, profile);
 
-  const catalogue = await jsonRequest('/api/v1/revenue/catalog');
+  const catalogue = await jsonRequest(site, '/api/v1/revenue/catalog');
   assert(catalogue.response.status === 401 && machineUnauthorized(catalogue.body), 'Anonymous machine catalogue access was not rejected.');
 
-  const apply = await jsonRequest('/api/v1/revenue/prices/apply', {
+  const apply = await jsonRequest(site, '/api/v1/revenue/prices/apply', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: '{}',
   });
   assert(apply.response.status === 401 && machineUnauthorized(apply.body), 'Anonymous price execution was not rejected before write processing.');
 
-  const cron = await jsonRequest('/api/cron/pricing-summaries');
+  const cron = await jsonRequest(site, '/api/cron/pricing-summaries');
   assert(cron.response.status === 401
     && Boolean(cron.body)
     && typeof cron.body === 'object'
     && (cron.body as { error?: unknown }).error === 'Unauthorized', 'Anonymous pricing recovery access was not rejected.');
+
+  return posture;
+}
+
+async function run() {
+  const profile = (process.env.REVENUEPILOT_PRODUCTION_PROFILE || 'read-only') as RevenueProductionProfile;
+  assert(REVENUE_PRODUCTION_PROFILES.includes(profile), `REVENUEPILOT_PRODUCTION_PROFILE must be one of: ${REVENUE_PRODUCTION_PROFILES.join(', ')}.`);
+  // The live sites answer for themselves whether price writing is off. The deploy and
+  // recovery evidence comes from the hosting account and needs its access key.
+  const scope = process.argv[2] || 'full';
+  assert(scope === 'full' || scope === 'writing-off', 'The only optional argument is writing-off.');
+
+  const postures = await Promise.all(SITES.map(async (site) => {
+    try {
+      return await verifyWritingOff(site, profile);
+    } catch (error) {
+      throw new Error(`${site}: ${error instanceof Error ? error.message : 'unknown failure'}`);
+    }
+  }));
+  const [posture] = postures;
+
+  if (scope === 'writing-off') {
+    console.log(JSON.stringify({
+      priceWritingOff: true,
+      profile,
+      sites: SITES,
+      pricingStatus: posture.status,
+      oneTimeWritingStatus: posture.commissioningStatus,
+      tourAllowlist: profile === 'canary-staged' ? 'exactly_one' : 'empty',
+      machineAuthentication: 'required',
+      cronAuthentication: 'required',
+      notCheckedHere: 'deploy and recovery evidence (pnpm revenue:verify-production)',
+    }, null, 2));
+    return;
+  }
 
   const headCommit = command('git', ['rev-parse', 'HEAD']);
   const deployment = validateNetlifyRevenueEvidence({
@@ -90,10 +130,10 @@ async function run() {
   console.log(JSON.stringify({
     verified: true,
     profile,
-    baseUrl: BASE_URL,
+    sites: SITES,
     pricingStatus: posture.status,
     canaryPrerequisitesConfigured: posture.productionCanaryPrerequisitesConfigured,
-    tourAllowlist: profile === 'closed' ? 'empty' : 'exactly_one',
+    tourAllowlist: profile === 'canary-staged' ? 'exactly_one' : 'empty',
     machineAuthentication: 'required',
     cronAuthentication: 'required',
     deploy: {

@@ -1,3 +1,4 @@
+import { revenuePilotPricingReadiness } from '@/lib/revenue/pricingReadiness';
 import { validateNetlifyRevenueEvidence, validateRevenueProductionReadiness } from '@/lib/revenue/productionVerifier';
 
 const readiness = (overrides: Record<string, boolean> = {}) => ({
@@ -62,6 +63,43 @@ describe('RevenuePilot production verifier', () => {
     expect(() => validateRevenueProductionReadiness(readiness({ tenantBindingsConfigured: false }), 'closed')).toThrow('tenantBindingsConfigured');
     expect(() => validateRevenueProductionReadiness({ ...readiness(), commissioningStatus: 'enabled' }, 'closed')).toThrow('commissioning');
     expect(() => validateRevenueProductionReadiness(readiness({ commissioningRequested: true }), 'closed')).toThrow('commissioning');
+  });
+
+  describe('read-only posture, the live state', () => {
+    const secret = 'x'.repeat(32);
+    const live = (env: Record<string, string> = {}) => revenuePilotPricingReadiness({ CRON_SECRET: 'cron', ...env } as unknown as NodeJS.ProcessEnv);
+
+    // Built from the site's own function, so a field added there without a
+    // review here fails in this suite and not in the daily job.
+    it('accepts what the site answers when no key exists', () => {
+      expect(validateRevenueProductionReadiness(live(), 'read-only')).toMatchObject({
+        status: 'disabled', commissioningStatus: 'disabled', checks: { pricingApiEnabled: false, writeScopeConfigured: false, tenantBindingsConfigured: false },
+      });
+    });
+
+    it.each([
+      ['price writing switched on', { REVENUEPILOT_PRICING_API_ENABLED: 'true' }, 'must remain disabled'],
+      ['one-time writing requested', { REVENUEPILOT_COMMISSIONING_ENABLED: 'true' }, 'must remain fully disarmed'],
+      ['a key added', { REVENUEPILOT_HMAC_KEYS: `writer:${secret}`, REVENUEPILOT_HMAC_SCOPES: 'writer=read|write', REVENUEPILOT_HMAC_TENANTS: 'writer=makadi-bay' }, 'no key that could write'],
+      ['a tour approved for writing', { REVENUEPILOT_ALLOWED_TOUR_IDS: 'a'.repeat(24) }, 'empty TourTicket tour allowlist'],
+      ['a wildcard in the approved tours', { REVENUEPILOT_ALLOWED_TOUR_IDS: '*' }, 'tourAllowlistValid'],
+      ['a larger movement cap', { REVENUEPILOT_MAX_WRITE_PERCENT: '50' }, 'maximumMovementSafe'],
+    ])('fails with %s', (_case, env, message) => {
+      expect(() => validateRevenueProductionReadiness(live(env), 'read-only')).toThrow(message);
+    });
+
+    it.each(['read-only', 'closed', 'canary-staged'] as const)('no profile passes with writing on: %s', (profile) => {
+      const on = profile === 'read-only'
+        ? live()
+        : readiness(profile === 'canary-staged' ? { tourAllowlistEmpty: false, exactOneTourCanaryConfigured: true } : {});
+      if (profile === 'canary-staged') on.productionCanaryPrerequisitesConfigured = true;
+      expect(() => validateRevenueProductionReadiness(on, profile)).not.toThrow();
+      for (const key of ['pricingApiEnabled', 'commissioningRequested', 'commissioningExactTargetConfigured', 'commissioningWindowActive']) {
+        expect(() => validateRevenueProductionReadiness({ ...on, checks: { ...on.checks, [key]: true } }, profile)).toThrow('must remain');
+      }
+      expect(() => validateRevenueProductionReadiness({ ...on, status: 'enabled' }, profile)).toThrow('must remain disabled');
+      expect(() => validateRevenueProductionReadiness({ ...on, commissioningStatus: 'enabled' }, profile)).toThrow('must remain disabled');
+    });
   });
 
   it('requires the live Netlify deploy to match HEAD and include the five-minute recovery schedule', () => {

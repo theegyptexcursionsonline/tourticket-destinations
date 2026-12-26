@@ -30,7 +30,7 @@ From the exact commit published to production, run:
 pnpm revenue:verify-production
 ```
 
-The matching scheduled/manual GitHub workflow is `.github/workflows/revenue-production-readonly.yml`. Configure `NETLIFY_AUTH_TOKEN` as a repository Actions secret, configure `REVENUEPILOT_BASE_URL` and `REVENUEPILOT_NETLIFY_SITE_ID` as repository variables, and keep `REVENUEPILOT_PRODUCTION_PROFILE=closed` until an approved one-tour staging change. The workflow performs read-only public and Netlify evidence calls; it never invokes maintenance or enables pricing.
+`.github/workflows/revenue-production-readonly.yml` runs the part that needs no secret (`pnpm revenue:verify-writing-off`) every day against all ten live sites. `.github/workflows/revenue-production-evidence.yml` runs the full command by hand and needs `NETLIFY_AUTH_TOKEN` as a repository Actions secret. The default profile is `read-only`: writing is off and no key able to write exists. Use `closed` once writing keys are prepared, and `canary-staged` only for an approved one-tour staging change. Neither workflow invokes maintenance or enables pricing.
 
 The command fails unless all of the following are true:
 
@@ -38,7 +38,9 @@ The command fails unless all of the following are true:
 - `revenue-maintenance` is deployed on `*/5 * * * *`;
 - a successful `/api/cron/pricing-summaries` recovery run occurred after that deploy and is no more than 12 minutes old;
 - catalogue, apply and cron routes reject anonymous requests;
-- HMAC rotation, read/write scopes, explicit tenant bindings, the movement cap and projection recovery are configured;
+- the movement cap and projection recovery are configured;
+- no key able to write prices exists (profile `read-only`), or HMAC rotation, read/write scopes and explicit tenant bindings are configured (profiles `closed` and `canary-staged`);
+- one-time price writing is neither requested nor active;
 - pricing writes are disabled; and
 - the production tour allowlist is empty.
 

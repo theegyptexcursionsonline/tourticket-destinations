@@ -1,4 +1,10 @@
-export type RevenueProductionProfile = 'closed' | 'canary-staged';
+/**
+ * read-only: price writing is off and no key exists that could write. The live state.
+ * closed: price writing is off, writing keys are prepared, no tour is approved.
+ * canary-staged: price writing is off, writing keys are prepared, one tour is approved.
+ */
+export const REVENUE_PRODUCTION_PROFILES = ['read-only', 'closed', 'canary-staged'] as const;
+export type RevenueProductionProfile = typeof REVENUE_PRODUCTION_PROFILES[number];
 
 const READINESS_ROOT_KEYS = ['checks', 'commissioningStatus', 'productionCanaryPrerequisitesConfigured', 'status'] as const;
 const READINESS_CHECK_KEYS = [
@@ -87,27 +93,30 @@ export function validateRevenueProductionReadiness(input: unknown, profile: Reve
   ])) as Record<ReadinessCheck, boolean>;
   const prerequisites = requireBoolean(input, 'productionCanaryPrerequisitesConfigured', 'Revenue readiness response');
 
+  // Writing is judged first and for every profile: no profile may pass with it on.
+  if (checks.pricingApiEnabled) throw new Error('Revenue pricing writes must remain disabled during owner handoff.');
+  if (checks.commissioningRequested || checks.commissioningExactTargetConfigured || checks.commissioningWindowActive) {
+    throw new Error('Revenue one-time commissioning must remain fully disarmed during owner handoff.');
+  }
+  for (const key of ['tourAllowlistValid', 'maximumMovementSafe', 'pricingProjectionRecoveryConfigured'] as const) {
+    if (!checks[key]) throw new Error(`Revenue production check failed: ${key}.`);
+  }
   for (const key of [
     'hmacKeysConfigured',
     'dualHmacKeysConfigured',
     'readScopeConfigured',
     'writeScopeConfigured',
     'tenantBindingsConfigured',
-    'tourAllowlistValid',
-    'maximumMovementSafe',
-    'pricingProjectionRecoveryConfigured',
   ] as const) {
-    if (!checks[key]) throw new Error(`Revenue production check failed: ${key}.`);
-  }
-  if (checks.pricingApiEnabled) throw new Error('Revenue pricing writes must remain disabled during owner handoff.');
-  if (checks.commissioningRequested || checks.commissioningExactTargetConfigured || checks.commissioningWindowActive) {
-    throw new Error('Revenue one-time commissioning must remain fully disarmed during owner handoff.');
+    if (profile === 'read-only' && checks[key]) throw new Error(`Read-only posture must hold no key that could write prices: ${key}.`);
+    if (profile !== 'read-only' && !checks[key]) throw new Error(`Revenue production check failed: ${key}.`);
   }
 
-  if (profile === 'closed') {
-    if (prerequisites) throw new Error('Closed posture must not report canary prerequisites as configured.');
+  if (profile !== 'canary-staged') {
+    const label = profile === 'closed' ? 'Closed' : 'Read-only';
+    if (prerequisites) throw new Error(`${label} posture must not report canary prerequisites as configured.`);
     if (!checks.tourAllowlistEmpty || checks.exactOneTourCanaryConfigured) {
-      throw new Error('Closed posture requires an empty TourTicket tour allowlist.');
+      throw new Error(`${label} posture requires an empty TourTicket tour allowlist.`);
     }
   } else {
     if (!prerequisites) throw new Error('Canary-staged posture requires every production prerequisite.');
