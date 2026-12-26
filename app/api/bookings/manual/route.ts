@@ -1,3 +1,4 @@
+import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import type { Types } from 'mongoose';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 // app/api/bookings/manual/route.ts
@@ -98,14 +99,14 @@ async function generateUniqueBookingReference(tenantId: string, tenantConfig?: I
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const timestamp = Date.now().toString().slice(-8);
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const random = randomReferencePart(6);
     const reference = `${prefix}-${timestamp}-${random}`;
     const existing = await Booking.findOne({ tenantId, bookingReference: reference }).lean();
     if (!existing) return reference;
     await new Promise((r) => setTimeout(r, 50));
   }
 
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 12).toUpperCase()}`;
+  return `${prefix}-${Date.now()}-${randomReferencePart(10)}`;
 }
 
 function formatMoney(amount: number, symbol = '$'): string {

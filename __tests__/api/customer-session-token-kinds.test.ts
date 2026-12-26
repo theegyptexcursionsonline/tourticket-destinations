@@ -207,6 +207,7 @@ const adminIdentity = (userId: string) => ({
   email: 'guest@example.com',
   role: 'admin',
   permissions: [],
+  passwordHash: 'stored-hash',
 });
 
 /**

@@ -1,3 +1,4 @@
+import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { completePaidReplay } from '@/lib/checkout/completePaidReplay';
 import { readDepartureSnapshot, resolveCheckoutDepartureDeadlines, assertFutureDeparture } from '@/lib/bookings/departureAdmission';
@@ -189,7 +190,7 @@ async function generateUniqueBookingReference(tenantId: string, tenantConfig?: I
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const timestamp = Date.now().toString().slice(-8);
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const random = randomReferencePart(6);
     const reference = `${prefix}-${timestamp}-${random}`;
 
     const existing = await Booking.findOne({ tenantId, bookingReference: reference }).lean();
@@ -201,7 +202,7 @@ async function generateUniqueBookingReference(tenantId: string, tenantConfig?: I
     await new Promise(resolve => setTimeout(resolve, 50));
   }
 
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 12).toUpperCase()}`;
+  return `${prefix}-${Date.now()}-${randomReferencePart(10)}`;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -401,7 +402,7 @@ async function processSuccessfulPayment(paymentIntent: Stripe.PaymentIntent, suc
         firstName: customerFirstName,
         lastName: customerLastName,
         email: customerEmail,
-        password: 'guest-' + Math.random().toString(36).substring(2, 15),
+        password: 'guest-' + randomReferencePart(13),
       });
       console.log('[Webhook] Created guest user');
     } catch (userError: any) {

@@ -14,8 +14,7 @@ import {
 import { recordLoginAudit } from '@/lib/auth/loginAudit';
 import { buildMandatoryTwoFactorResetUpdate } from '@/lib/auth/mandatoryTwoFactorReset';
 import { verifyAndConsumeUserSecondFactor } from '@/lib/auth/userSecondFactor';
-import { ADMIN_SESSION_MAX_AGE_SECONDS, signAdminSessionToken } from '@/lib/auth/adminSession';
-import { getDefaultPermissions } from '@/lib/constants/adminPermissions';
+import { ADMIN_SESSION_MAX_AGE_SECONDS, effectiveStaffPermissions, signAdminSessionToken } from '@/lib/auth/adminSession';
 import { serializeTenantIds } from '@/lib/auth/serializeAdminIdentity';
 import { withAdminAudit } from '@/lib/admin/adminAudit';
 
@@ -69,7 +68,7 @@ async function POSTHandler(request: NextRequest) {
   }
   const user = await User.findById(auth.userId)
     .select(
-      '+twoFactorSecret +twoFactorPendingSecret +twoFactorRecoveryCodeHashes '
+      '+password +twoFactorSecret +twoFactorPendingSecret +twoFactorRecoveryCodeHashes '
       + '+twoFactorLastUsedStep email firstName lastName role permissions tenantIds '
       + 'twoFactorEnabled twoFactorRecoveryPending',
     );
@@ -119,9 +118,7 @@ async function POSTHandler(request: NextRequest) {
     }
     user.twoFactorRecoveryPending = false;
     await user.save({ validateBeforeSave: false });
-    const permissions = user.permissions?.length
-      ? [...user.permissions]
-      : getDefaultPermissions(user.role);
+    const permissions = effectiveStaffPermissions(user);
     const token = await signAdminSessionToken({
       userId: String(user._id),
       email: user.email,
@@ -130,6 +127,7 @@ async function POSTHandler(request: NextRequest) {
       role: user.role,
       permissions,
       tenantIds: serializeTenantIds(user.tenantIds),
+      passwordHash: user.password,
     });
     const response = NextResponse.json({
       success: true,

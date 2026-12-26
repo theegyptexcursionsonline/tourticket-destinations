@@ -5,12 +5,12 @@ import User from '@/lib/models/user';
 import {
   ADMIN_ENROLLMENT_MAX_AGE_SECONDS,
   ADMIN_SESSION_MAX_AGE_SECONDS,
+  effectiveStaffPermissions,
   signAdminSessionToken,
 } from '@/lib/auth/adminSession';
 import {
   ADMIN_PERMISSIONS,
   AdminPermission,
-  getDefaultPermissions,
 } from '@/lib/constants/adminPermissions';
 import {
   failedAdminLoginUpdate,
@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
         role: pseudoUser.role,
         permissions,
         tenantIds: [],
+        passwordHash: undefined,
       });
 
       const response = NextResponse.json({
@@ -209,12 +210,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const permissions =
-      user.role === 'admin' || user.role === 'super_admin'
-        ? getDefaultPermissions(user.role)
-        : user.permissions && user.permissions.length > 0
-        ? [...user.permissions]
-        : getDefaultPermissions(user.role);
+    const permissions = effectiveStaffPermissions(user);
 
     user.lastLoginAt = new Date();
     user.failedLoginAttempts = 0;
@@ -247,6 +243,7 @@ export async function POST(request: NextRequest) {
       role: user.role,
       permissions,
       tenantIds,
+      passwordHash: user.password,
     }, enrollmentOnly);
 
     const response = NextResponse.json({

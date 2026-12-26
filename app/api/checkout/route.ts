@@ -1,3 +1,4 @@
+import { randomReferencePart } from '@/lib/booking/randomReferencePart';
 import { CATALOGUE_CURRENCY_SYMBOL, paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { isRetryableOrderError, OrderBusyError, runOrderTransaction } from '@/lib/checkout/orderTransaction';
 import { findPaidOrderCase, savePaidOrderCase } from '@/lib/checkout/paidOrderCase';
@@ -119,7 +120,7 @@ async function generateUniqueBookingReference(tenantId: string, tenantConfig?: I
   
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const timestamp = Date.now().toString().slice(-8);
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const random = randomReferencePart(6);
     const reference = `${prefix}-${timestamp}-${random}`;
     
     // Check if this reference already exists for this tenant
@@ -134,7 +135,7 @@ async function generateUniqueBookingReference(tenantId: string, tenantConfig?: I
   }
   
   // Fallback with extra randomness
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 12).toUpperCase()}`;
+  return `${prefix}-${Date.now()}-${randomReferencePart(10)}`;
 }
 
 const formatCurrencyValue = (value: number | undefined, symbol = '$'): string => {
@@ -467,7 +468,7 @@ export async function POST(request: Request) {
             firstName: customer.firstName,
             lastName: customer.lastName,
             email: normalizedCustomerEmail,
-            password: 'guest-' + Math.random().toString(36).substring(2, 15),
+            password: 'guest-' + randomReferencePart(13),
           });
           
           // Send Welcome Email for New Guest Users with real tours (filtered by tenant)

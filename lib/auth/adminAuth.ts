@@ -5,9 +5,14 @@ import {
   AdminRole,
   getDefaultPermissions,
 } from '@/lib/constants/adminPermissions';
-import { canAccessMultiTenantAdmin } from '@/lib/auth/serializeAdminIdentity';
+import { canAccessMultiTenantAdmin, serializeTenantIds } from '@/lib/auth/serializeAdminIdentity';
 import { resolveAdminNetworkTenantIds } from '@/lib/auth/adminNetworkScope';
-import { ADMIN_ENROLLMENT_SCOPE, ADMIN_SESSION_SCOPE } from '@/lib/auth/adminSession';
+import {
+  ADMIN_ENROLLMENT_SCOPE,
+  ADMIN_SESSION_SCOPE,
+  effectiveStaffPermissions,
+  staffSessionStillStands,
+} from '@/lib/auth/adminSession';
 
 export interface AdminAuthContext {
   userId: string;
@@ -121,19 +126,23 @@ export async function requireAdminAuth(
   ]);
   await dbConnect();
   const user = await User.findById(String(payload.sub))
-    .select('email firstName lastName role permissions tenantIds adminPortalScopes isActive twoFactorEnabled twoFactorRecoveryPending')
+    .select('+password email firstName lastName role permissions tenantIds adminPortalScopes isActive twoFactorEnabled twoFactorRecoveryPending')
     .lean<any>();
   if (!user || !user.isActive || !user.role || user.role === 'customer') {
     return unauthorizedResponse();
   }
 
   const role = user.role as AdminRole;
-  const permissionsFromToken = role === 'admin' || role === 'super_admin'
-    ? getDefaultPermissions(role)
-    : Array.isArray(user.permissions) && user.permissions.length > 0
-      ? (user.permissions as AdminPermission[])
-      : getDefaultPermissions(role);
+  const heldPermissions = effectiveStaffPermissions(user);
   const tenantIds = resolveAdminNetworkTenantIds(role, user.tenantIds);
+
+  // A changed password or a lowered role ends every session already open.
+  if (!staffSessionStillStands(payload, user, {
+    permissions: heldPermissions,
+    tenantIds: [...tenantIds, ...serializeTenantIds(user.tenantIds)],
+  })) {
+    return unauthorizedResponse();
+  }
 
   if (!canAccessMultiTenantAdmin(role, tenantIds, user.adminPortalScopes)) {
     return forbiddenResponse();
@@ -161,7 +170,7 @@ export async function requireAdminAuth(
     role,
     // An older full-session cookie may predate mandatory 2FA. Keep even the
     // profile response least-privileged until setup is fully acknowledged.
-    permissions: enrollmentBoundary ? [] : permissionsFromToken,
+    permissions: enrollmentBoundary ? [] : heldPermissions,
     tenantIds: enrollmentBoundary ? [] : tenantIds,
     twoFactorEnabled: Boolean(user.twoFactorEnabled),
     twoFactorRecoveryPending: recoveryPending,

@@ -6,9 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { ADMIN_SESSION_SCOPE } from '@/lib/auth/adminSession';
+import { ADMIN_SESSION_SCOPE, staffPasswordMark } from '@/lib/auth/adminSession';
 
-type Person = { role: string; permissions?: string[]; isActive?: boolean; twoFactorEnabled?: boolean; adminPortalScopes?: string[]; tenantIds?: string[] };
+type Person = { role: string; password?: string; permissions?: string[]; isActive?: boolean; twoFactorEnabled?: boolean; adminPortalScopes?: string[]; tenantIds?: string[] };
 let mockPayload: Record<string, unknown> | null = null;
 let mockPerson: Person | null = null;
 const mockTouched: string[] = [];
@@ -24,7 +24,7 @@ const exec = (name: string) => function record(this: { model?: { modelName: stri
   // The sign-in check reads the staff member's own record; that is the one read a refusal may do.
   if (this.model?.modelName === 'User' && String(this.getFilter?.()._id) === PERSON) {
     const onlyActive = this.getFilter?.().isActive === true;
-    return Promise.resolve(mockPerson && !(onlyActive && mockPerson.isActive === false) ? { _id: PERSON, email: 'p@example.com', isActive: true, twoFactorEnabled: true, tenantIds: ['makadi-bay', 'aegypten-ausfluege'], adminPortalScopes: ['multiTenant'], permissions: [], ...mockPerson } : null);
+    return Promise.resolve(mockPerson && !(onlyActive && mockPerson.isActive === false) ? { _id: PERSON, email: 'p@example.com', isActive: true, twoFactorEnabled: true, tenantIds: ['makadi-bay', 'aegypten-ausfluege'], adminPortalScopes: ['multiTenant'], permissions: [], password: 'stored-hash', ...mockPerson } : null);
   }
   mockTouched.push(`${name} ${this.model?.modelName}`);
   return Promise.reject(new Touched('records'));
@@ -65,6 +65,8 @@ const HOLDS: Record<string, string[]> = {
   operations: ['manageDashboard', 'manageBookings', 'manageReports'],
   content: ['manageDashboard', 'manageTours', 'managePricing', 'manageContent'],
   support: ['manageDashboard', 'manageBookings'],
+  // Everything except the platform's own brand records.
+  admin: ['manageDashboard', 'manageBookings', 'manageTours', 'managePricing', 'manageContent', 'manageDiscounts', 'manageUsers', 'manageReports', 'manageAudit'],
 };
 // Signed-in guests use these addresses too, without the staff cookie.
 const ALSO_FOR_GUESTS = new Set(['bookings GET', 'categories GET', 'categories/[id] GET']);
@@ -87,7 +89,8 @@ async function ask({ route, method, file }: Case) {
 const EARLY = new Set(['admin/2fa POST 403', 'bookings POST 410', 'bookings POST 405']);
 const ROLE_WORDS = /do not have permission/i;
 const refused = (result: { status: number | string; touched: string[] }, status: number) => result.status === status && result.touched.length === 0;
-const session = { sub: PERSON, scope: ADMIN_SESSION_SCOPE };
+const sessionFor = (role: string) => ({ sub: PERSON, scope: ADMIN_SESSION_SCOPE, role, pwm: staffPasswordMark('stored-hash') });
+const session = sessionFor('admin');
 const staffCases = cases.filter(({ route, method }) => !ALSO_FOR_GUESTS.has(`${route} ${method}`) || route === 'bookings');
 
 it('every staff address has a line in the table', () => {
@@ -102,6 +105,10 @@ describe('nobody without a valid staff session gets in, or learns anything', () 
     ['a removed staff member', session, null],
     ['a suspended staff member', session, { role: 'admin', isActive: false }],
     ['a staff member turned back into a guest', session, { role: 'customer' }],
+    ['a staff member whose password was changed since', session, { role: 'admin', password: 'new-hash' }],
+    ['a staff member whose role was lowered since', session, { role: 'support' }],
+    ['a staff member who lost a permission since', { ...sessionFor('support'), permissions: ['manageBookings', 'manageUsers'] }, { role: 'support', permissions: ['manageBookings'] }],
+    ['a staff member who lost a brand since', { ...session, tenantIds: ['makadi-bay', 'dahab-excursions'] }, { role: 'admin' }],
   ])('%s', async (_, payload, person) => {
     const wrong: string[] = [];
     for (const item of staffCases) {
@@ -128,7 +135,7 @@ describe.each(Object.keys(HOLDS))('%s', (role) => {
     for (const item of staffCases) {
       const need = needOf(item.route, item.method)!;
       const allowed = need === 'any' || [need].flat().some((permission) => HOLDS[role].includes(permission));
-      mockPayload = session; mockPerson = { role };
+      mockPayload = sessionFor(role); mockPerson = { role };
       const result = await ask(item);
       if (EARLY.has(`${item.route} ${item.method} ${result.status}`)) continue;
       // Let through means past the role check: a later 400, 404 or a read of the records.

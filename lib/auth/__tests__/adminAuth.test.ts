@@ -12,6 +12,7 @@ let mockAdminRecord = {
   tenantIds: ['hurghada-speedboat'],
   isActive: true,
   twoFactorEnabled: true,
+  password: 'stored-hash',
 };
 jest.mock('@/lib/models/user', () => ({
   __esModule: true,
@@ -43,6 +44,9 @@ jest.mock('next/server', () => {
 import { NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/jwt';
 import { requireAdminAuth, tenantForbiddenResponse } from '../adminAuth';
+import { staffPasswordMark } from '../adminSession';
+
+const pwm = staffPasswordMark('stored-hash');
 
 const mockedVerifyToken = verifyToken as jest.MockedFunction<typeof verifyToken>;
 
@@ -71,6 +75,7 @@ describe('requireAdminAuth', () => {
   it('accepts a valid admin session only from the HTTP-only cookie', async () => {
     mockedVerifyToken.mockResolvedValue({
       sub: 'admin-id',
+      pwm,
       scope: 'admin',
       role: 'admin',
       permissions: ['manageDashboard'],
@@ -121,7 +126,7 @@ describe('requireAdminAuth', () => {
 
   it('blocks normal admin APIs until two-factor enrollment is complete', async () => {
     mockAdminRecord = { ...mockAdminRecord, twoFactorEnabled: false };
-    mockedVerifyToken.mockResolvedValue({ sub: 'admin-id', scope: 'admin' } as any);
+    mockedVerifyToken.mockResolvedValue({ sub: 'admin-id', scope: 'admin', role: 'admin', pwm } as any);
     const request = {
       headers: new Headers(),
       cookies: { get: jest.fn().mockReturnValue({ value: 'cookie-token' }) },
@@ -135,7 +140,7 @@ describe('requireAdminAuth', () => {
 
   it('allows only the enrollment endpoints to authenticate an unenrolled admin', async () => {
     mockAdminRecord = { ...mockAdminRecord, twoFactorEnabled: false };
-    mockedVerifyToken.mockResolvedValue({ sub: 'admin-id', scope: 'admin' } as any);
+    mockedVerifyToken.mockResolvedValue({ sub: 'admin-id', scope: 'admin', role: 'admin', pwm } as any);
     const request = {
       headers: new Headers(),
       cookies: { get: jest.fn().mockReturnValue({ value: 'cookie-token' }) },
