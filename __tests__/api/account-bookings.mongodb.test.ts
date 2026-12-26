@@ -80,13 +80,43 @@ it('sees it as soon as the address is proven, with nothing done to the booking',
   expect(await open(marked, bearer)).toBe(200);
 });
 
-it('bookings from before this rule stay as they were, and other guests’ stay hidden', async () => {
-  const { id, bearer } = await account();
-  const stranger = await account(true);
-  const earlier = await booking(id);
-  await booking(stranger.id);
-  expect(await seen(bearer)).toEqual([String(earlier)]);
-  expect([await open(earlier, bearer), await open(earlier, stranger.bearer), await cancelStatus(earlier, stranger.bearer)]).toEqual([200, 404, 403]);
+// One table, the same on the main site and in the app's service: name, record, then what is seen
+// with the address unconfirmed, unconfirmed with the undo switch on, and confirmed.
+const TABLE: Array<[string, Record<string, unknown>, boolean, boolean, boolean]> = [
+  ['no record (older)', {}, false, true, true],
+  ['made as a guest', { bookedAs: 'guest' }, false, true, true],
+  ['made by staff', { bookedAs: 'staff' }, false, true, true],
+  ['made while signed in', { bookedAs: 'signed_in' }, true, true, true],
+  ['guest, waiting', { bookedAs: 'guest', awaitingAddressProof: true }, false, false, true],
+  ['signed in, waiting', { bookedAs: 'signed_in', awaitingAddressProof: true }, false, false, true],
+];
+afterEach(() => { delete process.env.SHOW_UNRECORDED_BOOKINGS; });
+it.each([
+  ['unconfirmed', undefined, undefined, 2],
+  ['recorded as unconfirmed', false, undefined, 2],
+  ['unconfirmed, switch on', undefined, 'true', 3],
+  ['unconfirmed, switch set to something else', undefined, '1', 2],
+  ['confirmed', true, undefined, 4],
+] as const)('%s: exactly the right bookings are listed, opened and cancelled', async (_name, emailVerified, undo, column) => {
+  if (undo) process.env.SHOW_UNRECORDED_BOOKINGS = undo;
+  const { id, bearer } = await account(emailVerified);
+  const other = await account(true);
+  const rows: Array<{ name: string; one: mongoose.Types.ObjectId; shown: boolean }> = [];
+  for (const row of TABLE) rows.push({ name: row[0], one: await booking(id, row[1]), shown: row[column] as boolean });
+  const foreign = await booking(other.id, { bookedAs: 'signed_in' });
+  const before = await Booking.collection.find({}).toArray();
+  expect(await seen(bearer)).toEqual(rows.filter((row) => row.shown).map((row) => String(row.one)).sort());
+  expect([await open(foreign, bearer), await cancelStatus(foreign, bearer)]).toEqual([404, 403]);
+  for (const { name, one, shown } of rows) {
+    expect([name, await open(one, bearer)]).toEqual([name, shown ? 200 : 404]);
+    if (!shown) expect([name, await cancelStatus(one, bearer)]).toEqual([name, 404]);
+  }
+  expect(await Booking.collection.find({}).toArray()).toEqual(before);
+  expect(mockMail).not.toHaveBeenCalled();
+});
+
+it('the undo switch reaches the live functions', () => {
+  expect(fs.readFileSync('netlify.toml', 'utf8')).toContain('"SHOW_UNRECORDED_BOOKINGS"');
 });
 
 it('marks a booking only when somebody else could have opened the account', () => {
@@ -123,7 +153,7 @@ it('the shared field names and values stay exactly as the main site and the app 
   const { id } = await account();
   const marks = { ...addressMarks({ _id: id, password: 'set' }, GUEST), finishedByPaymentEvent: true };
   expect(marks).toStrictEqual({ awaitingAddressProof: true, bookedForName: 'Real Guest', bookedAs: 'guest', finishedByPaymentEvent: true });
-  expect(bookingsOfAccount({ _id: 'a1' })).toStrictEqual({ user: 'a1', awaitingAddressProof: { $ne: true } });
+  expect(bookingsOfAccount({ _id: 'a1' })).toStrictEqual({ user: 'a1', bookedAs: 'signed_in', awaitingAddressProof: { $ne: true } });
   expect(bookingsOfAccount({ _id: 'a1', emailVerified: true })).toStrictEqual({ user: 'a1' });
   // The model keeps them: a field it does not know is dropped without a word.
   const saved = new Booking({ user: id, tour: tourId, ...marks });

@@ -42,12 +42,23 @@ export function addressMarks(
   };
 }
 
-/** The bookings a signed-in guest may list, open, cancel or review. */
+/**
+ * The bookings a signed-in guest may list, open, cancel or review.
+ *
+ * While the address of an account is unconfirmed, the account sees only
+ * bookings recorded as made while signed in to it. Every other booking stays
+ * with the account for the team and waits, including those from before
+ * `bookedAs` was recorded. Confirming the address brings them all in at once.
+ * Read each time; no booking is changed.
+ *
+ * Undo, same name on the main site and in the app's service:
+ * SHOW_UNRECORDED_BOOKINGS=true. Bookings marked as waiting stay hidden.
+ */
 export function bookingsOfAccount(account: { _id: unknown; emailVerified?: boolean }): Record<string, unknown> {
+  const recordedOnly = process.env.SHOW_UNRECORDED_BOOKINGS === 'true' ? {} : { bookedAs: 'signed_in' };
   return {
     user: account._id,
-    // Read each time, so proving the address brings them in at once.
-    ...(account.emailVerified === true ? {} : { awaitingAddressProof: { $ne: true } }),
+    ...(account.emailVerified === true ? {} : { ...recordedOnly, awaitingAddressProof: { $ne: true } }),
   };
 }
 

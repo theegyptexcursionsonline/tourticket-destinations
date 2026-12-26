@@ -1,6 +1,6 @@
 // app/api/bookings/[id]/cancel/route.ts
 // User-facing booking cancellation endpoint with ownership verification
-import { bookingGuestName } from '@/lib/bookings/accountBookings';
+import { bookingGuestName, bookingsOfAccount } from '@/lib/bookings/accountBookings';
 import { paidCurrencySymbol } from '@/lib/checkout/catalogueCurrency';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
@@ -73,7 +73,7 @@ export async function POST(
     if (!bookingUser || bookingUser._id.toString() !== authenticatedUserId) {
       return NextResponse.json({ error: 'You can only cancel your own bookings' }, { status: 403 });
     }
-    if (booking.awaitingAddressProof && authentication.user.emailVerified !== true) {
+    if (!(await Booking.exists({ _id: booking._id, ...bookingsOfAccount(authentication.user) }))) {
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 

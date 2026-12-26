@@ -127,6 +127,8 @@ jest.mock('@/lib/models/Booking', () => ({
       mockQuery(() => mockState.bookings.find((booking) => String(booking._id) === String(id)) ?? null),
     findOne: (filter: Record<string, unknown>) =>
       mockQuery(() => mockState.bookings.find((booking) => mockMatches(booking, { user: filter.user })) ?? null),
+    exists: async (filter: Record<string, unknown>) =>
+      mockState.bookings.some((booking) => mockMatches(booking, { _id: filter._id, user: filter.user })) || null,
   },
 }));
 jest.mock('@/lib/models/Tour', () => ({
