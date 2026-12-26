@@ -112,9 +112,11 @@ describe('Contact & Subscribe', () => {
     expect(res.status).toBeLessThan(500);
   });
 
-  test('POST /api/subscribe — does not 500 with empty body', async () => {
-    const res = await request.post('/api/subscribe').send({});
-    expect(res.status).toBeLessThan(500);
+  // No newsletter service is connected: it must say so and keep nothing.
+  test('POST /api/subscribe — refuses plainly and saves nothing', async () => {
+    const res = await request.post('/api/subscribe').send({ email: 'ci@example.test' });
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ success: false, error: 'The newsletter is not available. Nothing was saved.' });
   });
 });
 

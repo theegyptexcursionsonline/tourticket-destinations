@@ -30,6 +30,38 @@ if (!database) {
   throw new Error('CI MongoDB connection did not expose a database');
 }
 
+// Without a brand record there is no booking timezone, and the calendar answers 503.
+await database.collection('tenants').updateOne(
+  { tenantId: 'default' },
+  {
+    $set: {
+      name: 'Egypt Excursions Online',
+      slug: 'default',
+      domain: 'localhost',
+      domains: ['localhost'],
+      isActive: true,
+      isDefault: true,
+      branding: {
+        logo: '/EEO-logo.png', logoAlt: 'Egypt Excursions Online', favicon: '/favicon.ico',
+        primaryColor: '#E63946', secondaryColor: '#1D3557', accentColor: '#F4A261',
+        backgroundColor: '#FFFFFF', textColor: '#1F2937', fontFamily: 'Inter', borderRadius: '8px',
+      },
+      seo: {
+        defaultTitle: 'Egypt Excursions Online', titleSuffix: 'Egypt Excursions Online',
+        defaultDescription: 'Deterministic brand for isolated CI checks.', ogImage: '/hero1.jpg',
+      },
+      contact: { email: 'ci@example.test', phone: '', whatsapp: '' },
+      socialLinks: {},
+      features: { enableBlog: true, enableReviews: true, enableWishlist: true, enableMultiCurrency: true, enableMultiLanguage: true },
+      payments: { currency: 'USD', currencySymbol: '$', supportedCurrencies: ['USD'], supportedPaymentMethods: ['card'] },
+      localization: { defaultLanguage: 'en', supportedLanguages: ['en', 'ar'], defaultTimezone: 'Africa/Cairo' },
+      updatedAt: now,
+    },
+    $setOnInsert: { createdAt: now },
+  },
+  { upsert: true },
+);
+
 await database.collection('destinations').updateOne(
   { _id: destinationId },
   {

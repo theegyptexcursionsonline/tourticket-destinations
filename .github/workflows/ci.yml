@@ -23,7 +23,8 @@ jobs:
   # ─────────────────────────────────────────────
   jest:
     name: Jest Unit Tests
-    runs-on: ubuntu-latest
+    # Fixed on purpose: "latest" moved to 26.04, which the browser tests' version does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -60,7 +61,8 @@ jobs:
   # ─────────────────────────────────────────────
   supertest:
     name: Supertest API Tests
-    runs-on: ubuntu-latest
+    # Fixed on purpose: "latest" moved to 26.04, which the browser tests' version does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
       mongodb:
@@ -133,7 +135,8 @@ jobs:
   # ─────────────────────────────────────────────
   playwright:
     name: Playwright E2E Tests
-    runs-on: ubuntu-latest
+    # Fixed on purpose: "latest" moved to 26.04, which the browser tests' version does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       mongodb:

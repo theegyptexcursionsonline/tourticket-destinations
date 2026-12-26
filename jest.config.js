@@ -44,7 +44,7 @@ const customJestConfig = {
 // The patched HTML helper packages are published as ES modules only. The framework's own
 // ignore list wins over the one above, so these names are added to it: tests then load
 // the same code production runs.
-const ES_MODULE_ONLY = 'domutils|domhandler|dom-serializer|domelementtype|entities'
+const ES_MODULE_ONLY = 'htmlparser2|domutils|domhandler|dom-serializer|domelementtype|entities'
 module.exports = async () => {
   const config = await createJestConfig(customJestConfig)()
   config.transformIgnorePatterns = config.transformIgnorePatterns.map((pattern) =>

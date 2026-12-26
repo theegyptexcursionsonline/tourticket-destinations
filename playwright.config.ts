@@ -25,7 +25,7 @@ export default defineConfig({
   webServer: process.env.CI
     ? undefined
     : {
-        command: 'npx pnpm dev:original',
+        command: 'pnpm dev:original',
         url: 'http://localhost:3000',
         reuseExistingServer: true,
         timeout: 120_000,

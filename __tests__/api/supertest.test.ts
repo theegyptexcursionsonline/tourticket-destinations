@@ -4,25 +4,16 @@
  * Supertest API Integration Tests
  *
  * Tests API endpoints against a running server.
- * Auto-skips if no server is available (safe for CI/build).
+ * Skips only when TEST_BASE_URL is not set; once it is, a missing server is a failure.
  *
  * Run: pnpm test:api
  */
 import supertest from 'supertest';
 
 const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:3000';
-let serverAvailable = false;
 
-beforeAll(async () => {
-  try {
-    const res = await fetch(`${BASE_URL}/api/destinations`, { signal: AbortSignal.timeout(3000) });
-    serverAvailable = res.ok;
-  } catch {
-    serverAvailable = false;
-  }
-});
-
-const describeIfServer = () => (serverAvailable ? describe : describe.skip);
+// Jest decides what to skip before any hook runs, so this cannot depend on a probe.
+const describeIfServer = () => (process.env.TEST_BASE_URL ? describe : describe.skip);
 
 describeIfServer()('Public API Endpoints', () => {
   const request = supertest(BASE_URL);
@@ -106,12 +97,9 @@ describeIfServer()('404 Handling', () => {
   });
 });
 
-// Ensure Jest reports something even if server is down
-describe('Server availability', () => {
-  test('checks if test server is running', () => {
-    if (!serverAvailable) {
-      console.log(`⏭️  Server not available at ${BASE_URL} — supertest tests skipped`);
-    }
-    expect(true).toBe(true);
+describeIfServer()('Server availability', () => {
+  test('the test server is running', async () => {
+    const res = await fetch(`${BASE_URL}/api/destinations`, { signal: AbortSignal.timeout(10_000) });
+    expect(res.ok).toBe(true);
   });
 });

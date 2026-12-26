@@ -39,12 +39,13 @@ test.describe('Public API health checks', () => {
     expect(body.success).toBe(true);
   });
 
-  test('POST /api/subscribe — accepts valid email', async ({ request }) => {
+  // No newsletter service is connected: it must say so and keep nothing.
+  test('POST /api/subscribe — refuses plainly and saves nothing', async ({ request }) => {
     const res = await request.post('/api/subscribe', {
       data: { email: 'e2e-test@example.com' },
     });
-    // Accept 200 or 201 or even 409 (already subscribed)
-    expect(res.status()).toBeLessThan(500);
+    expect(res.status()).toBe(503);
+    expect(await res.json()).toEqual({ success: false, error: 'The newsletter is not available. Nothing was saved.' });
   });
 
   test('POST /api/contact — validates required fields', async ({ request }) => {
