@@ -77,6 +77,9 @@ export interface IUser extends Document {
   passwordResetTokenHash?: string;
   passwordResetToken?: string;
   passwordResetExpires?: Date;
+  /** A mailed link that proves the address (lib/auth/emailConfirmation.ts). */
+  emailConfirmTokenHash?: string;
+  emailConfirmExpires?: Date;
   // Admin access an invitee has been offered but has NOT yet accepted. Nothing
   // here grants access: the grant only moves onto role/permissions/scopes when
   // the invitation is accepted, so an existing customer keeps shopping with the
@@ -192,6 +195,8 @@ const UserSchema: Schema<IUser> = new Schema({
   passwordResetTokenHash: { type: String, select: false },
   passwordResetToken: { type: String, select: false },
   passwordResetExpires: { type: Date, select: false },
+  emailConfirmTokenHash: { type: String, select: false },
+  emailConfirmExpires: { type: Date, select: false },
   pendingAdminRole: {
     type: String,
     enum: ADMIN_ROLES.filter((role) => role !== 'customer'),

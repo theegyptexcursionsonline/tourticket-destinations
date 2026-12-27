@@ -50,7 +50,9 @@ describe('storefront dark-mode wiring', () => {
     // 44 includes app/[locale]/offer/[token] (planner offer links), which renders
     // inside the themed locale layout and styles itself with the gray/white
     // utilities `body.storefront-theme` remaps for dark mode.
-    expect(publicPages).toHaveLength(44);
+    // 45 includes app/[locale]/confirm-email (the mailed link that confirms a guest's
+    // address): same layout, looked at in light and dark. Absent while accounts are paused.
+    expect(publicPages).toHaveLength(45);
     expect(read('app/[locale]/layout.tsx')).toContain('StorefrontThemeProvider');
     for (const page of publicPages) {
       const source = fs.readFileSync(page, 'utf8');

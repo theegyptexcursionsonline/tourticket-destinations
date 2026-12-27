@@ -7,6 +7,10 @@ import { useRouter } from '@/i18n/navigation';
 import { Link } from '@/i18n/navigation';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
+import { safeRelativeRedirect } from '@/lib/security/safeRedirect';
+
+/** Back to the page that asked for a sign-in, on this site only. */
+const afterLogin = () => safeRelativeRedirect(new URLSearchParams(window.location.search).get('redirect'));
 
 export default function LoginClient() {
   const { user, login, loginWithGoogle, isLoading: authLoading, isAuthenticated } = useAuth();
@@ -22,7 +26,7 @@ export default function LoginClient() {
   // Redirect if user is already authenticated
   useEffect(() => {
     if (isAuthenticated && user && !authLoading) {
-      router.push('/user/dashboard');
+      router.push(afterLogin());
     }
   }, [isAuthenticated, user, authLoading, router]);
 
@@ -34,6 +38,8 @@ export default function LoginClient() {
     }
 
     setIsSubmitting(true);
+    // Read before signing in: the page may have moved on by the time that is done.
+    const next = afterLogin();
 
     try {
       await login(email, password);
@@ -41,7 +47,7 @@ export default function LoginClient() {
 
       // Add a small delay to ensure auth state is updated before redirect
       setTimeout(() => {
-        router.push('/user/dashboard');
+        router.push(next);
       }, 100);
     } catch (error: any) {
       toast.error(error.message || 'Login failed. Please check your credentials.');
@@ -52,6 +58,7 @@ export default function LoginClient() {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
+    const next = afterLogin();
 
     try {
       await loginWithGoogle();
@@ -59,7 +66,7 @@ export default function LoginClient() {
 
       // Add a small delay to ensure auth state is updated before redirect
       setTimeout(() => {
-        router.push('/user/dashboard');
+        router.push(next);
       }, 100);
     } catch (error: any) {
       // Only show error if it's not a user-cancelled action

@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import ConfirmAddressNotice from '@/components/user/ConfirmAddressNotice';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { parseLocalDate } from '@/utils/date';
@@ -159,6 +160,7 @@ const DashboardContent = () => {
   const t = useTranslations();
   const userImage = user?.picture || user?.photoURL;
   const [bookings, setBookings] = useState<PopulatedBooking[]>([]);
+  const [addressConfirmed, setAddressConfirmed] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -185,6 +187,7 @@ const DashboardContent = () => {
         
         if (data.success) {
           setBookings(data.data || []);
+          setAddressConfirmed(data.addressConfirmed !== false);
           setError(null);
         } else {
           throw new Error(data.error || 'Could not load bookings.');
@@ -263,6 +266,8 @@ const DashboardContent = () => {
           </div>
         </div>
       </div>
+
+      {!addressConfirmed && <ConfirmAddressNotice />}
 
       {/* Content */}
       <div>

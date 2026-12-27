@@ -6,6 +6,7 @@ import { useRouter } from '@/i18n/navigation';
 import Image from 'next/image';
 import { Calendar, Clock, Users, MapPin, AlertTriangle, ChevronRight, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ConfirmAddressNotice from '@/components/user/ConfirmAddressNotice';
 import { useTranslations } from 'next-intl';
 
 interface Booking {
@@ -204,6 +205,7 @@ export default function BookingsPage() {
   const router = useRouter();
   const t = useTranslations();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [addressConfirmed, setAddressConfirmed] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -237,6 +239,7 @@ export default function BookingsPage() {
 
         const data = await response.json();
         setBookings(data.data || []);
+        setAddressConfirmed(data.addressConfirmed !== false);
       } catch (err) {
         console.error('Error fetching bookings:', err);
         setError((err as Error).message);
@@ -308,6 +311,8 @@ export default function BookingsPage() {
             }
           </p>
         </div>
+
+        {!addressConfirmed && <ConfirmAddressNotice />}
 
         {/* Bookings List */}
         {bookings.length === 0 ? (

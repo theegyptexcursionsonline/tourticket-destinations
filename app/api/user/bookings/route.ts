@@ -70,6 +70,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ 
       success: true, 
       data: transformedBookings,
+      addressConfirmed: user.emailVerified === true,
       meta: {
         total: bookings.length,
         userId: userId,

@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status');
 
     let query: any = {};
+    // For a guest only: whether the page should offer to confirm the address. Never how many bookings wait.
+    let addressConfirmed: boolean | undefined;
 
     if (isAdmin) {
       // Admin requests require proper admin auth with manageBookings permission
@@ -43,6 +45,7 @@ export async function GET(request: NextRequest) {
         );
       }
       Object.assign(query, bookingsOfAccount(authentication.user));
+      addressConfirmed = authentication.user.emailVerified === true;
     }
 
     const skip = (page - 1) * limit;
@@ -94,6 +97,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: transformedBookings,
+      ...(addressConfirmed === undefined ? {} : { addressConfirmed }),
       pagination: {
         currentPage: page,
         totalPages,
