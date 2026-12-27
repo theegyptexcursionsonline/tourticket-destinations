@@ -28,7 +28,7 @@ import {
 import { cacheIfAvailable } from '@/lib/cache';
 import TourSchema from '@/components/schema/TourSchema';
 import { getStopSaleDatesForTour } from '@/lib/stopSaleFetcher';
-import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>;
@@ -45,7 +45,7 @@ const getTourBySlug = cacheIfAvailable(
     console.log(`[Tour] Fetching: slug=${slug}, tenantId=${tenantId}`);
 
     const tourCandidates = await Tour.find(buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId))
-      .populate('destination', 'name slug description')
+      .populate(publicPlace('name slug description'))
       .populate('category', 'name slug')
       .lean();
 
@@ -106,7 +106,7 @@ const getRelatedTours = cacheIfAvailable(
       }, tenantId),
     })
       .select(`title slug image discountPrice originalPrice ${OPTION_PRICE_FIELDS} duration destination category rating reviewCount translations tags`)
-      .populate('destination', 'name')
+      .populate(publicPlace('name'))
       .limit(3)
       .lean();
 
@@ -126,7 +126,7 @@ const getTourMetadataData = cacheIfAvailable(
 
     const candidates = await Tour.find(buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId))
       .select('title description metaTitle metaDescription keywords image destination translations urlType parentPage')
-      .populate('destination', 'name slug')
+      .populate(publicPlace('name slug'))
       .lean();
 
     return selectLocalizedTourCandidate(

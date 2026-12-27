@@ -7,6 +7,7 @@
 // This gives us ISR-like behavior for warm server instances without touching
 // the Blobs-backed runtime path that was crashing production.
 
+import { publicPlace } from '@/lib/content/publicContentFilter';
 import dbConnect from './dbConnect';
 
 type CacheEntry<TResult> = {
@@ -194,7 +195,7 @@ export const getCachedTour = (slug: string, tenantId: string) => {
         : {};
       
       const tour = await Tour.findOne({ slug, ...tenantFilter })
-        .populate('destination', 'name slug')
+        .populate(publicPlace('name slug'))
         .populate('category', 'name slug')
         .sort({ tenantId: tenantId !== 'default' ? -1 : 1 })
         .lean();
@@ -320,7 +321,7 @@ export const getCachedFeaturedTours = (tenantId: string, limit: number = 8) => {
         isPublished: true,
         isFeatured: true
       })
-        .populate('destination', 'name slug')
+        .populate(publicPlace('name slug'))
         .populate('category', 'name slug')
         .limit(limit)
         .lean();

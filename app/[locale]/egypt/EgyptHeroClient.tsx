@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { motion } from 'framer-motion';
-import { Play, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight } from 'lucide-react';
 
 export default function EgyptHeroClient() {
   const bgRef = useRef<HTMLDivElement | null>(null);
@@ -100,11 +100,11 @@ export default function EgyptHeroClient() {
               </Link>
 
               <Link
-                href="/egypt-video"
+                href="/destinations"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black/45 border border-white/10 text-white font-medium shadow backdrop-blur-sm hover:bg-black/30 transition"
               >
-                <Play size={16} />
-                <span>Watch Video</span>
+                <MapPin size={16} />
+                <span>See all places</span>
               </Link>
             </div>
           </motion.div>

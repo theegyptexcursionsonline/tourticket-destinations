@@ -9,11 +9,14 @@ import BookingSidebar from '@/components/BookingSidebar';
 import { Tour } from '@/types';
 import { useSettings } from '@/hooks/useSettings';
 import { useTenant } from '@/contexts/TenantContext';
+import { contentPath } from '@/lib/content/contentUrl';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { firstRealPrice } from '@/lib/pricing/effectivePrice';
 
 interface EgyptToursClientProps {
   tours: Tour[];
+  /** The trips could not be read; not the same as a site without trips. */
+  failed?: boolean;
 }
 
 // Safe Image Component
@@ -91,7 +94,7 @@ const SimpleTourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartCli
 
   return (
     <Link
-      href={`/${tour.slug || '#'}`}
+      href={contentPath('tour', tour.slug, (tour as any).urlType)}
       className="block w-full bg-white rounded-2xl overflow-hidden border border-gray-200 transform transition-all duration-300 hover:-translate-y-1 group focus:outline-none"
       style={{ boxShadow: 'none' }}
       aria-label={`Open tour ${tour.title || 'tour'}`}
@@ -106,8 +109,8 @@ const SimpleTourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartCli
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 
         {/* Provider Badge */}
-        <div className="absolute top-4 start-4 z-20">
-          <span className="px-3 py-1.5 text-xs font-bold text-white bg-slate-900/80 backdrop-blur-sm rounded-full">
+        <div className={`absolute top-4 start-4 z-20 ${tour.rating ? 'end-28' : 'end-4'}`}>
+          <span className="inline-block max-w-full truncate px-3 py-1.5 text-xs font-bold text-white bg-slate-900/80 backdrop-blur-sm rounded-full">
             {getSiteName()}
           </span>
         </div>
@@ -127,14 +130,16 @@ const SimpleTourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartCli
         )}
 
         {/* Rating Badge */}
-        <div className="absolute top-4 end-4 z-20">
-          <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-full flex items-center gap-2 border border-white/20">
-            <Star size={16} className="fill-[var(--primary-color)] text-[var(--primary-color)]" />
-            <span className="text-sm font-bold text-gray-800">
-              {tour.rating ? tour.rating.toFixed(1) : '0.0'}
-            </span>
+        {tour.rating ? (
+          <div className="absolute top-4 end-4 z-20">
+            <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-full flex items-center gap-2 border border-white/20">
+              <Star size={16} className="fill-[var(--primary-color)] text-[var(--primary-color)]" />
+              <span className="text-sm font-bold text-gray-800">
+                {tour.rating.toFixed(1)}
+              </span>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {/* Price Badge */}
         <div className="absolute start-4 bottom-4 z-20">
@@ -180,10 +185,12 @@ const SimpleTourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartCli
             <Clock size={14} className="text-gray-400" />
             <span className="font-medium">{tour.duration || 'Duration not specified'}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Users size={14} className="text-gray-400" />
-            <span className="font-medium">{formatBookings(tour.bookings)} booked</span>
-          </div>
+          {tour.bookings ? (
+            <div className="flex items-center gap-1.5">
+              <Users size={14} className="text-gray-400" />
+              <span className="font-medium">{formatBookings(tour.bookings)} booked</span>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-gray-100">
@@ -211,7 +218,7 @@ const SimpleTourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartCli
   );
 };
 
-export default function EgyptToursClient({ tours }: EgyptToursClientProps) {
+export default function EgyptToursClient({ tours, failed = false }: EgyptToursClientProps) {
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
   const [isBookingSidebarOpen, setBookingSidebarOpen] = useState(false);
 
@@ -250,8 +257,18 @@ export default function EgyptToursClient({ tours }: EgyptToursClientProps) {
           </div>
         </>
       ) : (
-        <div className="text-center py-12">
-          <p className="text-gray-500">No tours available at the moment. Please check back soon!</p>
+        <div role={failed ? 'alert' : undefined} className="mx-auto max-w-xl rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center">
+          <h3 className="text-xl font-bold text-gray-900 mb-3">{failed ? 'The trips could not be loaded' : 'Our trips are being prepared'}</h3>
+          <p className="text-gray-600 mb-6">
+            {failed
+              ? 'This is on our side. Please open the page again in a moment.'
+              : 'Tell us your dates and what you would like to see, and we will help you plan it.'}
+          </p>
+          {failed ? (
+            <button type="button" onClick={() => window.location.reload()} className="inline-flex min-h-12 items-center rounded-full bg-[var(--primary-color)] px-8 py-3 font-semibold text-white transition-opacity hover:opacity-90">Open again</button>
+          ) : (
+            <Link href="/contact" className="inline-flex min-h-12 items-center rounded-full bg-[var(--primary-color)] px-8 py-3 font-semibold text-white transition-opacity hover:opacity-90">Contact us</Link>
+          )}
         </div>
       )}
 

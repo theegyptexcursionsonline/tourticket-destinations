@@ -1,4 +1,5 @@
 // app/categories/[slug]/page.tsx
+import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 import { pageTitle, toursOf } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
@@ -105,7 +106,7 @@ async function getPageData(slug: string, tenantId: string) {
       // without this scope one brand's rail could render a second brand's
       // destination, and (with the widened select above) ship its FAQs, travel
       // tips, captions and every locale translation into this brand's page.
-      match: buildStrictTenantQuery({ isPublished: { $ne: false } }, tenantId),
+      match: buildStrictTenantQuery({ isPublished: true, archivedAt: null }, tenantId),
     })
     .lean() as any;
   if (!category) {
@@ -115,7 +116,7 @@ async function getPageData(slug: string, tenantId: string) {
   const categoryTours = await TourModel.find(
     buildStrictTenantQuery({ category: { $in: [category._id] }, isPublished: true }, tenantId)
   )
-    .populate('destination')
+    .populate({ ...publicPlace(), match: buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId) })
     .lean();
   
   const serializedCategory = JSON.parse(JSON.stringify(category));

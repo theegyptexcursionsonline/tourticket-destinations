@@ -4,7 +4,7 @@ import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
 import { NextRequest, NextResponse } from 'next/server';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
-import { NOT_ARCHIVED_FILTER } from '@/lib/content/publicContentFilter';
+import { NOT_ARCHIVED_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 
 export async function GET(_request: NextRequest) {
   try {
@@ -34,7 +34,7 @@ export async function GET(_request: NextRequest) {
     // Return public tour data with fields needed by DayTrips component
     const tours = await Tour.find(query)
       .select(`title slug image description discountPrice originalPrice ${OPTION_PRICE_FIELDS} price duration rating reviewCount bookings tags specialOffer tenantId tenantIds isFeatured destination translations`)
-      .populate('destination', 'name slug')
+      .populate(publicPlace('name slug'))
       .sort({ createdAt: -1 })
       .limit(50)
       .lean();

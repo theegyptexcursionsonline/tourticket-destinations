@@ -1,3 +1,4 @@
+import { publicPlace } from '@/lib/content/publicContentFilter';
 import { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import AttractionPage from '@/lib/models/AttractionPage';
@@ -25,7 +26,7 @@ export const ATTRACTION_PAGE_LOCALIZED_FIELDS = [
 type LeanRecord = Record<string, unknown>;
 
 const TOUR_CARD_POPULATE = [
-  { path: 'destination', model: Destination, select: 'name slug country image description' },
+  { ...publicPlace('name slug country image description'), model: Destination },
   { path: 'category', model: Category, select: 'name slug' },
 ];
 

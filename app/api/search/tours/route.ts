@@ -8,7 +8,7 @@ import Fuse from 'fuse.js';
 import { defaultLocale, locales } from '@/i18n/config';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { durationValuesMatchingBuckets, parseDurationBuckets } from '@/lib/tours/durationFilter';
-import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 
 // Bounds one answer; the largest brand lists fewer than 200 tours today.
 const MAX_RESULTS = 500;
@@ -78,7 +78,7 @@ async function performTextSearch(searchQuery: string, additionalFilters: any = {
         // `_id` settles equal scores, so the same search lists tours in the same order.
         .sort({ score: { $meta: "textScore" }, rating: -1, _id: 1 })
         .populate('category', 'name')
-        .populate('destination', 'name')
+        .populate(publicPlace('name'))
         .limit(MAX_RESULTS)
         .lean();
 
@@ -109,7 +109,7 @@ async function performTextSearch(searchQuery: string, additionalFilters: any = {
         })
         .select(cardFields(locale))
         .populate('category', 'name')
-        .populate('destination', 'name')
+        .populate(publicPlace('name'))
         .sort({ rating: -1, bookings: -1, _id: 1 })
         .limit(MAX_RESULTS)
         .lean();
@@ -123,7 +123,7 @@ async function performTextSearch(searchQuery: string, additionalFilters: any = {
         const allTours = await Tour.find(additionalFilters)
             .select(`${cardFields(locale)} description`)
             .populate('category', 'name')
-            .populate('destination', 'name')
+            .populate(publicPlace('name'))
             .lean();
 
         if (allTours.length === 0) {
@@ -253,7 +253,7 @@ export async function GET(request: Request) {
             tours = await Tour.find(additionalFilters)
                 .select(cardFields(locale))
                 .populate('category', 'name')
-                .populate('destination', 'name')
+                .populate(publicPlace('name'))
                 .sort({ ...sortOption, _id: 1 })
                 .limit(MAX_RESULTS)
                 .lean();

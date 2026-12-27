@@ -3,7 +3,7 @@ import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
 import { buildStrictTenantQuery } from '@/lib/tenant';
 import { getTenantFromRequest } from '@/lib/tenant';
-import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 
 export async function GET(_request: NextRequest) {
   try {
@@ -19,7 +19,7 @@ export async function GET(_request: NextRequest) {
 
     // Fetch tours with populated destination and category
     const tours = await Tour.find(query)
-      .populate('destination', 'name slug')
+      .populate(publicPlace('name slug'))
       .populate('category', 'name slug')
       .select('title slug description price discountPrice duration difficulty isPublished isFeatured image tenantId')
       .lean()

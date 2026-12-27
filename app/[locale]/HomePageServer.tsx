@@ -1,5 +1,6 @@
 // app/HomePageServer.tsx
 // Multi-tenant homepage with tenant-specific content filtering
+import { publicPlace } from '@/lib/content/publicContentFilter';
 import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import React from 'react';
 import dbConnect from '@/lib/dbConnect';
@@ -69,7 +70,7 @@ async function getHomePageDataInternal(tenantId: string) {
 
       // Featured tours (filtered by tenant)
       Tour.find(tenantQuery({ isPublished: true, isFeatured: true, archivedAt: null }))
-        .populate('destination', 'name')
+        .populate(publicPlace('name'))
         .select('title slug image discountPrice originalPrice discountPercent bookingOptions.price bookingOptions.applyTourDiscount bookingOptions.timeSlots.price duration rating reviewCount bookings tenantId translations')
         .limit(8)
         .lean()

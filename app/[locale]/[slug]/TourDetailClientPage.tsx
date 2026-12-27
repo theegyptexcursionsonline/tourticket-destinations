@@ -1370,10 +1370,12 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                         <Clock size={16} />
                         <span>{formatDuration(tour.duration, locale)}</span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <MapPin size={16} />
-                        <span>{typeof tour.destination === 'string' ? tour.destination : tour.destination?.name || t('destination')}</span>
-                      </div>
+                      {(typeof tour.destination === 'string' ? tour.destination : tour.destination?.name) && (
+                        <div className="flex items-center gap-1">
+                          <MapPin size={16} />
+                          <span>{typeof tour.destination === 'string' ? tour.destination : tour.destination?.name}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

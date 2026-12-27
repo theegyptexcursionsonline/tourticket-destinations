@@ -13,7 +13,10 @@ import CategoryModel from '@/lib/models/Category';
 import AttractionPageModel from '@/lib/models/AttractionPage';
 import EgyptHeroClient from './EgyptHeroClient';
 import EgyptToursClient from './EgyptToursClient';
-import { buildTenantQuery, getTenantFromRequest } from '@/lib/tenant';
+import DestinationModel from '@/lib/models/Destination';
+import { countToursByDestination } from '@/lib/destinations/tourCountsByDestination';
+import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { attractionPagePath, contentPath } from '@/lib/content/contentUrl';
 
 export const dynamic = 'force-dynamic';
@@ -41,12 +44,16 @@ const FAQS = [
   { q: 'Is this family friendly?', a: 'Yes — we offer family-friendly packages with activities suitable for children and seniors.' }
 ];
 
-/* ---------- Server-side Data Fetching ---------- */
-async function fetchTours(tenantId: string): Promise<Tour[]> {
+/* ---------- Server-side Data Fetching ----------
+ * Only what belongs to this site: its trip, category and place pages open for
+ * nothing else, so a record borrowed from the main site is a dead link (#3324).
+ */
+/** `null` when the trips could not be read, which is not the same as having none. */
+async function fetchTours(tenantId: string): Promise<Tour[] | null> {
   try {
-    await dbConnect(tenantId);
+    await dbConnect();
 
-    const tours = await TourModel.find(buildTenantQuery({ isPublished: true, archivedAt: null }, tenantId))
+    const tours = await TourModel.find(buildStrictTenantQuery({ isPublished: true, archivedAt: null }, tenantId))
       .sort({ createdAt: -1 })
       .limit(12)
       .lean()
@@ -56,16 +63,16 @@ async function fetchTours(tenantId: string): Promise<Tour[]> {
     return JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour))));
   } catch (error) {
     console.error('Failed to fetch tours:', error);
-    return [];
+    return null;
   }
 }
 
 async function fetchCategories(tenantId: string): Promise<Category[]> {
   try {
-    await dbConnect(tenantId);
+    await dbConnect();
 
-    const categoryQuery = buildTenantQuery({ isPublished: true, archivedAt: null, heroImage: { $exists: true, $ne: '' } }, tenantId);
-    const tourQuery = buildTenantQuery({ isPublished: true, archivedAt: null }, tenantId);
+    const categoryQuery = buildStrictTenantQuery({ isPublished: true, archivedAt: null, heroImage: { $exists: true, $ne: '' } }, tenantId);
+    const tourQuery = buildStrictTenantQuery({ isPublished: true, archivedAt: null }, tenantId);
 
     const [categories, categoryCounts] = await Promise.all([
       CategoryModel.find(categoryQuery)
@@ -104,10 +111,31 @@ async function fetchCategories(tenantId: string): Promise<Category[]> {
   }
 }
 
+async function fetchPlaces(tenantId: string) {
+  try {
+    await dbConnect();
+    const [places, counts] = await Promise.all([
+      DestinationModel.find(buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER, image: { $exists: true, $ne: '' } }, tenantId))
+        .select('name slug image urlType parentPage')
+        .lean()
+        .exec(),
+      countToursByDestination(buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId)),
+    ]);
+    const withTrips = places
+      .map((place: any) => ({ ...place, tourCount: counts.get(String(place._id)) ?? 0 }))
+      .filter((place) => place.tourCount > 0)
+      .sort((a, b) => b.tourCount - a.tourCount);
+    return JSON.parse(JSON.stringify(withTrips.slice(0, 8)));
+  } catch (error) {
+    console.error('Failed to fetch places:', error);
+    return [];
+  }
+}
+
 async function fetchAttractions(tenantId: string) {
   try {
-    await dbConnect(tenantId);
-    const attractions = await AttractionPageModel.find(buildTenantQuery({
+    await dbConnect();
+    const attractions = await AttractionPageModel.find(buildStrictTenantQuery({
       pageType: 'attraction',
       isPublished: true,
       archivedAt: null,
@@ -125,10 +153,11 @@ export default async function AboutEgyptLanding() {
   const tenantId = await getTenantFromRequest();
 
   // Fetch data in parallel on the server
-  const [tours, categories, attractions] = await Promise.all([
+  const [tours, categories, attractions, places] = await Promise.all([
     fetchTours(tenantId),
     fetchCategories(tenantId),
     fetchAttractions(tenantId),
+    fetchPlaces(tenantId),
   ]);
 
   return (
@@ -211,14 +240,14 @@ export default async function AboutEgyptLanding() {
         </section>
 
         {/* Categories Section */}
-        <section className="py-20 bg-gradient-to-b from-white to-gray-50">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Explore by Category</h2>
-              <p className="text-gray-600 text-lg">Find the perfect experience tailored to your interests.</p>
-            </div>
+        {categories.length > 0 && (
+          <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Explore by Category</h2>
+                <p className="text-gray-600 text-lg">Find the perfect experience tailored to your interests.</p>
+              </div>
 
-            {categories.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {categories.map((category) => (
                   <Link
@@ -240,13 +269,32 @@ export default async function AboutEgyptLanding() {
                   </Link>
                 ))}
               </div>
-            ) : (
-              <div className="text-center py-12">
-                <p className="text-gray-500">No categories available at the moment.</p>
+            </div>
+          </section>
+        )}
+
+        {/* Places */}
+        {places.length > 0 && (
+          <section className="py-20 bg-gray-50">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Places You Can Visit</h2>
+                <p className="text-gray-600 text-lg">Every place here has trips you can book on this site.</p>
               </div>
-            )}
-          </div>
-        </section>
+              <div className="flex flex-wrap justify-center gap-5">
+                {places.map((place: any) => (
+                  <Link key={place._id} href={contentPath('destination', place.slug, place.urlType, null, place.parentPage?.slug)} className="group w-full overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition hover:-translate-y-1 hover:shadow-xl sm:w-72">
+                    <div className="relative h-44"><Image src={place.image} alt={place.name} fill sizes="(max-width: 640px) 100vw, 288px" className="object-cover transition-transform duration-300 group-hover:scale-105" /></div>
+                    <div className="p-5 text-center">
+                      <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-[var(--primary-color)]">{place.name}</h3>
+                      <p className="text-sm text-gray-500">{place.tourCount} {place.tourCount === 1 ? 'tour' : 'tours'}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {attractions.length > 0 && (
           <section className="py-20 bg-gray-50">
@@ -276,7 +324,7 @@ export default async function AboutEgyptLanding() {
             </div>
 
             {/* Client Component for Tours with Booking Interaction */}
-            <EgyptToursClient tours={tours} />
+            <EgyptToursClient tours={tours ?? []} failed={tours === null} />
           </div>
         </section>
 

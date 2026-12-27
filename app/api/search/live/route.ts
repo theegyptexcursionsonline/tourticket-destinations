@@ -7,7 +7,7 @@ import { normalizeSearchText, rankLiveSearchResults } from '@/lib/search/liveSea
 import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import { getLocalizedField } from '@/lib/translation/getLocalizedField';
 import { locales } from '@/i18n/config';
-import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentFilter';
 
 // A hit shows the price a guest can book; the options it was worked out from stay here.
 function atHitPrice(tour: any) {
@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
 
             const tours = await Tour.find(query)
                 .populate('category', 'name')
-                .populate('destination', 'name')
+                .populate(publicPlace('name'))
                 .sort(sortOption)
                 .limit(50)
                 .lean();
@@ -125,7 +125,7 @@ export async function GET(req: NextRequest) {
             ]
         })
             .select('title slug image rating reviews reviewCount destination location tags duration price discountPrice originalPrice ' + OPTION_PRICE_FIELDS + ' tenantId' + (locale ? ` translations.${locale}` : ''))
-            .populate('destination', 'name')
+            .populate(publicPlace('name'))
             .sort({ rating: -1, bookings: -1 }) // Prioritize high-rated popular tours
             .limit(30)
             .lean();

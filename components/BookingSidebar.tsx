@@ -1295,7 +1295,7 @@ const BookingSummaryCard: React.FC<{
     bookings: tour.bookings || (Array.isArray(tour.reviews) ? tour.reviews.length : tour.reviews) || 0,
     destination: typeof tour.destination === 'string' 
       ? tour.destination 
-      : tour.destination?.name || 'Unknown',
+      : tour.destination?.name || '',
     discountPercent: tour.discountPercent,
   } : null;
 
@@ -1696,7 +1696,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
       bookings: tour.bookings || (Array.isArray(tour.reviews) ? tour.reviews.length : tour.reviews) || 0,
       destination: typeof tour.destination === 'string' 
         ? tour.destination 
-        : tour.destination?.name || 'Unknown',
+        : tour.destination?.name || '',
       discountPrice: tour.discountPrice,
       discountPercent: tour.discountPercent,
       originalPrice: tour.originalPrice,
