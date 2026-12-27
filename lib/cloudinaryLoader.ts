@@ -21,6 +21,8 @@
 // for mails and search engines; pages get a WebP copy, in full size for the photos. On a slow
 // phone the originals held up the page's code for some ten seconds.
 const LIGHT_COPIES: Record<string, string> = {
+  '/about.png': '/about.webp',
+  '/bg.png': '/bg.webp',
   '/tenants/hurghada-speedboat/logo.png': '/tenants/hurghada-speedboat/logo.webp',
   '/tenants/hurghada-speedboat/hero/hero-1.png': '/tenants/hurghada-speedboat/hero/hero-1.webp',
   '/tenants/hurghada-speedboat/hero/hero-2.png': '/tenants/hurghada-speedboat/hero/hero-2.webp',

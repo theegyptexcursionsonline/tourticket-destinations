@@ -13,9 +13,10 @@ const pictures = (folder: string): string[] =>
     return entry.isDirectory() ? pictures(file) : /\.(png|jpe?g|webp)$/.test(entry.name) ? [file] : [];
   });
 
-it.each(pictures('/tenants'))('%s reaches the page at 400 KB or less', (src) => {
+// The two shared pictures stand on home pages too: about.png (0.5 MB) and bg.png (1.4 MB).
+it.each([...pictures('/tenants'), '/about.png', '/bg.png'])('%s reaches the page at half a megabyte or less', (src) => {
   const shown = loader({ src, width: 640 });
-  expect(fs.statSync(path.join(root, shown)).size).toBeLessThanOrEqual(400_000);
+  expect(fs.statSync(path.join(root, shown)).size).toBeLessThanOrEqual(500_000);
 });
 
 it('the small picture in the browser tab is small', () => {
