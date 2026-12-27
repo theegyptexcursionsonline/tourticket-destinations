@@ -21,7 +21,6 @@ import BookingSidebar from '@/components/BookingSidebar';
 import StickyBookButton from '@/components/StickyBookButton';
 import ReviewList from '@/components/reviews/ReviewList';
 import ReviewForm from '@/components/reviews/ReviewForm';
-import ReviewsStructuredData from '@/components/ReviewsStructuredData';
 import TourPriceDisplay from '@/components/pricing/TourPriceDisplay';
 
 // Hooks and contexts
@@ -933,7 +932,6 @@ const ReviewsSection = ({ tour, reviews, onReviewSubmitted, sectionRef, onBookNo
         )}
       </div>
 
-      <ReviewsStructuredData />
       
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <ReviewList 

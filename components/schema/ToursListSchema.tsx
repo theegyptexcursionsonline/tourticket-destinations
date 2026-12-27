@@ -10,8 +10,6 @@ interface TourItem {
   image?: string;
   discountPrice?: number;
   originalPrice?: number;
-  rating?: number;
-  reviewCount?: number;
   duration?: string;
 }
 
@@ -21,6 +19,7 @@ interface Props {
   listDescription?: string;
 }
 
+/** No star ratings here: a trip list does not load the reviews a rating would have to rest on. */
 export default async function ToursListSchema({
   tours,
   listName = 'Popular Tours & Excursions in Egypt',
@@ -42,13 +41,13 @@ export default async function ToursListSchema({
     itemListElement: tours.map((tour, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      url: `${BASE_URL}/tour/${tour.slug}`,
+      url: `${BASE_URL}/${tour.slug}`,
       name: tour.title,
       image: tour.image,
       item: {
         '@type': 'TouristTrip',
         name: tour.title,
-        url: `${BASE_URL}/tour/${tour.slug}`,
+        url: `${BASE_URL}/${tour.slug}`,
         image: tour.image,
         description: tour.title,
         offers: {
@@ -57,16 +56,6 @@ export default async function ToursListSchema({
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
         },
-        ...(tour.rating
-          ? {
-              aggregateRating: {
-                '@type': 'AggregateRating',
-                ratingValue: tour.rating.toString(),
-                reviewCount: (tour.reviewCount || 1).toString(),
-                bestRating: '5',
-              },
-            }
-          : {}),
         provider: { '@id': `${BASE_URL}/#organization` },
       },
     })),

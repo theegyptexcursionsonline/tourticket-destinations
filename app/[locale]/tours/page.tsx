@@ -68,8 +68,6 @@ export default async function ToursIndexPage() {
           image: t.image,
           discountPrice: t.discountPrice,
           originalPrice: t.originalPrice,
-          rating: t.rating,
-          reviewCount: t.reviewCount,
           duration: t.duration,
         }))}
         listName="All Tours & Activities in Egypt"

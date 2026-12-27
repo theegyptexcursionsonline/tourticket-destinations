@@ -1,6 +1,7 @@
 // TourProduct + Event + Offer + AggregateRating + Review + ImageObject schema for tour detail pages
 import React from 'react';
 import { requestBaseUrl } from '@/lib/seo/requestBaseUrl';
+import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 import { serializeJsonLd } from '@/lib/security/serializeJsonLd';
 
 
@@ -24,8 +25,6 @@ interface Tour {
   originalPrice?: number;
   discountPrice?: number;
   duration?: string;
-  rating?: number;
-  reviewCount?: number;
   location?: string;
   destination?: { name?: string; slug?: string } | string;
   category?: { name?: string; slug?: string } | string;
@@ -45,7 +44,8 @@ interface Props {
 export default async function TourSchema({ tour, reviews = [] }: Props) {
   const BASE_URL = await requestBaseUrl();
   const price = tour.discountPrice || tour.originalPrice || 0;
-  const tourUrl = `${BASE_URL}/tour/${tour.slug}`;
+  const tourUrl = `${BASE_URL}/${tour.slug}`;
+  const brandName = (await getTenantPublicConfig(await getTenantFromRequest()))?.name;
   const destName = typeof tour.destination === 'object' ? tour.destination?.name : tour.destination;
   const catName = typeof tour.category === 'object' ? tour.category?.name : tour.category;
 
@@ -57,6 +57,9 @@ export default async function TourSchema({ tour, reviews = [] }: Props) {
     name: `${tour.title} - Image ${i + 1}`,
     caption: tour.title,
   }));
+
+  // A rating is claimed only from reviews guests really wrote, never from the trip's own number.
+  const ratings = reviews.map((r) => Number(r.rating)).filter((rating) => rating >= 1 && rating <= 5);
 
   // build review objects
   const reviewObjects = reviews.slice(0, 10).map((r) => ({
@@ -85,10 +88,7 @@ export default async function TourSchema({ tour, reviews = [] }: Props) {
         description: tour.description || tour.longDescription?.substring(0, 300),
         image: allImages,
         url: tourUrl,
-        brand: {
-          '@type': 'Organization',
-          name: 'Egypt Excursions Online',
-        },
+        ...(brandName ? { brand: { '@type': 'Organization', name: brandName } } : {}),
         offers: {
           '@type': 'Offer',
           url: tourUrl,
@@ -109,12 +109,12 @@ export default async function TourSchema({ tour, reviews = [] }: Props) {
           validFrom: new Date().toISOString().split('T')[0],
           seller: { '@id': `${BASE_URL}/#organization` },
         },
-        ...(tour.rating
+        ...(ratings.length > 0
           ? {
               aggregateRating: {
                 '@type': 'AggregateRating',
-                ratingValue: tour.rating.toString(),
-                reviewCount: (tour.reviewCount || reviews.length || 1).toString(),
+                ratingValue: (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1),
+                reviewCount: ratings.length.toString(),
                 bestRating: '5',
                 worstRating: '1',
               },
@@ -143,10 +143,9 @@ export default async function TourSchema({ tour, reviews = [] }: Props) {
           },
         },
         organizer: { '@id': `${BASE_URL}/#organization` },
-        performer: {
-          '@type': 'Organization',
-          name: tour.operatedBy || 'Egypt Excursions Online',
-        },
+        ...(tour.operatedBy || brandName
+          ? { performer: { '@type': 'Organization', name: tour.operatedBy || brandName } }
+          : {}),
         offers: {
           '@type': 'AggregateOffer',
           lowPrice: price.toString(),

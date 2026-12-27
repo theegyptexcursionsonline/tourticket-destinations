@@ -14,7 +14,6 @@ import HeroSection from '@/components/HeroSection';
 import AboutUs from '@/components/AboutUs';
 import Reviews from '@/components/Reviews';
 import FAQ from '@/components/FAQ';
-import ReviewsStructuredData from '@/components/ReviewsStructuredData';
 import OrganizationSchema from '@/components/schema/OrganizationSchema';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
 import FAQSchema from '@/components/schema/FAQSchema';
@@ -625,7 +624,6 @@ export default async function HomePageServer() {
     <main data-tenant={tenantId}>
       <OrganizationSchema />
       <WebSiteSchema />
-      <ReviewsStructuredData />
       <FAQSchema
         items={[
           { question: 'Can I reschedule or cancel my tickets?', answer: bookingTerms('en').changeAnswer },
@@ -644,8 +642,6 @@ export default async function HomePageServer() {
           image: t.image,
           discountPrice: t.discountPrice,
           originalPrice: t.originalPrice,
-          rating: t.rating,
-          reviewCount: t.reviewCount,
           duration: t.duration,
         }))}
         listName="Featured Tours & Excursions in Egypt"
