@@ -1,4 +1,5 @@
 // app/egypt/page.tsx
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import React from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -52,7 +53,7 @@ async function fetchTours(tenantId: string): Promise<Tour[]> {
       .exec();
 
     // Convert MongoDB documents to plain objects
-    return JSON.parse(JSON.stringify(tours));
+    return JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour))));
   } catch (error) {
     console.error('Failed to fetch tours:', error);
     return [];

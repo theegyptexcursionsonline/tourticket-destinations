@@ -1,4 +1,5 @@
 // app/destinations/[slug]/page.tsx
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { contentPath } from '@/lib/content/contentUrl';
 import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
@@ -168,7 +169,7 @@ async function getPageData(slug: string, tenantId: string) {
 
     return {
       destination: JSON.parse(JSON.stringify(destination)),
-      destinationTours: JSON.parse(JSON.stringify(destinationTours)),
+      destinationTours: JSON.parse(JSON.stringify(destinationTours.map((tour: any) => atSellingPrice(tour)))),
       allCategories: JSON.parse(JSON.stringify(allCategories)),
       reviews: JSON.parse(JSON.stringify(reviews)),
       relatedDestinations: JSON.parse(JSON.stringify(relatedDestinations))

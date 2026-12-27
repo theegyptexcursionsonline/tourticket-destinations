@@ -1,4 +1,5 @@
 import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -68,7 +69,7 @@ async function getAttractionPage(slug: string, locale: string) {
     canonicalPath,
     page: {
       ...localized,
-      tours: JSON.parse(JSON.stringify(tours)),
+      tours: JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour)))),
       totalTours,
       linkedPages,
       reviews: [],

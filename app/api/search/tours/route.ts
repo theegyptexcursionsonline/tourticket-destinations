@@ -1,4 +1,5 @@
 import { isRecordId } from '@/lib/utils/recordId';
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
@@ -261,6 +262,7 @@ export async function GET(request: Request) {
         // Apply sorting if specified and we have search results
         const sortBy = searchParams.get('sortBy');
         if (tours.length > 0 && sortBy && searchQuery) {
+            tours = tours.map((tour: any) => atSellingPrice(tour));
             if (sortBy === 'price-asc') {
                 tours.sort((a, b) => (a.discountPrice || a.price || 0) - (b.discountPrice || b.price || 0));
             } else if (sortBy === 'price-desc') {

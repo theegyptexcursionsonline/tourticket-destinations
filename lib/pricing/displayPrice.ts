@@ -120,3 +120,23 @@ export function compareFromPrice(a: DisplayedPrice | null, b: DisplayedPrice | n
   if (!b) return -1;
   return direction === 'asc' ? a.price - b.price : b.price - a.price;
 }
+
+/**
+ * The trip as a card, a list or a search engine should price it: `discountPrice` is the
+ * per-person price a guest can book, the same one the trip page leads with (bookableTripPrice).
+ * Some trips keep an older stored price that no option sells at (57 beside options from 123);
+ * lists that read it straight showed a price nobody could book. A trip whose stored price is
+ * right, or that has no priced options, comes back unchanged.
+ */
+export function atSellingPrice<T extends DisplayableTour>(tour: T): T {
+  // Without priced options the page works the tour's own discount out itself; doing it here too
+  // would take it off twice.
+  const bookable = hasOptions(tour) ? bookableTripPrice(tour) : null;
+  if (!bookable) return tour;
+  if (isRealPrice(tour.discountPrice) && Math.abs(tour.discountPrice - bookable.price) < 0.005) return tour;
+  return { ...tour, discountPrice: bookable.price, originalPrice: bookable.originalPrice };
+}
+
+/** What `atSellingPrice` needs to know about a trip's options, for queries that pick fields. */
+export const OPTION_PRICE_FIELDS =
+  'discountPercent bookingOptions.price bookingOptions.applyTourDiscount bookingOptions.timeSlots.price';

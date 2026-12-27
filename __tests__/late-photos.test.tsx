@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import HeroSection from '@/components/HeroSection';
 import PageReady from '@/components/PageReady';
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
@@ -27,4 +29,21 @@ it('says the page is ready once its code runs, on every guest page', () => {
   expect(document.documentElement).toHaveAttribute('data-page-ready');
   expect(read('app/[locale]/layout.tsx')).toContain('<PageReady />');
   expect(read('app/[locale]/HomePageServer.tsx')).toContain('<main data-tenant=');
+});
+
+it('the server sends only the first of the opening photos; the others join when the page is ready', () => {
+  const settings = {
+    backgroundImages: ['/one.jpg', '/two.jpg', '/three.jpg'].map((desktop, i) => ({ desktop, alt: `photo ${i + 1}`, isActive: true })),
+    currentActiveImage: '/one.jpg',
+    title: { main: 'Sea', highlight: '' },
+    searchSuggestions: ['Boats'],
+    trustIndicators: { travelers: '', rating: '', ratingText: '', isVisible: false },
+    overlaySettings: { opacity: 0.5, gradientType: 'dark' as const },
+    animationSettings: { slideshowSpeed: 6, fadeSpeed: 900, enableAutoplay: true },
+  };
+  const sent = document.createElement('div');
+  sent.innerHTML = renderToString(<HeroSection initialSettings={settings} />);
+  expect([...sent.querySelectorAll('section img')].map((img) => img.getAttribute('alt'))).toEqual(['photo 1']);
+  const { container } = render(<HeroSection initialSettings={settings} />);
+  expect(container.querySelectorAll('section img')).toHaveLength(3);
 });

@@ -4,9 +4,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { normalizeSearchText, rankLiveSearchResults } from '@/lib/search/liveSearchRanking';
+import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import { getLocalizedField } from '@/lib/translation/getLocalizedField';
 import { locales } from '@/i18n/config';
 import { PUBLIC_CONTENT_FILTER } from '@/lib/content/publicContentFilter';
+
+// A hit shows the price a guest can book; the options it was worked out from stay here.
+function atHitPrice(tour: any) {
+    const { bookingOptions: _options, discountPercent: _percent, originalPrice: _original, ...hit } = atSellingPrice(tour);
+    return hit;
+}
 
 // Helper function for flexible live search
 function createLiveSearchConditions(searchQuery: string, locale: string | null) {
@@ -117,7 +124,7 @@ export async function GET(req: NextRequest) {
               searchConditions,
             ]
         })
-            .select('title slug image rating reviews reviewCount destination location tags duration price discountPrice tenantId' + (locale ? ` translations.${locale}` : ''))
+            .select('title slug image rating reviews reviewCount destination location tags duration price discountPrice originalPrice ' + OPTION_PRICE_FIELDS + ' tenantId' + (locale ? ` translations.${locale}` : ''))
             .populate('destination', 'name')
             .sort({ rating: -1, bookings: -1 }) // Prioritize high-rated popular tours
             .limit(30)
@@ -127,7 +134,7 @@ export async function GET(req: NextRequest) {
             locale ? { ...tour, title: getLocalizedField({ title: tour.title, translations } as never, 'title', locale) } : tour
         ));
 
-        return NextResponse.json({ success: true, data: rankLiveSearchResults(read, searchQuery).slice(0, 10) });
+        return NextResponse.json({ success: true, data: rankLiveSearchResults(read, searchQuery).slice(0, 10).map(atHitPrice) });
 
     } catch (error) {
         console.error(error);

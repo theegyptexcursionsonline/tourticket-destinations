@@ -1,4 +1,5 @@
 // app/tours/page.tsx
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { pageWords } from '@/lib/seo/pageWords';
 import React from 'react';
 import { Metadata } from 'next';
@@ -47,7 +48,7 @@ async function getAllTours(tenantId: string): Promise<ITour[]> {
     .lean();
   
   // Serialize the data to pass to the client component
-  return JSON.parse(JSON.stringify(tours));
+  return JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour))));
 }
 
 // The main server component for the /tours route

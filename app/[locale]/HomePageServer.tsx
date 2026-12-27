@@ -1,5 +1,6 @@
 // app/HomePageServer.tsx
 // Multi-tenant homepage with tenant-specific content filtering
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import React from 'react';
 import dbConnect from '@/lib/dbConnect';
 import Destination from '@/lib/models/Destination';
@@ -128,7 +129,7 @@ async function getHomePageDataInternal(tenantId: string) {
 
       // Day trips (all published tours, filtered by tenant, limited to 12)
       Tour.find(tenantQuery({ isPublished: true, archivedAt: null }))
-        .select('title slug image discountPrice originalPrice duration rating reviewCount bookings tags tenantId translations')
+        .select('title slug image discountPrice originalPrice discountPercent bookingOptions.price bookingOptions.applyTourDiscount bookingOptions.timeSlots.price duration rating reviewCount bookings tags tenantId translations')
         .limit(12)
         .lean()
         .catch(() => [])
@@ -445,8 +446,8 @@ export default async function HomePageServer() {
   } = await getHomePageData(tenantId);
 
   // Apply translations for the current locale
-  const localizedTours = localizeAndDedupeTours(tours as any[], locale);
-  const localizedDayTrips = localizeAndDedupeTours(dayTrips as any[], locale);
+  const localizedTours = localizeAndDedupeTours(tours as any[], locale).map((tour: any) => atSellingPrice(tour));
+  const localizedDayTrips = localizeAndDedupeTours(dayTrips as any[], locale).map((tour: any) => atSellingPrice(tour));
 
   // Localize destinations and categories
   const destFields = destinationTranslationFields.map(f => f.key);

@@ -1,4 +1,5 @@
 // app/api/interests/[slug]/route.ts
+import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Types } from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
@@ -183,7 +184,7 @@ export async function GET(
 
     // Update tours with review data
     tours = (tours as any[]).map(tour => ({
-      ...tour,
+      ...atSellingPrice(tour),
       reviewCount: reviewStatsMap[tour._id.toString()]?.count || 0,
       rating: reviewStatsMap[tour._id.toString()]?.avgRating || tour.rating || 4.5
     }));

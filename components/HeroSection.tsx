@@ -1633,6 +1633,10 @@ const BackgroundSlideshow = ({
   autoplay?: boolean
 }) => {
   const [index, setIndex] = useState(0);
+  // The photos behind the first one join once the page is ready: the first change is seconds
+  // away, and on a slow phone they held up the page's code.
+  const [othersJoin, setOthersJoin] = useState(false);
+  useEffect(() => setOthersJoin(true), []);
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -1662,6 +1666,7 @@ const BackgroundSlideshow = ({
       {slides.map((s, i) => {
         const visible = i === index;
         const isPriority = i === 0; // First image gets priority loading
+        if (!isPriority && !othersJoin) return null;
         return (
           <div
             key={`${s.src}-${i}`}

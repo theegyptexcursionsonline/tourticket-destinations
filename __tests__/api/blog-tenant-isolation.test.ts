@@ -105,7 +105,7 @@ describe('public blog tenant isolation', () => {
     });
     expect(detail.populate).toHaveBeenNthCalledWith(2, {
       path: 'relatedTours',
-      select: 'title slug image discountPrice translations',
+      select: 'title slug image discountPrice originalPrice discountPercent bookingOptions.price bookingOptions.applyTourDiscount bookingOptions.timeSlots.price translations',
       match: strict,
     });
     expect(mockUpdateOne).toHaveBeenCalledWith(

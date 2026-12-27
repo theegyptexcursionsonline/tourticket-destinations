@@ -1,4 +1,5 @@
 import { contentPath } from '@/lib/content/contentUrl';
+import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import React from 'react';
@@ -104,12 +105,12 @@ const getRelatedTours = cacheIfAvailable(
         ...PUBLIC_CONTENT_FILTER,
       }, tenantId),
     })
-      .select('title slug image discountPrice originalPrice duration destination category rating reviewCount translations tags')
+      .select(`title slug image discountPrice originalPrice ${OPTION_PRICE_FIELDS} duration destination category rating reviewCount translations tags`)
       .populate('destination', 'name')
       .limit(3)
       .lean();
 
-    return JSON.parse(JSON.stringify(relatedTours)) as TourType[];
+    return JSON.parse(JSON.stringify(relatedTours.map((tour: any) => atSellingPrice(tour)))) as TourType[];
   } catch (error) {
     console.error('[Tour] Error fetching related tours:', error);
     return [];
@@ -199,7 +200,7 @@ export default async function TourDetailPage({ params }: PageProps) {
 
     return (
       <>
-        <TourSchema tour={localizedTour as any} reviews={reviews as any} />
+        <TourSchema tour={atSellingPrice(localizedTour as any)} reviews={reviews as any} />
         <Header startSolid />
         <ClientErrorBoundary>
           <TourDetailClientPage

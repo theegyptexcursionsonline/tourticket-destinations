@@ -1,4 +1,5 @@
 // app/api/tours/public/route.ts (PUBLIC API)
+import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,7 +33,7 @@ export async function GET(_request: NextRequest) {
     
     // Return public tour data with fields needed by DayTrips component
     const tours = await Tour.find(query)
-      .select('title slug image description discountPrice originalPrice price duration rating reviewCount bookings tags specialOffer tenantId tenantIds isFeatured destination translations')
+      .select(`title slug image description discountPrice originalPrice ${OPTION_PRICE_FIELDS} price duration rating reviewCount bookings tags specialOffer tenantId tenantIds isFeatured destination translations`)
       .populate('destination', 'name slug')
       .sort({ createdAt: -1 })
       .limit(50)
@@ -40,7 +41,7 @@ export async function GET(_request: NextRequest) {
     
     const response = NextResponse.json({
       success: true,
-      data: tours
+      data: tours.map((tour: any) => atSellingPrice(tour))
     });
 
     // NO CACHING - Real-time data from admin panel
