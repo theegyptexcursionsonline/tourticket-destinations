@@ -436,7 +436,7 @@ const TeamPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-        <form
+        <form method="post"
           onSubmit={handleInvite}
           className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 md:p-6 space-y-4 lg:col-span-1 lg:sticky lg:top-4 lg:self-start"
         >

@@ -215,7 +215,7 @@ function AcceptInvitationContent() {
 
         {/* Password Form */}
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form method="post" onSubmit={handleSubmit} className="space-y-6">
             {invitationData?.requiresPasswordSetup && (
               <>
               {/* Password Field */}

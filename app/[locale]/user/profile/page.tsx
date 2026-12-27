@@ -71,7 +71,7 @@ const ProfileForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form method="post" onSubmit={handleSubmit} className="space-y-6">
       {message && (
         <div className={`flex items-center gap-3 p-4 rounded-lg ${
           message.type === 'success' 
@@ -247,7 +247,7 @@ const ChangePasswordForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form method="post" onSubmit={handleSubmit} className="space-y-6">
       {message && (
         <div className={`flex items-center gap-3 p-4 rounded-lg ${
           message.type === 'success' 

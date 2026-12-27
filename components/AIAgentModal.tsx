@@ -442,7 +442,7 @@ export default function AIAgentModal() {
             </div>
 
             {/* Input */}
-            <form
+            <form method="post"
               onSubmit={handleSubmit}
               className="border-t p-3 bg-white flex items-center gap-2 flex-shrink-0"
             >

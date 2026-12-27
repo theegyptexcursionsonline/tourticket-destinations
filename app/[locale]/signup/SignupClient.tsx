@@ -71,7 +71,7 @@ const SignupClient: React.FC = () => {
             </Link>
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form method="post" onSubmit={handleSubmit} className="space-y-6">
             {/* First + Last Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

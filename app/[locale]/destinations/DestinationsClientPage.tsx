@@ -334,7 +334,7 @@ export default function DestinationsClientPage({ destinations }: DestinationsCli
 
         {/* Unified Search/Chat Input */}
         <div className="mt-8 max-w-2xl mx-auto">
-          <form onSubmit={handleSubmit}>
+          <form method="post" onSubmit={handleSubmit}>
             <motion.div
               whileHover={{ y: -2, scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
@@ -545,7 +545,7 @@ export default function DestinationsClientPage({ destinations }: DestinationsCli
               </div>
 
               {/* Input - Using unified query state */}
-              <form
+              <form method="post"
                 onSubmit={handleSubmit}
                 className="border-t p-3 bg-white flex items-center gap-2"
               >

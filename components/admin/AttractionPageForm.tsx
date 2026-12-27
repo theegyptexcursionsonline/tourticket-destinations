@@ -595,7 +595,7 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
                 </div>
 
                 {/* Form Content */}
-                <form onSubmit={handleSubmit} className="flex-1">
+                <form method="post" onSubmit={handleSubmit} className="flex-1">
                   <div className="p-8 space-y-8">
                     
                     {/* Basic Info Tab */}

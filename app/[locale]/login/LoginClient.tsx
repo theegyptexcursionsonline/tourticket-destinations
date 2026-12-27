@@ -101,7 +101,7 @@ export default function LoginClient() {
             </Link>
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form method="post" onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">
                 {t('auth.email')}

@@ -268,16 +268,6 @@ function Sidebar({ blog }: { blog: IBlog }) {
           </ul>
         </div>
 
-        {/* Newsletter */}
-        <div className="bg-white rounded-2xl shadow p-6 text-center">
-          <h4 className="font-semibold mb-2">Get Trip Ideas</h4>
-          <p className="text-sm text-slate-600 mb-3">Subscribe for the best Egypt tours & insider tips.</p>
-          <form onSubmit={(e) => { e.preventDefault(); toast.success('Subscribed'); }}>
-            <input type="email" required placeholder="Your email" className="w-full px-3 py-2 rounded border mb-3 text-sm" />
-            <button className="w-full px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium">Subscribe</button>
-          </form>
-        </div>
-
       </div>
     </aside>
   );

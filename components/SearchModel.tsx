@@ -179,7 +179,7 @@ const SearchModal: FC<{ onClose: () => void; onSearch: (term: string) => void; }
                         </div>
 
                         {/* Enhanced Search Input with Glow Effect */}
-                        <motion.form
+                        <motion.form method="post"
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ duration: 0.4, delay: 0.3 }}

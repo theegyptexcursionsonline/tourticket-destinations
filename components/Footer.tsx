@@ -734,7 +734,7 @@ export default function Footer() {
                   <p className="text-xs mb-3 text-slate-500">
                     {t('footer.newsletterDescription')}
                   </p>
-                  <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <form method="post" onSubmit={handleSubscribe} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                     <input 
                       type="email" 
                       value={email}

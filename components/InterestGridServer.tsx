@@ -891,7 +891,7 @@ export default function InterestGridServer({ categories }: InterestGridServerPro
         </div>
 
         <div className="max-w-2xl mx-auto mb-6 sm:mb-8 md:mb-10 lg:mb-12 px-2 sm:px-0" ref={containerRef}>
-          <form onSubmit={handleSubmit}>
+          <form method="post" onSubmit={handleSubmit}>
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl blur-md opacity-0 group-hover:opacity-20 group-focus-within:opacity-20 transition-opacity" />
               <div className="relative flex items-center">
@@ -1042,7 +1042,7 @@ export default function InterestGridServer({ categories }: InterestGridServerPro
                       )}
 
                       {/* Input */}
-                      <form
+                      <form method="post"
                         onSubmit={(e) => {
                           e.preventDefault();
                           if (searchTerm.trim()) {

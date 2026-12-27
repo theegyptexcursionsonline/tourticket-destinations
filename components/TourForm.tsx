@@ -1746,7 +1746,7 @@ const addItineraryItem = () => {
                         </div>
 
                         {/* Form Content */}
-                        <form onSubmit={handleSubmit} className={fullPage ? 'flex-1' : 'flex-1 overflow-y-auto'}>
+                        <form method="post" onSubmit={handleSubmit} className={fullPage ? 'flex-1' : 'flex-1 overflow-y-auto'}>
                             <div className="p-8 space-y-8">
                                 
                                 {/* Basic Info Tab */}

@@ -36,7 +36,7 @@ function FindBookingForm({ onNavigate }: { onNavigate?: () => void }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+    <form method="post" onSubmit={submit} noValidate className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
       <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
         <Search className="h-4 w-4 text-slate-500" aria-hidden="true" />
         {t('findTitle')}

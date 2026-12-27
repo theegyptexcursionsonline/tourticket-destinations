@@ -452,7 +452,7 @@ export default function ContactClientPage() {
                     </div>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                  <form method="post" onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="group">
                       <label htmlFor="name" className="block text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">

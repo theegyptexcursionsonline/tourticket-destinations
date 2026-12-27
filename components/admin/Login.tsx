@@ -52,7 +52,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               : 'Sign in with your authorized work account.'}
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-5 px-8 py-7">
+        <form method="post" onSubmit={handleSubmit} className="space-y-5 px-8 py-7">
           {requiresTwoFactor ? (
             <>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">

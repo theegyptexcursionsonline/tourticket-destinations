@@ -177,7 +177,7 @@ const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <form method="post" onSubmit={handleSubmit} className="p-6 space-y-4">
             {mode === 'signup' && (
               <div className="grid grid-cols-2 gap-4">
                 <div>

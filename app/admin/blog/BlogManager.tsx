@@ -975,7 +975,7 @@ export default function BlogManager() {
             </div>
 
             {/* Form Content */}
-            <form onSubmit={(e) => handleSubmit(e, 'save')} className="flex-1 overflow-y-auto">
+            <form method="post" onSubmit={(e) => handleSubmit(e, 'save')} className="flex-1 overflow-y-auto">
               <div className="p-8 space-y-8">
 
                 {/* Content Tab */}

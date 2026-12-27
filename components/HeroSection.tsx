@@ -1291,7 +1291,7 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
           className="relative group"
         >
           {/* Main Search/Chat Input Box - Enhanced */}
-          <form onSubmit={handleSubmit}>
+          <form method="post" onSubmit={handleSubmit}>
             <div
               className={`relative bg-white backdrop-blur-2xl rounded-full transition-all duration-500 ease-out ${
                 isExpanded || isFocused

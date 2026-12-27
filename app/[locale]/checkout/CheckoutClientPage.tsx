@@ -464,7 +464,7 @@ const CheckoutFormStep = ({
   }, [user, customerType, setFormData]);
 
   return (
-    <form onSubmit={handleSubmit} id="checkout-form" className="bg-white p-4 sm:p-6 md:p-8 shadow-xl space-y-6 sm:space-y-8 border-t border-b border-e border-slate-200">
+    <form method="post" onSubmit={handleSubmit} id="checkout-form" className="bg-white p-4 sm:p-6 md:p-8 shadow-xl space-y-6 sm:space-y-8 border-t border-b border-e border-slate-200">
       {/* Customer Type Selection (only show if not authenticated) */}
       {!user && (
         <section>

@@ -139,7 +139,7 @@ export default function SignupModal({ isOpen, onClose, onSwitchToLogin, onSucces
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit} className="space-y-4">
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-3">
                 <div>

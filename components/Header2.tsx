@@ -495,7 +495,7 @@ const SearchModal_REMOVED: FC<{ onClose: () => void; onSearch: (term: string) =>
           <X size={28} />
         </button>
 
-        <form onSubmit={handleSearchSubmit} className="mb-8">
+        <form method="post" onSubmit={handleSearchSubmit} className="mb-8">
           <div className="relative">
             <Search className="absolute start-0 top-1/2 -translate-y-1/2 h-7 w-7 text-slate-400" />
             <input

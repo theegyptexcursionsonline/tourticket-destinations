@@ -409,7 +409,7 @@ export default function CategoryManager({ initialCategories }: { initialCategori
                             </div>
                             
                             {/* Form */}
-                            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+                            <form method="post" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
                                 {/* Basic Info Tab */}
                                 {currentTab === 'basic' && (
                                     <div className="space-y-6">

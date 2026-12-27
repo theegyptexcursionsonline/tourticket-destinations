@@ -1023,7 +1023,7 @@ setTimeout(() => router.refresh(), 0);
             </div>
 
             {/* Form Content */}
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
+            <form method="post" onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
               <div className="p-8 space-y-8">
                 
                 {/* Basic Info Tab */}

@@ -351,7 +351,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form method="post" onSubmit={handleSubmit} className="space-y-6">
         {/* Rating Section */}
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-3">

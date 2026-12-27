@@ -762,7 +762,7 @@ function OfferModal({
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-4 max-h-[70vh] overflow-y-auto">
+        <form method="post" onSubmit={handleSubmit} className="p-4 max-h-[70vh] overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Name */}
             <div className="md:col-span-2">

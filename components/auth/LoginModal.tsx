@@ -129,7 +129,7 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSucces
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit} className="space-y-4">
               {/* Email */}
               <div>
                 <label htmlFor="modal-email" className="block text-sm font-medium text-gray-700 mb-2">

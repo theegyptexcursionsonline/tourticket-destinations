@@ -496,7 +496,7 @@ export default function ComingSoonPage({ tenant }: ComingSoonPageProps) {
         {/* Email signup */}
         <div style={{ marginBottom: '40px', padding: '0 16px' }}>
           {!newsletterEnabled() ? null : !isSubmitted ? (
-            <form 
+            <form method="post" 
               onSubmit={handleSubmit}
               style={{
                 display: 'flex',

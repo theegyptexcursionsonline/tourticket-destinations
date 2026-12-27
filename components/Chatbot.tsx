@@ -144,7 +144,7 @@ export default function Chatbot() {
 
             {/* Input Area */}
             <div className="p-4 border-t border-slate-200">
-              <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+              <form method="post" onSubmit={handleSendMessage} className="flex items-center gap-2">
                 <input
                   ref={inputRef}
                   type="text"
