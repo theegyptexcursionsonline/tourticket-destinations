@@ -1261,3 +1261,14 @@ html[data-storefront-theme="dark"] body.storefront-theme :where([class~="placeho
 @media (prefers-reduced-motion: reduce) {
   .offer-sheen-auto { animation: none; }
 }
+
+/* The home page has some 25 photos below the first screen. On a slow phone they were fetched
+   together with the page's code, and its menus stayed dead for 13 seconds instead of 8. Until
+   the code runs (components/PageReady.tsx) the browser leaves out sections that are far from
+   the screen, photos included; one that comes near is drawn at once. The rule ends when the page
+   is ready, because it would clip panels that open from inside a section. */
+html:not([data-page-ready]) main[data-tenant] > section ~ section,
+html:not([data-page-ready]) main[data-tenant] > footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
