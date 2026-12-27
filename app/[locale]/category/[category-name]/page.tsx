@@ -1,3 +1,4 @@
+import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
@@ -92,7 +93,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       type: 'website',
       url: canonicalPath,
     },
-    alternates: { canonical: canonicalPath },
+    alternates: metadataAlternates(locale, canonicalPath, languagesOfRecord(page as { translations?: unknown })),
   };
 }
 

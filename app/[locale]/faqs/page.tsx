@@ -1,7 +1,6 @@
 import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import FAQsClientPage from './FAQsClientPage';
-import { getSeoAlternates } from '@/lib/seo';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
           type: 'website',
           siteName: tenant.name,
         },
-        alternates: getSeoAlternates('/faqs'),
       };
     }
   } catch (error) {
@@ -32,7 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Frequently Asked Questions | Egypt Excursions Online',
     description: 'Find answers to common questions about booking tours and excursions.',
-    alternates: getSeoAlternates('/faqs'),
   };
 }
 

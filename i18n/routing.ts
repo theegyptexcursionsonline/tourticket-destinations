@@ -5,6 +5,9 @@ export const routing = defineRouting({
   locales: [...locales],
   defaultLocale,
   localePrefix: 'as-needed',
+  // The pages name their languages themselves (lib/seo/fixedPages.ts). Left on, this sends
+  // a second list in the answer's header that claims every language for every page.
+  alternateLinks: false,
 });
 
 export type { Locale } from './config';

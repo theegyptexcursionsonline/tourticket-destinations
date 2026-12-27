@@ -2,7 +2,6 @@ import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import PrivacyClientPage from './PrivacyClientPage';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
-import { getSeoAlternates } from '@/lib/seo';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
           type: 'website',
           siteName: tenant.name,
         },
-        alternates: getSeoAlternates('/privacy'),
       };
     }
   } catch (error) {
@@ -33,7 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Privacy Policy | Egypt Excursions Online',
     description: 'Read our privacy policy. We are committed to protecting your personal data.',
-    alternates: getSeoAlternates('/privacy'),
   };
 }
 

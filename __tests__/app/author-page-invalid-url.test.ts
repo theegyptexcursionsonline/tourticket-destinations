@@ -16,7 +16,7 @@ jest.mock('@/i18n/navigation', () => ({ Link: () => null }));
 jest.mock('@/components/Header', () => () => null);
 jest.mock('@/components/Footer', () => () => null);
 jest.mock('@/components/schema/CollectionSchema', () => () => null);
-jest.mock('@/lib/seo', () => ({ getSeoAlternates: () => ({}) }));
+jest.mock('@/lib/i18n/metadataAlternates', () => ({ metadataAlternates: () => ({}) }));
 jest.mock('@/lib/tenant', () => ({
   getTenantFromRequest: async () => 'hurghada-excursions-online',
   getTenantPublicConfig: async () => ({ name: 'Site' }),

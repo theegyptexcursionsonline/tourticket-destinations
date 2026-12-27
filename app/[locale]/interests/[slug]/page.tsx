@@ -1,3 +1,5 @@
+import { metadataAlternates } from '@/lib/i18n/metadataAlternates';
+import { getLocale } from 'next-intl/server';
 import { pageTitle, toursOf } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -110,9 +112,7 @@ export async function generateMetadata(
       type: 'website',
       siteName: siteName,
     },
-    alternates: {
-      canonical: `/interests/${resolvedParams.slug}`,
-    },
+    alternates: metadataAlternates(await getLocale(), `/interests/${resolvedParams.slug}`, []),
   };
 }
 

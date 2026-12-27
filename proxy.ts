@@ -3,6 +3,7 @@
 // Composes domain-based tenant detection with next-intl locale routing
 import { NextResponse, NextRequest } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
+import { PAGE_PATH_HEADER } from './lib/seo/fixedPages';
 import { routing } from './i18n/routing';
 import {
   EDGE_VISITOR_HEADER,
@@ -773,6 +774,7 @@ export async function proxy(request: NextRequest) {
     const tenantHeaders: [string, string][] = [
       ['x-tenant-id', tenantId],
       ['x-tenant-domain', hostname],
+      [PAGE_PATH_HEADER, pathname],
     ];
     if (isPreviewMode) {
       tenantHeaders.push(['x-tenant-preview', 'true']);

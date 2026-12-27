@@ -1,4 +1,6 @@
 // app/destinations/[slug]/page.tsx
+import { contentPath } from '@/lib/content/contentUrl';
+import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const destination = await DestinationModel.findOne(
       buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId)
     )
-      .select('name description image country metaTitle metaDescription')
+      .select('name description image country metaTitle metaDescription translations urlType parentPage')
       .lean() as any;
 
     if (!destination) {
@@ -61,6 +63,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       || `Discover the best tours and activities in ${destination.name} with ${siteName}`;
 
     return {
+      alternates: metadataAlternates(
+        await getLocale(),
+        contentPath('destination', slug, destination.urlType, undefined, destination.parentPage?.slug),
+        languagesOfRecord(destination),
+      ),
       title: pageTitle(title, tenant),
       description,
       openGraph: {

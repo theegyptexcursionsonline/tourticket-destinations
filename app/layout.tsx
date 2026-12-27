@@ -21,9 +21,6 @@ export const metadata: Metadata = {
   metadataBase: defaultMetadataBase,
   title: "Egypt Excursions Online - Tours & Day Trips in Egypt",
   description: "Discover and book unforgettable tours, day trips, and excursions across Egypt. Explore Hurghada, Cairo, Luxor, Sharm El Sheikh and more.",
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
     siteName: 'Egypt Excursions Online',

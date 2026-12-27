@@ -16,6 +16,7 @@ import WishlistSidebar from "@/components/WishlistSidebar";
 import AppToaster from '@/components/ui/AppToaster';
 import EEOSearchConcierge from "@/components/EEOSearchConcierge";
 import ClientErrorReporter from "@/components/ClientErrorReporter";
+import { fixedPageLinks, PAGE_PATH_HEADER } from '@/lib/seo/fixedPages';
 import { getTenantFromRequest, getTenantPublicConfig, TenantPublicConfig } from "@/lib/tenant";
 import ComingSoonPage from "@/components/ComingSoonPage";
 import { routing } from '@/i18n/routing';
@@ -67,13 +68,15 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  await params;
+  const { locale } = await params;
+  let pageLinks: Metadata['alternates'];
   let comingSoonBypassed = false;
   let metadataBase = fallbackMetadataBase;
 
   try {
     const headersList = await headers();
     comingSoonBypassed = headersList.get('x-coming-soon-exempt') === 'true';
+    pageLinks = fixedPageLinks(locale, headersList.get(PAGE_PATH_HEADER));
     metadataBase = resolveMetadataBase(
       headersList.get('x-forwarded-host') || headersList.get('host'),
       headersList.get('x-forwarded-proto')
@@ -125,17 +128,8 @@ export async function generateMetadata({
         icons: {
           icon: tenantConfig.branding.favicon,
         },
-        alternates: {
-          languages: {
-            'en': '/',
-            'ar': '/ar',
-            'es': '/es',
-            'fr': '/fr',
-            'ru': '/ru',
-            'de': '/de',
-            'x-default': '/',
-          },
-        },
+        // Nothing here for a trip, a place or an article: those pages give their own.
+        alternates: pageLinks,
       };
     }
   } catch (error) {
@@ -145,6 +139,7 @@ export async function generateMetadata({
   // Fallback metadata
   return {
     metadataBase,
+    alternates: pageLinks,
     title: {
       default: "Egypt Excursions Online - Unforgettable Experiences",
       template: "%s | Egypt Excursions Online",

@@ -1,7 +1,6 @@
 import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import CheckoutClientPage from './CheckoutClientPage';
-import { getSeoAlternates } from '@/lib/seo';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
           siteName: tenant.name,
         },
         robots: { index: false, follow: false },
-        alternates: getSeoAlternates('/checkout'),
       };
     }
   } catch (error) {
@@ -34,7 +32,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: 'Checkout | Egypt Excursions Online',
     description: 'Complete your booking securely.',
     robots: { index: false, follow: false },
-        alternates: getSeoAlternates('/checkout'),
   };
 }
 

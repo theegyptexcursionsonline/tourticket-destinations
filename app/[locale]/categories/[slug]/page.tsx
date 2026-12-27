@@ -16,7 +16,7 @@ import { localizeAndDedupeTours } from '@/lib/translation/localizeTourCollection
 import { localizeEntityFields, localizeStructuredEntries } from '@/lib/i18n/contentLocalization';
 import { categoryStructuredFields, categoryTranslationFields } from '@/lib/i18n/translationFields';
 import { localizeDestinationRecord } from '@/lib/i18n/localizeDestinationRecord';
-import { metadataAlternates } from '@/lib/i18n/metadataAlternates';
+import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import CollectionSchema from '@/components/schema/CollectionSchema';
 import { decideForSegment } from '@/lib/content/resolveContentBySlug';
 import { contentPath } from '@/lib/content/contentUrl';
@@ -74,6 +74,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       alternates: metadataAlternates(
         locale,
         contentPath('category', slug, category.urlType, undefined, category.parentPage?.slug),
+        languagesOfRecord(category),
       ),
       openGraph: {
         title,

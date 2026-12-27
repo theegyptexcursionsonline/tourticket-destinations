@@ -2,7 +2,6 @@ import { pageWords } from '@/lib/seo/pageWords';
 import { Metadata } from 'next';
 import TermsClientPage from './TermsClientPage';
 import WebSiteSchema from '@/components/schema/WebSiteSchema';
-import { getSeoAlternates } from '@/lib/seo';
 import { getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
           type: 'website',
           siteName: tenant.name,
         },
-        alternates: getSeoAlternates('/terms'),
       };
     }
   } catch (error) {
@@ -33,7 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Terms & Conditions | Egypt Excursions Online',
     description: 'Terms and conditions for booking tours and excursions.',
-    alternates: getSeoAlternates('/terms'),
   };
 }
 

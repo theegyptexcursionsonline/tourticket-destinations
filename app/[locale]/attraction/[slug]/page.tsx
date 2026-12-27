@@ -1,3 +1,4 @@
+import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -110,7 +111,7 @@ export async function generateMetadata({ params }: AttractionPageProps): Promise
       description: page.metaDescription || page.description,
       images: page.heroImage ? [page.heroImage] : [],
     },
-    alternates: { canonical: canonicalPath },
+    alternates: metadataAlternates(locale, canonicalPath, languagesOfRecord(page as { translations?: unknown })),
     robots: { index: page.isPublished, follow: page.isPublished },
   };
 }

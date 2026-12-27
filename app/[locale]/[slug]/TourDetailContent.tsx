@@ -1,3 +1,5 @@
+import { contentPath } from '@/lib/content/contentUrl';
+import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import React from 'react';
 import { notFound } from 'next/navigation';
@@ -122,8 +124,8 @@ const getTourMetadataData = cacheIfAvailable(
     await dbConnect();
 
     const candidates = await Tour.find(buildStrictTenantQuery({ slug, ...PUBLIC_CONTENT_FILTER }, tenantId))
-      .select('title description metaTitle metaDescription keywords image destination')
-      .populate('destination', 'name')
+      .select('title description metaTitle metaDescription keywords image destination translations urlType parentPage')
+      .populate('destination', 'name slug')
       .lean();
 
     return selectLocalizedTourCandidate(
@@ -150,6 +152,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 
     return {
+      alternates: metadataAlternates(
+        locale,
+        contentPath('tour', slug, tour.urlType, (tour.destination as { slug?: string } | null)?.slug, tour.parentPage?.slug),
+        languagesOfRecord(tour),
+      ),
       title: pageTitle(tour.metaTitle || `${tour.title} | ${siteName}`, tenant),
       description: tour.metaDescription || tour.description?.substring(0, 160),
       openGraph: {

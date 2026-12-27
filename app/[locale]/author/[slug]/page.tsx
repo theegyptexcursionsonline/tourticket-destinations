@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CollectionSchema from '@/components/schema/CollectionSchema';
-import { getSeoAlternates } from '@/lib/seo';
+import { metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import {
   buildAuthorProfile,
   resolveAuthor,
@@ -151,7 +151,7 @@ export async function generateMetadata({
   return {
     title: pageTitle(`${name} | ${siteName}`, tenantConfig),
     description: bio,
-    alternates: getSeoAlternates(`/author/${canonicalSlug}`),
+    alternates: metadataAlternates(locale, `/author/${canonicalSlug}`, []),
     openGraph: {
       title: `${name} | ${siteName}`,
       description: bio,
