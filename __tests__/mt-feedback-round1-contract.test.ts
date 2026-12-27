@@ -131,7 +131,8 @@ describe('each tenant sitemap publishes its own domain', () => {
   });
 
   it('falls back to the host that served the request, never a fixed brand', () => {
-    expect(sitemap).toContain('`https://${requestHost}`');
+    // siteOrigin: the host asked at (its answers are tested in search-files.test.ts).
+    expect(sitemap).toContain('const baseUrl = await siteOrigin(tenantConfig?.domain);');
     // the old shape published another brand's URLs to every tenant
     expect(sitemap).not.toContain(
       "const baseUrl = tenantConfig \n      ? `https://${tenantConfig.domain}`",

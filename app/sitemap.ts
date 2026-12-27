@@ -2,6 +2,7 @@
 // Dynamic sitemap generation per tenant
 
 import { MetadataRoute } from 'next';
+import { siteOrigin } from '@/lib/seo/siteOrigin';
 import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
 import Destination from '@/lib/models/Destination';
@@ -36,11 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     // The host that served this request is always the right host to publish.
-    const baseUrl = tenantConfig?.domain
-      ? `https://${tenantConfig.domain}`
-      : requestHost && requestHost !== 'localhost'
-        ? `https://${requestHost}`
-        : process.env.NEXT_PUBLIC_APP_URL || 'https://egypt-excursionsonline.com';
+    const baseUrl = await siteOrigin(tenantConfig?.domain);
 
     // Build tenant filter
     const tenantFilter = tenantId ? { tenantId } : {};

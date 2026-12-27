@@ -614,6 +614,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // These two look like files but are written for the brand that is asked: without its
+  // name they answered for the network's first brand on every other site.
+  if (pathname === '/robots.txt' || pathname === '/sitemap.xml') {
+    const brand = detectTenant(request, hostname);
+    return createTenantResponse(request, brand.tenantId, hostname, brand.isPreviewMode, visitor);
+  }
+
   // Skip middleware for static files
   if (isStaticFile(pathname)) {
     return NextResponse.next({ request: { headers: forwardedHeaders(request, visitor) } });

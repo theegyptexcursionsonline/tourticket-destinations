@@ -3,22 +3,22 @@
 // Tenant-aware, SEO-optimised, blocks AI scrapers & bad bots
 
 import { NextRequest, NextResponse } from 'next/server';
+import { siteOrigin } from '@/lib/seo/siteOrigin';
 import { getTenantFromRequest, getTenantConfig } from '@/lib/tenant';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_request: NextRequest) {
-  let baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://egypt-excursionsonline.com';
+  let storedDomain: string | undefined;
 
   try {
     const tenantId = await getTenantFromRequest();
     const tenantConfig = await getTenantConfig(tenantId);
-    if (tenantConfig?.domain) {
-      baseUrl = `https://${tenantConfig.domain}`;
-    }
+    storedDomain = tenantConfig?.domain;
   } catch {
-    // fall through with default baseUrl
+    // The address asked for is enough.
   }
+  const baseUrl = await siteOrigin(storedDomain);
 
   const sitemapUrl = `${baseUrl}/sitemap.xml`;
 
