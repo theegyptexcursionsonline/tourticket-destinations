@@ -11,10 +11,21 @@
 // This loader rewrites image URLs so they are resized/compressed at the CDN:
 //   - Cloudinary → inject f_auto,q_auto,c_limit,w_<width>,dpr_auto transforms
 //   - Unsplash   → use its query-string resizing (?w=&q=&auto=format)
+//   - our own oversized pictures → their light copies (LIGHT_COPIES)
 //   - everything else (S3, wikimedia, local, data URLs) → returned unchanged
 //
 // Combined with next/image's responsive srcSet (deviceSizes/imageSizes), phones
 // now download appropriately small images instead of full-resolution originals.
+
+// Pictures kept in this repository that are far heavier than what is shown. The originals stay
+// for mails and search engines; pages get a WebP copy, in full size for the photos. On a slow
+// phone the originals held up the page's code for some ten seconds.
+const LIGHT_COPIES: Record<string, string> = {
+  '/tenants/hurghada-speedboat/logo.png': '/tenants/hurghada-speedboat/logo.webp',
+  '/tenants/hurghada-speedboat/hero/hero-1.png': '/tenants/hurghada-speedboat/hero/hero-1.webp',
+  '/tenants/hurghada-speedboat/hero/hero-2.png': '/tenants/hurghada-speedboat/hero/hero-2.webp',
+  '/tenants/hurghada-speedboat/hero/hero-3.png': '/tenants/hurghada-speedboat/hero/hero-3.webp',
+};
 
 interface LoaderArgs {
   src: string;
@@ -53,6 +64,6 @@ export default function cloudinaryLoader({src, width, quality}: LoaderArgs): str
     }
   }
 
-  // Unknown hosts / local / data URLs: leave untouched.
-  return src;
+  // Unknown hosts / other local pictures / data URLs: leave untouched.
+  return LIGHT_COPIES[src] ?? src;
 }
