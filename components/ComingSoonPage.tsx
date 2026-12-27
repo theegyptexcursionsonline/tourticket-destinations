@@ -11,6 +11,8 @@ const cinzel = Cinzel({
   weight: ['400', '500', '600', '700'],
   variable: '--font-cinzel',
   display: 'swap',
+  // Every page's layout knows this page, so a preload here would reach every visitor.
+  preload: false,
 });
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -19,6 +21,8 @@ const cormorantGaramond = Cormorant_Garamond({
   style: ['normal', 'italic'],
   variable: '--font-cormorant-garamond',
   display: 'swap',
+  // Every page's layout knows this page, so a preload here would reach every visitor.
+  preload: false,
 });
 
 interface ComingSoonPageProps {

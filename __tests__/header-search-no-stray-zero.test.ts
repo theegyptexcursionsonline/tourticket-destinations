@@ -7,7 +7,7 @@ import path from 'node:path';
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const numericFields = ['price', 'discountPrice', 'rating', 'reviews'];
 
-describe.each(['components/Header.tsx', 'components/Header2.tsx', 'components/Headersearch.tsx'])('%s', (file) => {
+describe.each(['components/Header.tsx', 'components/search/HeaderSearchPanel.tsx', 'components/Header2.tsx', 'components/Headersearch.tsx'])('%s', (file) => {
   const source = read(file);
 
   it('never guards a numeric field with a bare && in JSX', () => {
@@ -18,7 +18,7 @@ describe.each(['components/Header.tsx', 'components/Header2.tsx', 'components/He
 });
 
 it('a price of 0 or blank shows nothing in the result row', () => {
-  const header = read('components/Header.tsx');
+  const header = read('components/search/HeaderSearchPanel.tsx');
   expect(header).toContain('{Boolean(hit.price || hit.discountPrice) && (');
   expect(header).toContain('{Boolean(tour.price) && (');
   expect(read('components/Header2.tsx')).toContain('{Boolean(hit.price || hit.discountPrice) && (');

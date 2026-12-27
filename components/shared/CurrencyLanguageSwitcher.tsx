@@ -1,7 +1,7 @@
 // components/shared/CurrencyLanguageSwitcher.tsx
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useRef, useTransition } from 'react';
 import { X, Search, Globe, Loader2, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSettings } from '@/hooks/useSettings';
@@ -10,6 +10,8 @@ import { useRouter, usePathname } from '@/i18n/navigation';
 import { Currency } from '@/types';
 import { currencies, currencyCountries } from '@/utils/localization';
 import { routing } from '@/i18n/routing';
+import { useEarlyTap } from '@/hooks/useEarlyTap';
+import { endLanguageChoice } from '@/lib/earlyTaps';
 
 // Locale display data
 const LOCALE_DATA: Record<string, { name: string; nativeName: string; flag: string }> = {
@@ -163,84 +165,99 @@ const LanguageDropdown: React.FC<{
   headerLinkClasses?: string;
   isTransparent?: boolean;
 }> = ({ variant, headerLinkClasses, isTransparent = false }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDetailsElement>(null);
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const [isSwitching, startSwitching] = useTransition();
+  const wasSwitching = useRef(false);
 
-  // Close on click outside
+  // Close on a click outside, and on Escape with the focus back on the button.
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      const menu = menuRef.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      const menu = menuRef.current;
+      if (event.key !== 'Escape' || !menu?.open) return;
+      menu.open = false;
+      if (menu.contains(document.activeElement)) menu.querySelector('summary')?.focus();
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
-  const switchLocale = (newLocale: string) => {
-    router.replace(pathname, { locale: newLocale });
-    setIsOpen(false);
+  // The chosen page is here (or could not be opened): the site's other links work again.
+  useEffect(() => {
+    if ((wasSwitching.current && !isSwitching) || window.__languageChoice?.to === locale) endLanguageChoice();
+    wasSwitching.current = isSwitching;
+  }, [isSwitching, locale]);
+
+  const switchLocale = (event: React.MouseEvent, newLocale: string) => {
+    // A new tab or window is the browser's own business.
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (menuRef.current) menuRef.current.open = false;
+    startSwitching(() => router.replace(pathname, { locale: newLocale }));
   };
 
   const baseButtonClasses = "p-2 rounded-md transition-all duration-300";
   const transparentBgClasses = "bg-white/10 hover:bg-white/20 backdrop-blur-sm";
 
+  // A <details> list of plain links: it opens and works before any of this page's code is here.
   return (
-    <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={
+    <details className="group/language relative" ref={menuRef}>
+      <summary
+        className={`cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden ${
           variant === 'header'
             ? `${headerLinkClasses} ${baseButtonClasses} flex items-center gap-1.5 group ${isTransparent ? transparentBgClasses : ''}`
             : "inline-flex h-8 items-center rounded-md border border-slate-300 px-3 hover:bg-slate-200 text-slate-700 text-sm"
-        }
+        }`}
       >
         {variant === 'header' && <Globe size={20} className="group-hover:text-red-500" />}
         <span>{locale.toUpperCase()}</span>
-        <ChevronDown size={14} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
+        <ChevronDown size={14} className="transition-transform group-open/language:rotate-180" />
+      </summary>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.15 }}
-            className="absolute end-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border py-1 z-50"
-          >
-            {routing.locales.map((loc) => {
-              const data = LOCALE_DATA[loc];
-              if (!data) return null;
-              const isActive = locale === loc;
-              return (
-                <button
-                  key={loc}
-                  onClick={() => switchLocale(loc)}
-                  className={`w-full flex items-center gap-3 px-4 py-2.5 text-start transition-colors ${
-                    isActive
-                      ? 'bg-slate-100 text-slate-900 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="text-lg">{data.flag}</span>
-                  <div className="flex-1">
-                    <div className="text-sm font-medium">{data.nativeName}</div>
-                    <div className="text-xs text-slate-500">{data.name}</div>
-                  </div>
-                  {isActive && (
-                    <div className="w-2 h-2 rounded-full bg-green-500" />
-                  )}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      <div className="absolute end-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border py-1 z-50">
+        {routing.locales.map((loc) => {
+          const data = LOCALE_DATA[loc];
+          if (!data) return null;
+          const isActive = locale === loc;
+          return (
+            <a
+              key={loc}
+              // Always with the language in front: without it the remembered language would win.
+              href={`/${loc}${pathname === '/' ? '' : pathname}`}
+              hrefLang={loc}
+              rel="nofollow"
+              data-language-choice={isActive ? undefined : loc}
+              aria-current={isActive ? 'true' : undefined}
+              onClick={(event) => switchLocale(event, loc)}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 text-start transition-colors ${
+                isActive
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <span className="text-lg">{data.flag}</span>
+              <div className="flex-1">
+                <div className="text-sm font-medium" lang={loc}>{data.nativeName}</div>
+                <div className="text-xs text-slate-500">{data.name}</div>
+              </div>
+              {isActive && (
+                <div className="w-2 h-2 rounded-full bg-green-500" />
+              )}
+            </a>
+          );
+        })}
+      </div>
+    </details>
   );
 };
 
@@ -260,6 +277,8 @@ export default function CurrencyLanguageSwitcher({
 }: CurrencyLanguageSwitcherProps) {
   const [isCurrencyModalOpen, setCurrencyModalOpen] = useState(false);
   const t = useTranslations();
+  const openCurrencies = useCallback(() => setCurrencyModalOpen(true), []);
+  useEarlyTap(`currency-${variant}`, openCurrencies);
 
   const {
     selectedCurrency,
@@ -275,7 +294,8 @@ export default function CurrencyLanguageSwitcher({
       <div className={variant === 'header' ? 'flex items-center gap-2 font-semibold text-sm' : 'flex items-center gap-4'}>
         {/* Currency Button */}
         <button
-          onClick={() => setCurrencyModalOpen(true)}
+          data-early-tap={`currency-${variant}`}
+          onClick={openCurrencies}
           disabled={isLoading}
           className={
             variant === 'header'

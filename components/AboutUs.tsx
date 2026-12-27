@@ -132,7 +132,6 @@ export default function WhyBookWithUs({ content: dbContent }: AboutUsProps) {
               alt={content.imageAlt}
               fill
               className="object-cover"
-              priority
               unoptimized={content.image.startsWith('http')}
             />
           </div>

@@ -6,6 +6,7 @@ const source = (relativePath: string) => readFileSync(join(process.cwd(), relati
 describe('storefront taxonomy parity', () => {
   it.each([
     'components/Header.tsx',
+    'components/search/HeaderSearchPanel.tsx',
     'components/Header2.tsx',
     'components/Headersearch.tsx',
     'components/Footer.tsx',
@@ -13,6 +14,7 @@ describe('storefront taxonomy parity', () => {
     'components/DestinationsServer.tsx',
     'components/InterestGridServer.tsx',
     'components/HeroSection.tsx',
+    'components/search/HeroPlaceResults.tsx',
     'app/[locale]/destinations/DestinationsClientPage.tsx',
     'app/[locale]/destinations/[slug]/DestinationPageClient.tsx',
     'app/[locale]/categories/[slug]/CategoryPageClient.tsx',

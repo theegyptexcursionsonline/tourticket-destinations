@@ -23,6 +23,7 @@ import { routing } from '@/i18n/routing';
 import { notFound } from 'next/navigation';
 import { StorefrontThemeProvider } from '@/contexts/StorefrontThemeContext';
 import { STOREFRONT_THEME_BOOTSTRAP } from '@/lib/storefrontTheme';
+import { EARLY_TAPS_BOOTSTRAP } from '@/lib/earlyTaps';
 
 const COMING_SOON_MODE = false;
 
@@ -269,6 +270,7 @@ export default async function LocaleLayout({
       <head>
         {brandingStyles ? <style>{brandingStyles}</style> : null}
         <script id="storefront-theme-bootstrap" dangerouslySetInnerHTML={{ __html: STOREFRONT_THEME_BOOTSTRAP }} />
+        <script id="early-taps-bootstrap" dangerouslySetInnerHTML={{ __html: EARLY_TAPS_BOOTSTRAP }} />
       </head>
       <body className={`${fontClass} storefront-theme`} suppressHydrationWarning>
         <StorefrontThemeProvider>

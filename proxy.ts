@@ -3,6 +3,7 @@
 // Composes domain-based tenant detection with next-intl locale routing
 import { NextResponse, NextRequest } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
+import { withoutLanguageCookieInBackground } from '@/lib/i18n/languageCookie';
 import { PAGE_PATH_HEADER } from './lib/seo/fixedPages';
 import { routing } from './i18n/routing';
 import {
@@ -749,7 +750,7 @@ export async function proxy(request: NextRequest) {
   // ============================================
 
   // 1. Run next-intl middleware (handles locale detection and URL rewriting)
-  const intlResponse = intlMiddleware(request);
+  const intlResponse = withoutLanguageCookieInBackground(request, intlMiddleware(request));
 
   // 2. If intlMiddleware issued a redirect, preserve the ?tenant= param so the
   //    next request can detect the preview tenant from the query string
