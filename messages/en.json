@@ -356,6 +356,7 @@
     "tourOptions": "Tour Options",
     "checkAvailability": "Check Availability",
     "available": "Available",
+    "checkFailed": "We could not check this date. Go back and choose it again.",
     "unavailable": "Unavailable",
     "soldOut": "Sold Out",
     "selectedDate": "Selected date",

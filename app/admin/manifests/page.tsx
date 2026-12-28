@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import {
   ListPlus,
@@ -65,10 +66,13 @@ const ManifestsPage = () => {
   const [manifestData, setManifestData] = useState<ManifestData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [toursFailed, setToursFailed] = useState(false);
+  const [toursAsked, setToursAsked] = useState(0);
 
   // Fetch only the lightweight fields required by the dropdown selector.
   useEffect(() => {
     const fetchTours = async () => {
+      setToursFailed(false);
       try {
         const params = new URLSearchParams({ limit: '1000' });
         if (selectedTenantId && selectedTenantId !== 'all') params.set('tenantId', selectedTenantId);
@@ -86,10 +90,13 @@ const ManifestsPage = () => {
         }
       } catch (err) {
         console.error("Error fetching tours:", err);
+        setTours([]);
+        setSelectedTour('');
+        setToursFailed(true);
       }
     };
     fetchTours();
-  }, [selectedTenantId]);
+  }, [selectedTenantId, toursAsked]);
 
   const handleGenerateManifest = async () => {
     if (!selectedTour || !selectedDate) {
@@ -208,6 +215,8 @@ const ManifestsPage = () => {
               )}
             </button>
           </div>
+
+          {toursFailed && <div className="mt-6"><CouldNotLoad line what="The tour list" onRetry={() => setToursAsked((n) => n + 1)} /></div>}
 
           {/* Error Message */}
           {error && (

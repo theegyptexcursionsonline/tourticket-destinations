@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -129,25 +130,6 @@ export default function DestinationManager() {
     window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   }, [editorFilter]);
 
-  // Re-fetch destinations when selected brand changes
-  useEffect(() => {
-    const fetchDestinations = async () => {
-      try {
-        const params = new URLSearchParams();
-        if (selectedTenantId && selectedTenantId !== 'all') {
-          params.set('tenantId', selectedTenantId);
-        }
-        const response = await fetch(`/api/admin/destinations?${params.toString()}`);
-        const data = await response.json();
-        if (data.success) {
-          setDestinations(data.data);
-        }
-      } catch (error) {
-        console.error('Error fetching destinations:', error);
-      }
-    };
-    fetchDestinations();
-  }, [selectedTenantId]);
   
   const [formData, setFormData] = useState<FormData>({
     translations: {},
@@ -188,11 +170,17 @@ export default function DestinationManager() {
 
   const [availableTours, setAvailableTours] = useState<Tour[]>([]);
   const [tourSearch, setTourSearch] = useState('');
+  const [toursFailed, setToursFailed] = useState(false);
+  const [toursAsked, setToursAsked] = useState(0);
+  // Which tours belong to the destination being edited: known, on its way, or not read.
+  const [linkedState, setLinkedState] = useState<'ready' | 'loading' | 'failed'>('ready');
+  const linkedRequest = useRef(0);
 
   // Tours offered by the picker must belong to the brand being edited; an
   // unscoped fetch listed every tenant's tours (and every language).
   useEffect(() => {
     const fetchTours = async () => {
+      setToursFailed(false);
       try {
         const params = new URLSearchParams({ includeArchived: 'false' });
         if (selectedTenantId && selectedTenantId !== 'all') {
@@ -200,19 +188,20 @@ export default function DestinationManager() {
         }
         const response = await fetch(`/api/admin/tours?${params.toString()}`);
         const data = await response.json();
-        if (data.success) {
-          setAvailableTours((data.data as any[]).filter(isSelectableTour).map((tour: any) => ({
-            _id: tour._id,
-            title: tour.title,
-            slug: tour.slug
-          })));
-        }
+        if (!response.ok || !data.success) throw new Error(data.error || `HTTP ${response.status}`);
+        setAvailableTours((data.data as any[]).filter(isSelectableTour).map((tour: any) => ({
+          _id: tour._id,
+          title: tour.title,
+          slug: tour.slug
+        })));
       } catch (error) {
         console.error('Error fetching tours:', error);
+        setAvailableTours([]);
+        setToursFailed(true);
       }
     };
     fetchTours();
-  }, [selectedTenantId]);
+  }, [selectedTenantId, toursAsked]);
 
   const resetForm = () => {
     setFormData({
@@ -255,9 +244,37 @@ export default function DestinationManager() {
 
   const openPanelForCreate = () => {
     setEditingDestination(null);
+    linkedRequest.current += 1;
+    setLinkedState('ready');
     resetForm();
     setActiveTab('basic');
     setIsPanelOpen(true);
+  };
+
+  /** The live tours that lie in this destination now. */
+  const loadLinkedTours = (destinationId: string) => {
+    const request = ++linkedRequest.current;
+    setLinkedState('loading');
+    const linkedScope = selectedTenantId && selectedTenantId !== 'all' ? `&tenantId=${encodeURIComponent(selectedTenantId)}` : '';
+    fetch(`/api/admin/tours?includeArchived=false${linkedScope}`)
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
+        if (request !== linkedRequest.current) return;
+        const toursForThisDestination = (data.data as any[])
+          .filter(isSelectableTour)
+          .filter((tour: any) => {
+            const tourDestId = typeof tour.destination === 'string' ? tour.destination : tour.destination?._id;
+            return tourDestId === destinationId;
+          })
+          .map((tour: any) => tour._id);
+        setFormData(prev => ({ ...prev, linkedTours: toursForThisDestination }));
+        setLinkedState('ready');
+      })
+      .catch((error) => {
+        console.error('Error fetching tours for destination:', error);
+        if (request === linkedRequest.current) setLinkedState('failed');
+      });
   };
 
   const openPanelForEdit = (dest: IDestination) => {
@@ -309,27 +326,7 @@ export default function DestinationManager() {
       linkedTours: []
     });
 
-    // Fetch tours for this destination
-    if (dest._id) {
-      const linkedScope = selectedTenantId && selectedTenantId !== 'all' ? `&tenantId=${encodeURIComponent(selectedTenantId)}` : '';
-      fetch(`/api/admin/tours?includeArchived=false${linkedScope}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.success) {
-            // Find live tours that have this destination
-            const toursForThisDestination = (data.data as any[])
-              .filter(isSelectableTour)
-              .filter((tour: any) => {
-                const tourDestId = typeof tour.destination === 'string' ? tour.destination : tour.destination?._id;
-                return tourDestId === (dest._id as any).toString();
-              })
-              .map((tour: any) => tour._id);
-
-            setFormData(prev => ({ ...prev, linkedTours: toursForThisDestination }));
-          }
-        })
-        .catch(err => console.error('Error fetching tours for destination:', err));
-    }
+    if (dest._id) loadLinkedTours(String(dest._id));
 
     setActiveTab('basic');
     setIsPanelOpen(true);
@@ -520,8 +517,9 @@ const handleSubmit = async (e: React.FormEvent) => {
   const responseData = await response.json();
   const savedDestination = responseData.data;
 
-  // Sync tour relationships in background (non-blocking)
-  if (linkedTours && linkedTours.length > 0 && savedDestination?._id) {
+  // Sync tour relationships in background (non-blocking). Only when the present links are known:
+  // a tour that was linked but not read would otherwise lose its destination here.
+  if (linkedState === 'ready' && !toursFailed && linkedTours && linkedTours.length > 0 && savedDestination?._id) {
     // Don't await - let this run in background
     Promise.all([
       // Update selected tours
@@ -554,7 +552,13 @@ const handleSubmit = async (e: React.FormEvent) => {
             }
           })
         : [])
-    ]).catch(err => console.error('Error syncing tour relationships:', err));
+    ]).then((answers) => {
+      const failed = answers.filter((answer) => answer && !answer.ok).length;
+      if (failed) throw new Error(`${failed} not saved`);
+    }).catch(err => {
+      console.error('Error syncing tour relationships:', err);
+      toast.error('The destination was saved, but not every tour could be linked. Save it again.');
+    });
   }
 
   return {
@@ -779,7 +783,7 @@ setTimeout(() => router.refresh(), 0);
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <MapPin className="h-4 w-4 text-indigo-500" />
-              <span className="font-medium">{destinations.length}</span>
+              <span className="font-medium">{listError || listLoading ? '—' : destinations.length}</span>
               <span>destination{destinations.length !== 1 ? 's' : ''} available</span>
             </div>
             <div className="relative min-w-[240px] flex-1 sm:max-w-sm">
@@ -933,7 +937,10 @@ setTimeout(() => router.refresh(), 0);
         ))}
 
         {/* Empty State */}
-        {visibleDestinations.length === 0 && (
+        {listError && (
+          <div className="col-span-full"><CouldNotLoad what="Destinations" onRetry={() => void loadDestinations()} /></div>
+        )}
+        {!listError && !listLoading && visibleDestinations.length === 0 && (
           <div className="col-span-full">
             <div className="text-center py-16">
               <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center">
@@ -1630,7 +1637,11 @@ setTimeout(() => router.refresh(), 0);
                         className={inputStyles}
                         placeholder="Search linked tours by title or slug"
                       />
-                      <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
+                      {toursFailed || linkedState === 'failed' ? (
+                        <CouldNotLoad line what="The tours of this destination" note="The rest of the page can be saved; their links stay as they are." onRetry={() => { if (toursFailed) setToursAsked((n) => n + 1); if (editingDestination?._id) loadLinkedTours(String(editingDestination._id)); }} />
+                      ) : linkedState === 'loading' ? (
+                        <p className="p-4 text-sm text-slate-500">Loading tours…</p>
+                      ) : <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
                         {filteredTours.map((tour) => {
                           const linked = (formData.linkedTours || []).includes(tour._id);
                           const bestDeal = formData.bestDealTourIds.includes(tour._id);
@@ -1654,7 +1665,7 @@ setTimeout(() => router.refresh(), 0);
                           );
                         })}
                         {filteredTours.length === 0 && <p className="p-4 text-sm text-slate-500">No tours match this search.</p>}
-                      </div>
+                      </div>}
                     </div>
 
                     <FaqEditor value={formData.faqs} onChange={(faqs) => setFormData((prev) => ({ ...prev, faqs }))} />

@@ -356,6 +356,7 @@
     "tourOptions": "خيارات الرحلة",
     "checkAvailability": "تحقق من التوفر",
     "available": "متاح",
+    "checkFailed": "تعذّر التحقق من هذا التاريخ. ارجع واختره مرة أخرى.",
     "unavailable": "غير متاح",
     "soldOut": "نفذت الأماكن",
     "selectedDate": "التاريخ المحدد",

@@ -35,3 +35,17 @@ describe('rendered checkout canonical processing', () => {
     expect(mockClearCart).not.toHaveBeenCalled();
   });
 });
+
+describe('a discount code', () => {
+  const originalFetch = global.fetch;
+  afterEach(() => { global.fetch = originalFetch; });
+  it.each([[500, 'checkoutPage.genericError'], [429, 'checkoutPage.genericError'], [404, 'checkoutPage.couponInvalid']])('answered with %s says %s', async (status, words) => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    global.fetch = jest.fn(async () => ({ ok: false, status, json: async () => ({ success: false }) })) as unknown as typeof fetch;
+    render(<CheckoutPage />);
+    const field = screen.getAllByPlaceholderText(/promo|coupon|code/i)[0];
+    fireEvent.change(field, { target: { value: 'SAMPLE10' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /apply/i })[0]);
+    expect((await screen.findAllByText(words)).length).toBeGreaterThan(0);
+  });
+});

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
+import { withoutNames } from '@/lib/admin/pickedNames';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -116,6 +118,8 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
     pageType: initialPageType,
   });
   const [categories, setCategories] = useState<Category[]>([]);
+  const [listsFailed, setListsFailed] = useState(false);
+  const [listsAsked, setListsAsked] = useState(0);
   const [cityDestinations, setCityDestinations] = useState<Array<{ _id: string; name: string; slug?: string }>>([]);
 
   useEffect(() => {
@@ -124,7 +128,8 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
     fetch(`/api/admin/tours/destinations?tenantId=${encodeURIComponent(activeTenantId)}`)
       .then((response) => response.json())
       .then((data) => {
-        if (!cancelled && data.success && Array.isArray(data.data)) {
+        if (!data.success || !Array.isArray(data.data)) throw new Error('not loaded');
+        if (!cancelled) {
           setCityDestinations(data.data.map((destination: { _id: unknown; name?: unknown; slug?: unknown }) => ({
             _id: String(destination._id),
             name: String(destination.name || 'Untitled destination'),
@@ -132,12 +137,13 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
           })));
         }
       })
-      .catch(() => undefined);
+      .catch(() => { if (!cancelled) setListsFailed(true); });
     return () => { cancelled = true; };
-  }, [activeTenantId]);
+  }, [activeTenantId, listsAsked]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pageFailed, setPageFailed] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   // Labelled selections for the Listings pickers (ids live in formData)
   const [selectedTours, setSelectedTours] = useState<PickerOption[]>([]);
@@ -148,11 +154,11 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
       if (!activeTenantId) return;
       const response = await fetch(`/api/categories?tenantId=${encodeURIComponent(activeTenantId)}`);
       const data = await response.json();
-      if (data.success) {
-        setCategories(data.data);
-      }
+      if (!response.ok || !data.success) throw new Error(data.error || `HTTP ${response.status}`);
+      setCategories(data.data);
     } catch (err) {
       console.error('Error fetching categories:', err);
+      setListsFailed(true);
     }
   }, [activeTenantId]);
 
@@ -221,32 +227,30 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
           fetch(`/api/admin/pages/options?kind=tours&ids=${linkedTourIds.join(',')}&tenantId=${encodeURIComponent(pageTenantId)}`)
             .then((res) => res.json())
             .then((json) => {
-              if (json.success) {
-                const byId = new Map((json.data as PickerOption[]).map((option) => [option.id, option]));
-                setSelectedTours(linkedTourIds.map((tourId) => byId.get(tourId)).filter(Boolean) as PickerOption[]);
-              }
+              if (!json.success) throw new Error('not loaded');
+              const byId = new Map((json.data as PickerOption[]).map((option) => [option.id, option]));
+              setSelectedTours(linkedTourIds.map((tourId) => byId.get(tourId)).filter(Boolean) as PickerOption[]);
             })
-            .catch(() => {});
+            .catch(() => setSelectedTours(withoutNames(linkedTourIds, 'Tour')));
         }
         const linkedRefIds = [...linkedPageIds, ...linkedCategoryIds];
         if (linkedRefIds.length > 0) {
           fetch(`/api/admin/pages/options?kind=pages&ids=${linkedRefIds.join(',')}&tenantId=${encodeURIComponent(pageTenantId)}`)
             .then((res) => res.json())
             .then((json) => {
-              if (json.success) {
-                const byId = new Map((json.data as PickerOption[]).map((option) => [option.id, option]));
-                setSelectedPages(linkedRefIds.map((refId) => byId.get(refId)).filter(Boolean) as PickerOption[]);
-              }
+              if (!json.success) throw new Error('not loaded');
+              const byId = new Map((json.data as PickerOption[]).map((option) => [option.id, option]));
+              setSelectedPages(linkedRefIds.map((refId) => byId.get(refId)).filter(Boolean) as PickerOption[]);
             })
-            .catch(() => {});
+            .catch(() => setSelectedPages([...withoutNames(linkedPageIds, 'Page'), ...withoutNames(linkedCategoryIds, 'Category', 'category')]));
         }
         
         console.log('✅ Form data set with images:', Array.isArray(page.images) ? page.images : []);
       } else {
-        setError(data.error || 'Failed to fetch page data');
+        setPageFailed(true);
       }
     } catch {
-      setError('Network error');
+      setPageFailed(true);
     } finally {
       setLoading(false);
     }
@@ -495,6 +499,15 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
     </div>
   );
 
+  // Never the empty form in place of a stored page: Save would write it over the page.
+  if (pageFailed && !loading) {
+    return (
+      <div className="mx-auto max-w-3xl p-6">
+        <CouldNotLoad what="This page" onRetry={() => { setPageFailed(false); void fetchPageData(); }} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
@@ -538,6 +551,9 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
           </div>
         </div>
 
+        {listsFailed && (
+          <div className="mb-6"><CouldNotLoad line what="Some of the lists on this page" onRetry={() => { setListsFailed(false); setListsAsked((n) => n + 1); void fetchCategories(); }} /></div>
+        )}
         <div className="space-y-8">
           {!isPanelOpen && PageOverview()}
           
@@ -718,7 +734,7 @@ export default function AttractionPageForm({ pageId, initialPageType = 'attracti
                                   ...prev,
                                   categoryId: String(prev.categoryId) === id ? '' : id,
                                 }))}
-                                emptyLabel="No categories available"
+                                emptyLabel={listsFailed ? 'Not loaded. Use “Try again” at the top.' : 'No categories available'}
                                 searchPlaceholder="Search categories…"
                               />
                             </div>

@@ -356,6 +356,7 @@
     "tourOptions": "Opciones del Tour",
     "checkAvailability": "Verificar Disponibilidad",
     "available": "Disponible",
+    "checkFailed": "No hemos podido comprobar esta fecha. Vuelve atrás y elígela de nuevo.",
     "unavailable": "No Disponible",
     "soldOut": "Agotado",
     "selectedDate": "Fecha seleccionada",

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { Star, MessageSquare, Map, Trash2, CheckCircle, ShieldCheck, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -284,10 +285,7 @@ const ReviewsPage = () => {
   if (error) {
     return (
       <div className="p-6 bg-slate-50 min-h-screen">
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-          <div className="text-red-600 text-lg font-semibold mb-2">Error Loading Reviews</div>
-          <p className="text-red-500">{error}</p>
-        </div>
+        <CouldNotLoad what="Reviews" onRetry={() => void fetchReviews()} />
       </div>
     );
   }

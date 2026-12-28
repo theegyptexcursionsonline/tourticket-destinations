@@ -480,6 +480,7 @@ const TourSlider = ({ tours }: { tours: any[] }) => {
 // Mobile Inline Search Component with AI
 const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.memo(({ isOpen, onClose }) => {
   const ui = useTranslations('ui');
+  const t = useTranslations('searchPage');
   const { tenant, getSiteName } = useTenant();
   const tenantId = tenant?.tenantId || 'default';
   const tenantName = getSiteName();
@@ -491,6 +492,8 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
   const [chatMode, setChatMode] = useState(false);
   const [tourResults, setTourResults] = useState<LiveTourHit[]>([]);
   const [isTourSearching, setIsTourSearching] = useState(false);
+  const [tourSearchFailed, setTourSearchFailed] = useState(false);
+  const [tourSearchAsked, setTourSearchAsked] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -531,6 +534,7 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
     if (query.length < 2) {
       setTourResults([]);
       setIsTourSearching(false);
+      setTourSearchFailed(false);
       return;
     }
 
@@ -543,11 +547,14 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
           signal: controller.signal,
         });
         const payload = await response.json();
-        setTourResults(response.ok && payload.success && Array.isArray(payload.data) ? payload.data : []);
+        if (!response.ok || !payload.success || !Array.isArray(payload.data)) throw new Error(`HTTP ${response.status}`);
+        setTourResults(payload.data);
+        setTourSearchFailed(false);
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error('Tenant tour search failed', error);
           setTourResults([]);
+          setTourSearchFailed(true);
         }
       } finally {
         if (!controller.signal.aborted) setIsTourSearching(false);
@@ -558,7 +565,7 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
       window.clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [searchQuery, tenantId]);
+  }, [searchQuery, tenantId, tourSearchAsked]);
 
   // Track if user has manually scrolled away from bottom
   const [userHasScrolledUp, setUserHasScrolledUp] = useState(false);
@@ -883,6 +890,11 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
                       {isTourSearching ? (
                         <div className="space-y-2 border-b border-slate-100 p-3" aria-label={ui('searching')}>
                           {[0, 1].map((item) => <TourResultSkeleton key={item} />)}
+                        </div>
+                      ) : tourSearchFailed ? (
+                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-amber-50 px-4 py-3 text-sm text-amber-900 md:px-6">
+                          <span>{t('searchFailedTitle')}</span>
+                          <button type="button" onClick={() => setTourSearchAsked((n) => n + 1)} className="rounded-full border border-amber-400 bg-white px-4 py-1.5 font-semibold text-amber-900 hover:bg-amber-100">{t('searchRetry')}</button>
                         </div>
                       ) : (
                         <TourHits hits={tourResults} onHitClick={onClose} limit={5} locale={locale} tenantId={tenantId} />

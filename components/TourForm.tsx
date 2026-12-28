@@ -5,6 +5,7 @@ import { isMissingMainImage, MAIN_IMAGE_REQUIRED_MESSAGE } from '@/lib/admin/tou
 import { cutoffAwareTourPayload, isValidBookingCutoff } from '@/lib/bookings/bookingCutoff';
 import BookingCutoffFields from '@/components/admin/BookingCutoffFields';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -566,6 +567,9 @@ export default function TourForm({ tourToEdit, onSave, fullPage = false }: { tou
     }, [isAllTenantsSelected, selectedTenantId]);
 
     const loadedForm = useRef<TourFormData | null>(null);
+    // Asks for the lists again without touching what has been typed.
+    const loadLists = useRef<() => void>(() => {});
+    const [listsFailed, setListsFailed] = useState(false);
     const [formData, setFormData] = useState<TourFormData>(() => {
         const initial = getDefaultTenantId();
         return {
@@ -855,9 +859,10 @@ export default function TourForm({ tourToEdit, onSave, fullPage = false }: { tou
                 }
             } catch (err) {
                 console.error('Error fetching data:', err);
-                toast.error('Failed to load form data.');
+                setListsFailed(true);
             }
         };
+        loadLists.current = () => { setListsFailed(false); void fetchData(); };
         fetchData();
     }, [formData.tenantId, getDefaultTenantId, tourToEdit]);
 
@@ -1669,6 +1674,9 @@ const addItineraryItem = () => {
 
     return (
         <div className={fullPage ? '' : 'space-y-8'}>
+            {listsFailed && (
+                <div className="mb-4"><CouldNotLoad line what="The lists of destinations, categories and attractions" note="What is saved for this tour stays as it is." onRetry={() => loadLists.current()} /></div>
+            )}
             {!fullPage && !isPanelOpen && <TourOverview />}
             
             {/* Backdrop Overlay - hidden in full-page mode */}
@@ -1930,7 +1938,7 @@ const addItineraryItem = () => {
                                                     options={categories.map((cat) => ({ id: String(cat._id), label: cat.name }))}
                                                     selectedIds={(formData.category || []).map(String)}
                                                     onToggle={(id) => handleMultiSelectChange('category', id)}
-                                                    emptyLabel="No categories available"
+                                                    emptyLabel={listsFailed ? 'Not loaded. Use “Try again” at the top.' : 'No categories available'}
                                                     searchPlaceholder="Search categories…"
                                                 />
                                                 <SmallHint>Select one or more categories for this tour</SmallHint>
@@ -1946,7 +1954,7 @@ const addItineraryItem = () => {
                                                     options={attractions.map((attr) => ({ id: String(attr._id), label: attr.title }))}
                                                     selectedIds={(formData.attractions || []).map(String)}
                                                     onToggle={(id) => handleMultiSelectChange('attractions', id)}
-                                                    emptyLabel="No attractions available"
+                                                    emptyLabel={listsFailed ? 'Not loaded. Use “Try again” at the top.' : 'No attractions available'}
                                                     searchPlaceholder="Search attractions…"
                                                 />
                                                 <SmallHint>Select attractions related to this tour</SmallHint>

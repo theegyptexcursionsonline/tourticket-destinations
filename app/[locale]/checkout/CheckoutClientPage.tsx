@@ -1282,6 +1282,8 @@ export default function CheckoutPage() {
         body: JSON.stringify({ code: promoCode }),
       });
 
+      // The code was not looked at (a fault, or too many tries): that says nothing about the code.
+      if (response.status >= 500 || response.status === 429) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
 
       if (data.success) {

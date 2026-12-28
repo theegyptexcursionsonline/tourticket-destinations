@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { Users, Mail, Calendar, BookOpen, TrendingUp, Activity, Trash2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -44,6 +45,7 @@ const UsersPage = () => {
   const fetchUsers = useCallback(async () => {
     if (!token) return;
     setIsLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams();
       if (selectedTenantId && selectedTenantId !== 'all') {
@@ -79,7 +81,6 @@ const UsersPage = () => {
       });
     } catch (err) {
       setError((err as Error).message);
-      toast.error('Failed to load users');
     } finally {
       setIsLoading(false);
     }
@@ -206,10 +207,7 @@ const UsersPage = () => {
   if (error) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-          <div className="text-red-600 text-lg font-semibold mb-2">Error Loading Users</div>
-          <p className="text-red-500">{error}</p>
-        </div>
+        <CouldNotLoad what="Users" onRetry={() => void fetchUsers()} />
       </div>
     );
   }

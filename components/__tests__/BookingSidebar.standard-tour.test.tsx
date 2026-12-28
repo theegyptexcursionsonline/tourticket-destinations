@@ -76,3 +76,18 @@ describe('rendered departure availability state', () => {
     }
   });
 });
+
+describe('a date nobody could check', () => {
+  it('cannot be booked, and is not called unavailable either', async () => {
+    global.fetch = mockFetch;
+    HTMLElement.prototype.scrollTo = jest.fn(); HTMLElement.prototype.scrollIntoView = jest.fn();
+    mockFetch.mockImplementation(async (url: string) => (url.endsWith('/options') ? { ok: true, json: async () => [] } : { ok: false, status: 500, json: async () => ({ success: false }) }));
+    render(<BookingSidebar isOpen onClose={jest.fn()} initialStopSaleDates={{}} tour={{ id: 'tour-one', title: 'Standard catalogue tour', image: '/tour.jpg', discountPrice: 100, bookingOptions: [], availability: { type: 'daily', slots: [{ time: '09:00', capacity: 20, price: 100 }] } } as any} />);
+    fireEvent.click(screen.getByRole('button', { name: 'booking.selectDate' }));
+    fireEvent.click(screen.getByRole('button', { name: String(new Date().getDate()) }));
+    fireEvent.click(screen.getByRole('button', { name: 'booking.checkAvailability' }));
+    expect(await screen.findByText('booking.checkFailed')).toBeInTheDocument();
+    expect(screen.queryByText('booking.unavailable')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /09:00/ })).not.toBeInTheDocument();
+  });
+});

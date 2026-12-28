@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import AdminClientLayout from './AdminClientLayout';
 import ClientErrorReporter from '@/components/ClientErrorReporter';
+import OnePress from '@/components/OnePress';
 import AdminDocumentTitle from '@/components/admin/AdminDocumentTitle';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -24,6 +25,7 @@ export default function AdminLayout({
     return (
         <html lang="en" dir="ltr">
             <body className={`${inter.variable} font-sans`}>
+                <OnePress />
                 <AdminDocumentTitle />
                 <AdminClientLayout>{children}</AdminClientLayout>
                 <ClientErrorReporter />

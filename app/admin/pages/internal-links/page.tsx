@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowDown, ArrowUp, Eye, EyeOff, Link2, Loader2, Plus, Save, Trash2 } from 'lucide-react';
@@ -26,6 +27,8 @@ export default function InternalLinksAdminPage() {
   const [locale, setLocale] = useState<InternalLinkLocale>('en');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
 
   useEffect(() => {
     if (!selectedTenantId || selectedTenantId === 'all') {
@@ -35,16 +38,22 @@ export default function InternalLinksAdminPage() {
       });
       return;
     }
+    let current = true;
     setLoading(true);
+    setLoadFailed(false);
     fetch(`/api/admin/internal-link-block?tenantId=${encodeURIComponent(selectedTenantId)}`)
       .then(async (response) => {
         const payload = await response.json() as { success?: boolean; data?: InternalLinkBlockValue; error?: string };
         if (!response.ok || !payload.success) throw new Error(payload.error || 'Failed to load internal links');
-        setValue(payload.data || EMPTY);
+        if (current) setValue(payload.data || EMPTY);
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Failed to load internal links'))
-      .finally(() => setLoading(false));
-  }, [selectedTenantId]);
+      .catch((error) => {
+        console.error('Failed to load internal links:', error);
+        if (current) setLoadFailed(true);
+      })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [selectedTenantId, asked]);
 
   const previewGroup = useMemo(() => value.groups.find((group) => group.enabled) || value.groups[0], [value.groups]);
 
@@ -97,6 +106,16 @@ export default function InternalLinksAdminPage() {
           <h1 className="mt-4 text-2xl font-bold text-slate-950">Select a brand first</h1>
           <p className="mt-2 text-sm text-slate-600">Each storefront has its own internal-link block. Choose one brand in the header to edit its links safely.</p>
         </div>
+      </div>
+    );
+  }
+
+  // No editor without the saved links: Save would replace them with an empty block, or with
+  // those of the brand looked at before.
+  if (loadFailed) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <CouldNotLoad what="The internal links of this brand" onRetry={() => setAsked((n) => n + 1)} />
       </div>
     );
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { ChevronDown, House, Link2, Search, X } from 'lucide-react';
 import type { ParentPageValue } from '@/lib/content/contentNavigation';
 
@@ -27,12 +28,15 @@ export default function ContentNavigationFields({
   const [query, setQuery] = useState('');
   const [options, setOptions] = useState<ParentOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
 
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
+      setFailed(false);
       try {
         const params = new URLSearchParams({ kind: 'parents' });
         if (query.trim()) params.set('q', query.trim());
@@ -43,7 +47,10 @@ export default function ContentNavigationFields({
         const payload = await response.json() as { data?: ParentOption[] };
         setOptions(Array.isArray(payload.data) ? payload.data : []);
       } catch (error) {
-        if ((error as Error).name !== 'AbortError') setOptions([]);
+        if ((error as Error).name !== 'AbortError') {
+          setOptions([]);
+          setFailed(true);
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -52,7 +59,7 @@ export default function ContentNavigationFields({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [excludeId, open, query, tenantId]);
+  }, [asked, excludeId, open, query, tenantId]);
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
@@ -141,7 +148,8 @@ export default function ContentNavigationFields({
                   </button>
                 ) : null}
                 {loading ? <p className="p-3 text-sm text-slate-500">Loading…</p> : null}
-                {!loading && options.length === 0 ? (
+                {!loading && failed ? <CouldNotLoad line what="The parent pages" onRetry={() => setAsked((n) => n + 1)} /> : null}
+                {!loading && !failed && options.length === 0 ? (
                   <p className="p-3 text-sm text-slate-500">
                     {!query.trim() || 'home'.includes(query.trim().toLowerCase())
                       ? 'No other matching parent pages.'

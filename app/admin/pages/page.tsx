@@ -5,6 +5,7 @@
 // /api/admin/pages so the list stays correct at any size.
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Eye, Search, Loader2, Archive, Undo2, Link2, Copy } from 'lucide-react';
 import Image from 'next/image';
@@ -69,6 +70,7 @@ export default function UnifiedPagesAdmin() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [listFailed, setListFailed] = useState(false);
   const [duplicatingRowKey, setDuplicatingRowKey] = useState<string | null>(null);
   // Filters live in the URL so returning from an editor (back button or the
   // list link) restores the last view instead of resetting to defaults.
@@ -131,17 +133,18 @@ export default function UnifiedPagesAdmin() {
       });
       if (seq !== requestSeq.current) return; // stale response
       if (!response.ok || !data.success) {
-        setError(data.error || `Failed to fetch pages (${response.status})`);
+        setListFailed(true);
         return;
       }
       setError(null);
+      setListFailed(false);
       const nextRows = data.data || [];
       setRows((prev) => (append ? [...prev, ...nextRows] : nextRows));
       setNextCursor(data.nextCursor || null);
       setCounts(data.counts || null);
     } catch (err) {
       if (controller.signal.aborted) return;
-      if (seq === requestSeq.current) setError('Network error');
+      if (seq === requestSeq.current) setListFailed(true);
       console.error('Error fetching pages:', err);
     } finally {
       if (seq === requestSeq.current) {
@@ -247,7 +250,7 @@ export default function UnifiedPagesAdmin() {
     }
   };
 
-  if (loading && rows.length === 0 && !error) {
+  if (loading && rows.length === 0 && !error && !listFailed) {
     return (
       <div className="p-6">
         <div className="animate-pulse space-y-4">
@@ -349,7 +352,9 @@ export default function UnifiedPagesAdmin() {
         </div>
       </div>
 
-      {error && (
+      {listFailed ? (
+        <div className="mb-4"><CouldNotLoad what="Pages" note={rows.length ? 'The rows below may be out of date.' : undefined} onRetry={() => void fetchPage(null, false)} /></div>
+      ) : error && (
         <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
           {error}
         </div>
@@ -369,7 +374,7 @@ export default function UnifiedPagesAdmin() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {rows.length === 0 ? (
+              {rows.length === 0 && listFailed ? null : rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-4 text-center text-gray-500">
                     {searchTerm || editorFilter || filterKind !== 'all' || filterStatus !== 'all'

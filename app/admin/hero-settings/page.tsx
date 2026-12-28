@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { 
@@ -78,9 +79,11 @@ const HeroSettingsPage = () => {
 
   const tenantQuery = selectedTenantId && selectedTenantId !== 'all' ? `?tenantId=${encodeURIComponent(selectedTenantId)}` : '';
 
+const [loadFailed, setLoadFailed] = useState(false);
 const fetchHeroSettings = useCallback(async () => {
   try {
     setIsLoading(true);
+    setLoadFailed(false);
     const response = await fetch(`/api/admin/hero-settings${tenantQuery}`);
     const result = await response.json();
     
@@ -92,7 +95,10 @@ const fetchHeroSettings = useCallback(async () => {
     }
   } catch (error) {
     console.error('Error fetching hero settings:', error);
-    toast.error('Failed to load hero settings');
+    // The settings of the brand looked at before must not stay on screen, or be saved here.
+    setSettings(null);
+    setEditingSettings(null);
+    setLoadFailed(true);
   } finally {
     setIsLoading(false);
   }
@@ -357,6 +363,8 @@ const handleImageUpload = async (file: File, type: 'desktop' | 'mobile') => {
       </div>
     );
   }
+
+  if (loadFailed) return <CouldNotLoad what="The hero settings" onRetry={() => void fetchHeroSettings()} />;
 
   return (
     <div className="space-y-8">

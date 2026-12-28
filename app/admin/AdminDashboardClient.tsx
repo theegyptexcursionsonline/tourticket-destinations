@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 
@@ -346,7 +347,7 @@ const AdminDashboard = () => {
 
       const [dashboardData, reportData] = await Promise.all([
         dashboardRes.json(),
-        reportRes.json()
+        reportRes.json().catch(() => null)
       ]);
 
       // Handle dashboard data with fallback
@@ -361,10 +362,8 @@ const AdminDashboard = () => {
       }
 
       // Handle report data with fallback
-      const reportToUse = (reportData && reportData.monthlyRevenue) ? reportData : { monthlyRevenue: [] };
-      if (!(reportData && reportData.monthlyRevenue)) {
-        console.warn('Report data unavailable, using fallback');
-      }
+      // A chart that could not be read says so; an empty one would look like no revenue.
+      const reportToUse = reportRes.ok && reportData?.monthlyRevenue ? reportData : null;
       setReportData(reportToUse);
 
       // Persist for an instant next load (stale-while-revalidate).
@@ -408,13 +407,7 @@ const AdminDashboard = () => {
   if (error) {
     return (
       <div className="p-6 lg:p-8">
-        <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Activity className="h-8 w-8 text-red-500" />
-          </div>
-          <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Dashboard</h3>
-          <p className="text-red-600">{error}</p>
-        </div>
+        <CouldNotLoad what="The dashboard" onRetry={() => void fetchDashboardData()} />
       </div>
     );
   }
@@ -548,7 +541,9 @@ const AdminDashboard = () => {
           </div>
 
           <div className="h-80">
-            {reportData?.monthlyRevenue ? (
+            {!reportData ? (
+              <div className="flex h-full items-center justify-center"><CouldNotLoad line what="The revenue chart" onRetry={() => void fetchDashboardData()} /></div>
+            ) : reportData?.monthlyRevenue ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={reportData.monthlyRevenue} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                   <defs>

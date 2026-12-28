@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
+import { withoutNames } from '@/lib/admin/pickedNames';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -138,6 +140,9 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pageFailed, setPageFailed] = useState(false);
+  const [listsFailed, setListsFailed] = useState(false);
+  const [listsAsked, setListsAsked] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [destinations, setDestinations] = useState<Array<{ _id: string; name: string; slug?: string }>>([]);
 
@@ -147,7 +152,8 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
     fetch(`/api/admin/tours/destinations?tenantId=${encodeURIComponent(activeTenantId)}`)
       .then((response) => response.json())
       .then((data) => {
-        if (!cancelled && data.success && Array.isArray(data.data)) {
+        if (!data.success || !Array.isArray(data.data)) throw new Error('not loaded');
+        if (!cancelled) {
           setDestinations(data.data.map((destination: { _id: unknown; name?: unknown; slug?: unknown }) => ({
             _id: String(destination._id),
             name: String(destination.name || 'Untitled destination'),
@@ -155,9 +161,9 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
           })));
         }
       })
-      .catch(() => undefined);
+      .catch(() => { if (!cancelled) setListsFailed(true); });
     return () => { cancelled = true; };
-  }, [activeTenantId]);
+  }, [activeTenantId, listsAsked]);
 
   const fetchCategoryData = useCallback(async () => {
     if (!categoryId) return;
@@ -221,21 +227,22 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
           fetch(`/api/admin/pages/options?kind=pages&ids=${linkedRefIds.join(',')}&tenantId=${encodeURIComponent(activeTenantId)}`)
             .then((res) => res.json())
             .then((json) => {
-              if (!json.success) return;
+              if (!json.success) throw new Error('not loaded');
               const byId = new Map((json.data as PickerOption[]).map((option) => [option.id, option]));
               setSelectedPages(linkedRefIds.map((refId) => byId.get(refId)).filter(Boolean) as PickerOption[]);
             })
-            .catch(() => {});
+            .catch(() => setSelectedPages([
+              ...withoutNames((category.linkedPageIds ?? []).map(String), 'Page'),
+              ...withoutNames((category.linkedCategoryIds ?? []).map(String), 'Category', 'category'),
+            ]));
         }
 
         setIsSlugManuallyEdited(Boolean(category.slug));
       } else {
-        setError(data.error || 'Failed to fetch category data');
-        toast.error(data.error || 'Failed to load category');
+        setPageFailed(true);
       }
     } catch {
-      setError('Network error');
-      toast.error('Failed to load category');
+      setPageFailed(true);
     } finally {
       setLoading(false);
     }
@@ -441,6 +448,15 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
     { id: 'settings', label: 'Settings', icon: Eye }
   ];
 
+  // Never the empty form in place of a stored page: Save would write it over the page.
+  if (pageFailed && !loading) {
+    return (
+      <div className="mx-auto max-w-3xl p-6">
+        <CouldNotLoad what="This category" onRetry={() => { setPageFailed(false); void fetchCategoryData(); }} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
@@ -487,6 +503,9 @@ export default function CategoryForm({ categoryId }: CategoryFormProps) {
           </div>
         </div>
 
+        {listsFailed && (
+          <div className="mb-6"><CouldNotLoad line what="Some of the lists on this page" onRetry={() => { setListsFailed(false); setListsAsked((n) => n + 1); }} /></div>
+        )}
         <div className="space-y-8">
           {/* Panel */}
           <AnimatePresence>

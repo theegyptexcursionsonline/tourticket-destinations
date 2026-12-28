@@ -25,6 +25,8 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasExistingReview, setHasExistingReview] = useState<any>(null);
   const [canReview, setCanReview] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
   const [eligibilityReason, setEligibilityReason] = useState<string | null>(null);
   const [isCheckingExisting, setIsCheckingExisting] = useState(false);
 
@@ -47,6 +49,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
 
       if (isMounted) {
         setIsCheckingExisting(true);
+        setCheckFailed(false);
       }
 
       timeoutId = setTimeout(() => {
@@ -68,11 +71,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
             setCanReview(Boolean(data.canReview));
             setEligibilityReason(data.reason || null);
           }
+        } else {
+          throw new Error(`HTTP ${response.status}`);
         }
       } catch (error) {
-        if ((error as Error)?.name !== 'AbortError') {
-          console.error('Error checking existing review:', error);
-        }
+        // Also when it took too long: "no booking" would be a wrong answer here.
+        console.error('Error checking existing review:', error);
+        if (isMounted) setCheckFailed(true);
       } finally {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -93,7 +98,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
         clearTimeout(timeoutId);
       }
     };
-  }, [isAuthenticated, user, token, tourId]);
+  }, [isAuthenticated, user, token, tourId, asked]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -286,6 +291,16 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
             </div>
           )}
         </div>
+      </div>
+    );
+  }
+
+  if (checkFailed && !canReview) {
+    return (
+      <div role="alert" className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+        <h3 className="mb-2 text-xl font-semibold text-gray-800">{t('reviews.writeReview')}</h3>
+        <p className="text-gray-700">{t('common.somethingWentWrong')}</p>
+        <button type="button" onClick={() => setAsked((n) => n + 1)} className="mt-4 rounded-full bg-red-700 px-6 py-3 text-sm font-semibold text-white hover:bg-red-800">{t('common.retry')}</button>
       </div>
     );
   }

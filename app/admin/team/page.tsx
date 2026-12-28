@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import toast from 'react-hot-toast';
 import {
   Shield,
@@ -99,9 +100,11 @@ const TeamPage = () => {
     return fetch(input, { ...init, headers });
   };
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const fetchMembers = async () => {
     if (!token) return;
     setIsLoading(true);
+    setLoadFailed(false);
     try {
       const params = new URLSearchParams();
       if (selectedTenantId && selectedTenantId !== 'all') {
@@ -118,7 +121,8 @@ const TeamPage = () => {
       );
       setMembers(data.data || []);
     } catch (error: any) {
-      toast.error(error.message || 'Unable to load team');
+      console.error('Failed to load team:', error);
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -593,7 +597,7 @@ const TeamPage = () => {
             <div className="min-w-0 flex-1">
               <h2 className="text-lg md:text-xl font-semibold text-slate-900">Current team</h2>
               <p className="text-xs md:text-sm text-slate-500">
-                {members.length} total · {activeMembers.length} currently active
+                {loadFailed ? 'Not loaded' : `${members.length} total · ${activeMembers.length} currently active`}
               </p>
             </div>
           </div>
@@ -602,6 +606,8 @@ const TeamPage = () => {
             <div className="flex items-center justify-center py-20 text-slate-400">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
+          ) : loadFailed ? (
+            <CouldNotLoad what="The team" onRetry={() => void fetchMembers()} />
           ) : members.length === 0 ? (
             <div className="py-16 text-center text-slate-500">
               Invite your first teammate to get started.

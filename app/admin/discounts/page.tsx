@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, FormEvent, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { useAdminTenant } from '@/contexts/AdminTenantContext';
 import { 
@@ -381,17 +382,7 @@ const DiscountsPage = () => {
               </div>
             </div>
           ) : error ? (
-            <div className="flex items-center justify-center py-16">
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
-                  <AlertCircle className="h-8 w-8 text-red-500" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">Error Loading Discounts</h3>
-                  <p className="text-red-600">{error}</p>
-                </div>
-              </div>
-            </div>
+            <CouldNotLoad what="Discount codes" onRetry={() => void fetchDiscounts()} />
           ) : discounts.length === 0 ? (
             <div className="text-center py-16">
               <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center">

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { AlertTriangle, Check, Copy, Download, KeyRound, Loader2, RotateCcw, ShieldCheck, ShieldOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import withAuth from '@/components/admin/withAuth';
@@ -29,8 +30,11 @@ function SecurityPage() {
   const [loading, setLoading] = useState(true);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const loadStatus = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const response = await fetch('/api/admin/2fa');
       const data = await response.json();
@@ -39,7 +43,8 @@ function SecurityPage() {
       setEnabledAt(data.enabledAt || null);
       setRecoveryPending(Boolean(data.recoveryPending));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not load security settings.');
+      console.error('Failed to load security settings:', error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -172,6 +177,15 @@ function SecurityPage() {
     return (
       <div className="flex min-h-[420px] items-center justify-center">
         <Loader2 className="h-7 w-7 animate-spin text-violet-600" aria-label="Loading security settings" />
+      </div>
+    );
+  }
+
+  // Without the answer this page would offer a protected account its first setup.
+  if (loadFailed) {
+    return (
+      <div className="mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+        <CouldNotLoad what="Your security settings" onRetry={() => void loadStatus()} />
       </div>
     );
   }

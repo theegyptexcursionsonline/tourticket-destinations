@@ -2,6 +2,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -122,6 +123,9 @@ export default withAuth(function CreateManualBookingPage() {
 
   // Tour selection (filtered by brand)
   const [tourOptions, setTourOptions] = useState<TourOptionLite[]>([]);
+  const [toursFailed, setToursFailed] = useState(false);
+  const [optionsFailed, setOptionsFailed] = useState(false);
+  const [optionsAsked, setOptionsAsked] = useState(0);
   const [tourId, setTourId] = useState('');
   const [tourSearch, setTourSearch] = useState('');
   const [isLoadingTours, setIsLoadingTours] = useState(false);
@@ -199,6 +203,7 @@ export default withAuth(function CreateManualBookingPage() {
   const fetchTours = useCallback(async () => {
     if (!tenantId) return;
     setIsLoadingTours(true);
+    setToursFailed(false);
     try {
       const params = new URLSearchParams();
       params.set('tenantId', tenantId);
@@ -209,11 +214,12 @@ export default withAuth(function CreateManualBookingPage() {
       if (data?.success) {
         setTourOptions(data.data || []);
       } else {
-        setTourOptions([]);
+        throw new Error(data?.error || `HTTP ${res.status}`);
       }
     } catch (e) {
       console.warn('Failed to fetch tours', e);
       setTourOptions([]);
+      setToursFailed(true);
     } finally {
       setIsLoadingTours(false);
     }
@@ -228,6 +234,7 @@ export default withAuth(function CreateManualBookingPage() {
     const run = async () => {
       if (!tourId) return;
       setIsLoadingBookingOptions(true);
+      setOptionsFailed(false);
       setBookingOptions([]);
       setBookingOptionType('');
       setBookingOptionKey('');
@@ -235,7 +242,8 @@ export default withAuth(function CreateManualBookingPage() {
       try {
         const res = await fetch(`/api/tours/${encodeURIComponent(tourId)}/options`);
         const data = await res.json();
-        const options = Array.isArray(data) ? (data as TourOptionApiOption[]) : [];
+        if (!res.ok || !Array.isArray(data)) throw new Error(`HTTP ${res.status}`);
+        const options = data as TourOptionApiOption[];
         setBookingOptions(options);
         // Default option
         const first = options[0];
@@ -248,13 +256,13 @@ export default withAuth(function CreateManualBookingPage() {
         }
       } catch (e) {
         console.error('Failed to load booking options', e);
-        toast.error('Failed to load tour options');
+        setOptionsFailed(true);
       } finally {
         setIsLoadingBookingOptions(false);
       }
     };
     run();
-  }, [tourId]);
+  }, [tourId, optionsAsked]);
 
   // When booking option changes, default time slot
   useEffect(() => {
@@ -507,6 +515,7 @@ export default withAuth(function CreateManualBookingPage() {
                     </option>
                   ))}
                 </select>
+                {toursFailed && <div className="mt-2"><CouldNotLoad line what="The tour list" onRetry={() => void fetchTours()} /></div>}
               </div>
 
               <div>
@@ -529,6 +538,7 @@ export default withAuth(function CreateManualBookingPage() {
                     </option>
                   ))}
                 </select>
+                {optionsFailed && <div className="mt-2"><CouldNotLoad line what="The options of this tour" onRetry={() => setOptionsAsked((n) => n + 1)} /></div>}
                 {isLoadingQuote && <p className="text-xs text-slate-500 mt-1">Loading live RevenuePilot price…</p>}
                 {!isLoadingQuote && quoteError && <p className="text-xs text-red-600 mt-1">{quoteError}</p>}
                 {!isLoadingQuote && liveQuote && (

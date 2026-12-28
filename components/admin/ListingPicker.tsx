@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { Loader2, MapPin, X } from 'lucide-react';
 
 /**
@@ -56,6 +57,8 @@ export default function ListingPicker({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PickerOption[]>([]);
   const [searching, setSearching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -66,21 +69,24 @@ export default function ListingPicker({
         return;
       }
       setSearching(true);
+      setFailed(false);
       try {
         const params = new URLSearchParams({ kind: optionsKind, q: trimmed });
         if (tenantId) params.set('tenantId', tenantId);
         if (excludeId) params.set('excludeId', excludeId);
         const res = await fetch(`/api/admin/pages/options?${params.toString()}`);
         const json = await res.json();
-        if (json.success) setResults(json.data as PickerOption[]);
+        if (!res.ok || !json.success) throw new Error(`HTTP ${res.status}`);
+        setResults(json.data as PickerOption[]);
       } catch {
         setResults([]);
+        setFailed(true);
       } finally {
         setSearching(false);
       }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [query, optionsKind, excludeId, tenantId]);
+  }, [query, optionsKind, excludeId, tenantId, asked]);
 
   const selectedIds = new Set(selected.map((item) => item.id));
 
@@ -103,7 +109,10 @@ export default function ListingPicker({
                 <Loader2 className="w-4 h-4 animate-spin" /> Searching…
               </div>
             )}
-            {!searching && results.length === 0 && (
+            {!searching && failed && (
+              <div className="p-2" onMouseDown={(e) => e.preventDefault()}><CouldNotLoad line what="The search" onRetry={() => setAsked((n) => n + 1)} /></div>
+            )}
+            {!searching && !failed && results.length === 0 && (
               <div className="px-4 py-3 text-sm text-slate-500">No matches</div>
             )}
             {!searching && results.map((option) => {

@@ -4,6 +4,7 @@
 // Edit tenant/brand page
 
 import React, { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -259,14 +260,17 @@ function EditTenantPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('general');
   const [hasChanges, setHasChanges] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(() => new Set());
 
   // Fetch tenant data
   const fetchTenant = useCallback(async () => {
     try {
       setIsLoading(true);
+      setLoadFailed(false);
       const response = await fetch(`/api/admin/tenants/${tenantId}`);
       const data = await response.json();
+      if (response.status >= 500) throw new Error(data.error || `HTTP ${response.status}`);
       
       if (data.success && data.data) {
         // Merge with defaults to ensure all fields exist
@@ -292,8 +296,7 @@ function EditTenantPage() {
       }
     } catch (error) {
       console.error('Error fetching tenant:', error);
-      toast.error('Failed to load tenant');
-      router.push('/admin/tenants');
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -422,6 +425,10 @@ function EditTenantPage() {
         </div>
       </div>
     );
+  }
+
+  if (loadFailed) {
+    return <div className="mx-auto max-w-3xl p-6"><CouldNotLoad what="This brand" onRetry={() => void fetchTenant()} /></div>;
   }
 
   if (!tenant) {
@@ -1397,25 +1404,28 @@ function PaymentsTab({ tenant, updateField }: { tenant: TenantData; updateField:
 function HomepageTab({ tenant, updateField }: { tenant: TenantData; updateField: (path: string, value: unknown) => void }) {
   const [tours, setTours] = React.useState<Array<{ _id: string; title: string }>>([]);
   const [isLoadingTours, setIsLoadingTours] = React.useState(false);
+  const [toursFailed, setToursFailed] = React.useState(false);
+  const [toursAsked, setToursAsked] = React.useState(0);
 
   // Fetch tours for this tenant
   React.useEffect(() => {
     const fetchTours = async () => {
       setIsLoadingTours(true);
+      setToursFailed(false);
       try {
         const response = await fetch(`/api/admin/tours?tenantId=${tenant.tenantId}`);
         const data = await response.json();
-        if (data.success) {
-          setTours(data.data || []);
-        }
+        if (!response.ok || !data.success) throw new Error(data.error || `HTTP ${response.status}`);
+        setTours(data.data || []);
       } catch (error) {
         console.error('Failed to fetch tours:', error);
+        setToursFailed(true);
       } finally {
         setIsLoadingTours(false);
       }
     };
     fetchTours();
-  }, [tenant.tenantId]);
+  }, [tenant.tenantId, toursAsked]);
 
   const toggleFeaturedTour = (tourId: string) => {
     const currentIds = tenant.homepage?.featuredTourIds || [];
@@ -1552,6 +1562,8 @@ function HomepageTab({ tenant, updateField }: { tenant: TenantData; updateField:
         
         {isLoadingTours ? (
           <div className="text-center py-10 text-slate-500">Loading tours...</div>
+        ) : toursFailed ? (
+          <CouldNotLoad line what="The tours of this brand" note="The chosen tours stay as they are." onRetry={() => setToursAsked((n) => n + 1)} />
         ) : tours.length === 0 ? (
           <div className="text-center py-10 text-slate-500">
             No tours found for this brand. Create tours first.

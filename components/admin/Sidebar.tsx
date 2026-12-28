@@ -77,6 +77,7 @@ const AdminSidebar = () => {
   const headerPaddingClass = showLabel ? "px-6" : "px-4";
   const mayManageBookings = hasAnyPermission(["manageBookings"]);
   const [refundsWaiting, setRefundsWaiting] = useState(0);
+  const [refundsUnknown, setRefundsUnknown] = useState(false);
 
   // Money that a person still has to send back shows on every admin page, not only on the list itself.
   useEffect(() => {
@@ -86,9 +87,11 @@ const AdminSidebar = () => {
       try {
         const response = await fetch("/api/admin/refund-tasks?count=1", { credentials: "include", cache: "no-store" });
         const data = await response.json();
-        if (active && response.ok && data.success) setRefundsWaiting(data.waiting);
+        if (!response.ok || !data.success) throw new Error(`HTTP ${response.status}`);
+        if (active) { setRefundsWaiting(data.waiting); setRefundsUnknown(false); }
       } catch {
-        // The last known number stays; the bookings page reports a list that cannot be loaded.
+        // The last known number stays. Without one, a question mark: no mark would mean none waiting.
+        if (active) setRefundsUnknown(true);
       }
     };
     void refresh();
@@ -370,6 +373,16 @@ const AdminSidebar = () => {
                         aria-label={`${refundsWaiting} refunds to handle`}
                       >
                         {refundsWaiting > 99 ? "99+" : refundsWaiting}
+                      </span>
+                    )}
+
+                    {href === "/admin/bookings" && refundsWaiting === 0 && refundsUnknown && (
+                      <span
+                        className={`rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-slate-950 ${showLabel ? "ms-auto" : "absolute end-1 top-1"}`}
+                        title="Refunds to send could not be counted"
+                        aria-label="Refunds to send could not be counted"
+                      >
+                        ?
                       </span>
                     )}
 

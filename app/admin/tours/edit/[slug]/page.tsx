@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import withAuth from '@/components/admin/withAuth';
@@ -17,6 +18,7 @@ const EditTourPage = () => {
     const params = useParams();
     const router = useRouter();
     const slug = params.slug as string;
+    const [asked, setAsked] = useState(0);
 
     const copyTourId = async () => {
         if (!tourData?._id) return;
@@ -27,6 +29,8 @@ const EditTourPage = () => {
 
     useEffect(() => {
         if (slug) {
+            setLoading(true);
+            setError('');
             fetch(`/api/admin/tours/${slug}`)
                 .then(res => {
                     if (!res.ok) {
@@ -67,7 +71,7 @@ const EditTourPage = () => {
             setError('No tour slug provided');
             setLoading(false);
         }
-    }, [slug]);
+    }, [slug, asked]);
 
     // Enhanced Loading State
     if (loading) {
@@ -95,6 +99,14 @@ const EditTourPage = () => {
 
     // Enhanced Error State
     if (error) {
+        const noSuchTour = error.includes('404') || !slug;
+        if (!noSuchTour) {
+            return (
+                <div className="mx-auto max-w-3xl p-6">
+                    <CouldNotLoad what="This tour" onRetry={() => setAsked((n) => n + 1)} />
+                </div>
+            );
+        }
         return (
             <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-red-50">
                 <div className="flex items-center justify-center min-h-screen">

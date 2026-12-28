@@ -17,6 +17,7 @@ import WishlistSidebar from "@/components/WishlistSidebar";
 import AppToaster from '@/components/ui/AppToaster';
 import EEOSearchConcierge from "@/components/EEOSearchConcierge";
 import ClientErrorReporter from "@/components/ClientErrorReporter";
+import OnePress from "@/components/OnePress";
 import PageReady from "@/components/PageReady";
 import { fixedPageLinks, PAGE_PATH_HEADER } from '@/lib/seo/fixedPages';
 import { getTenantFromRequest, getTenantPublicConfig, TenantPublicConfig } from "@/lib/tenant";
@@ -295,6 +296,7 @@ export default async function LocaleLayout({
                     <CartSidebar />
                     <WishlistSidebar />
                     <EEOSearchConcierge />
+                    <OnePress />
                     <ClientErrorReporter />
                     <PageReady />
                     <AppToaster direction={dir} />

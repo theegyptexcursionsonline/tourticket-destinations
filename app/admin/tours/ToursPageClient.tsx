@@ -281,7 +281,7 @@ function ToursPageClientComponent() {
             ))}
           </div>
         </div>
-      ) : displayTours.length === 0 ? (
+      ) : error && displayTours.length === 0 ? null : displayTours.length === 0 ? (
         /* Empty State */
         <div className="text-center py-16 bg-white border border-slate-200 rounded-2xl">
           <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center">

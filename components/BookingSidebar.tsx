@@ -200,6 +200,8 @@ interface TourOption {
   isRecommended?: boolean;
   isStopSale?: boolean;
   stopSaleReason?: string;
+  /** Nobody could ask whether it is free. It cannot be booked, and it is not called sold out either. */
+  checkFailed?: boolean;
   /** No departure of this option has a real price: shown, never bookable online. */
   priceUnavailable?: boolean;
   /** Cheapest priced departure, used to quote a 0-base option before a time is chosen. */
@@ -692,7 +694,7 @@ const TourOptionCard: React.FC<{
         <div className="mb-2 flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-1.5 rounded-xl text-xs">
           <AlertCircle size={14} className="text-amber-600" />
           <div className="flex-1">
-            <div className="font-semibold">{t('booking.unavailable')}</div>
+            <div className="font-semibold">{t(option.checkFailed ? 'booking.checkFailed' : 'booking.unavailable')}</div>
             {option.stopSaleReason && <div className="text-[11px] text-amber-800 mt-0.5">{option.stopSaleReason}</div>}
           </div>
         </div>
@@ -1902,7 +1904,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
           throw new Error('Availability could not be checked.');
         }
       } catch {
-        tourOptions = tourOptions.map(opt => ({ ...opt, timeSlots: [], isStopSale: true, stopSaleReason: 'Availability could not be checked. Please try again.' }));
+        tourOptions = tourOptions.map(opt => ({ ...opt, timeSlots: [], isStopSale: true, checkFailed: true }));
       }
 
       // Use pre-fetched addOns from tour prop (SSR) if available

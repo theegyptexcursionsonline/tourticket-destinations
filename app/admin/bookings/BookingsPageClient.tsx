@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { useRouter } from 'next/navigation';
 import { Search, Calendar, Users, DollarSign, RefreshCw, Eye, Download, AlertTriangle, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Plus } from 'lucide-react';
@@ -144,6 +145,7 @@ const BookingsPage = () => {
   // Product options (lightweight list)
   const [tourOptions, setTourOptions] = useState<TourOption[]>([]);
   const [tourOptionsLoading, setTourOptionsLoading] = useState(false);
+  const [tourOptionsFailed, setTourOptionsFailed] = useState(false);
 
   const router = useRouter();
   const { token } = useAdminAuth();
@@ -158,6 +160,7 @@ const BookingsPage = () => {
   const fetchTourOptions = useCallback(async () => {
     if (!token) return;
     setTourOptionsLoading(true);
+    setTourOptionsFailed(false);
     try {
       const params = new URLSearchParams();
       if (selectedTenantId && selectedTenantId !== 'all') params.set('tenantId', selectedTenantId);
@@ -167,12 +170,12 @@ const BookingsPage = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
-      if (data?.success) {
-        setTourOptions(data.data || []);
-      }
+      if (!response.ok || !data?.success) throw new Error(data?.error || `HTTP ${response.status}`);
+      setTourOptions(data.data || []);
     } catch (e) {
-      // Non-blocking
+      // The bookings still show; only this filter is missing its tours.
       console.warn('Failed to load tour options:', e);
+      setTourOptionsFailed(true);
     } finally {
       setTourOptionsLoading(false);
     }
@@ -608,6 +611,7 @@ const BookingsPage = () => {
                 </option>
               ))}
             </select>
+            {tourOptionsFailed && <div className="mt-2"><CouldNotLoad line what="The tour list" onRetry={() => void fetchTourOptions()} /></div>}
           </div>
         </div>
 

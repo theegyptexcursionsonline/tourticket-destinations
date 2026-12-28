@@ -19,6 +19,8 @@ export default function TenantSelector({ variant = 'header', className = '' }: T
     setSelectedTenantId, 
     tenants, 
     isLoading,
+    error,
+    refreshTenants,
     getSelectedTenant 
   } = useAdminTenant();
 
@@ -124,6 +126,11 @@ export default function TenantSelector({ variant = 'header', className = '' }: T
       )}
 
       {isLoading && <div className="w-4 h-4 border-2 border-slate-300 border-t-indigo-500 rounded-full animate-spin" />}
+      {!isLoading && error && (
+        <button type="button" role="alert" onClick={() => void refreshTenants()} className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 hover:bg-red-100">
+          Brands not loaded. Try again
+        </button>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import withAuth from '@/components/admin/withAuth';
 import { 
   Sparkles, Plus, Pencil, Trash2, X, Calendar, Tag, Users, 
@@ -86,6 +87,8 @@ const SpecialOffersPage = () => {
   const [filterType, setFilterType] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [expandedOffers, setExpandedOffers] = useState<Set<string>>(new Set());
+  const [offersFailed, setOffersFailed] = useState(false);
+  const [toursFailed, setToursFailed] = useState(false);
 
   const { selectedTenantId, getSelectedTenant, isAllTenantsSelected } = useAdminTenant();
   const selectedTenant = getSelectedTenant();
@@ -93,6 +96,7 @@ const SpecialOffersPage = () => {
   // Fetch offers
   const fetchOffers = useCallback(async () => {
     setIsLoading(true);
+    setOffersFailed(false);
     try {
       const params = new URLSearchParams();
       if (selectedTenantId && selectedTenantId !== 'all') {
@@ -100,12 +104,12 @@ const SpecialOffersPage = () => {
       }
       const response = await fetch(`/api/admin/special-offers?${params.toString()}`);
       const data = await response.json();
-      if (data.success) {
-        setOffers(data.data || []);
-      }
+      if (!response.ok || !data.success) throw new Error(data.error || `HTTP ${response.status}`);
+      setOffers(data.data || []);
     } catch (error) {
       console.error('Failed to fetch offers:', error);
-      toast.error('Failed to fetch offers');
+      setOffers([]);
+      setOffersFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -113,6 +117,7 @@ const SpecialOffersPage = () => {
 
   // Fetch tours for selection
   const fetchTours = useCallback(async () => {
+    setToursFailed(false);
     try {
       const params = new URLSearchParams();
       if (selectedTenantId && selectedTenantId !== 'all') {
@@ -120,11 +125,12 @@ const SpecialOffersPage = () => {
       }
       const response = await fetch(`/api/admin/tours/options?${params.toString()}`);
       const data = await response.json();
-      if (data.success) {
-        setTours(data.data || []);
-      }
+      if (!response.ok || !data.success) throw new Error(data.error || `HTTP ${response.status}`);
+      setTours(data.data || []);
     } catch (error) {
       console.error('Failed to fetch tours:', error);
+      setTours([]);
+      setToursFailed(true);
     }
   }, [selectedTenantId]);
 
@@ -309,6 +315,8 @@ const SpecialOffersPage = () => {
             <div key={i} className="h-64 bg-slate-200 rounded-2xl animate-pulse" />
           ))}
         </div>
+      ) : offersFailed ? (
+        <CouldNotLoad what="Special offers" onRetry={() => void fetchOffers()} />
       ) : filteredOffers.length === 0 ? (
         <div className="text-center py-16 bg-slate-50 rounded-2xl border border-slate-200">
           <Sparkles className="w-12 h-12 text-slate-400 mx-auto mb-4" />
@@ -492,6 +500,8 @@ const SpecialOffersPage = () => {
         <OfferModal
           offer={editingOffer}
           tours={tours}
+          toursFailed={toursFailed}
+          onRetryTours={() => void fetchTours()}
           tenantId={selectedTenantId || 'default'}
           onClose={() => {
             setShowModal(false);
@@ -512,12 +522,16 @@ const SpecialOffersPage = () => {
 function OfferModal({
   offer,
   tours,
+  toursFailed,
+  onRetryTours,
   tenantId,
   onClose,
   onSave,
 }: {
   offer: SpecialOffer | null;
   tours: Tour[];
+  toursFailed: boolean;
+  onRetryTours: () => void;
   tenantId: string;
   onClose: () => void;
   onSave: () => void;
@@ -657,6 +671,13 @@ function OfferModal({
     e.preventDefault();
     setIsSaving(true);
     setError(null);
+
+    // No tour chosen means every tour, so a list nobody could read must not decide that.
+    if (toursFailed) {
+      setError('The tour list could not be loaded. Press Try again beside it, then save.');
+      setIsSaving(false);
+      return;
+    }
 
     // Validate
     if (!formData.name.trim()) {
@@ -967,7 +988,9 @@ function OfferModal({
               </p>
               
               <div className="border border-slate-200 rounded-lg max-h-64 overflow-y-auto">
-                {tours.length === 0 ? (
+                {toursFailed ? (
+                  <div className="p-3"><CouldNotLoad line what="The tour list" note="The offer cannot be saved until it is." onRetry={onRetryTours} /></div>
+                ) : tours.length === 0 ? (
                   <div className="p-4 text-center text-slate-500 text-sm">
                     No tours available for this brand
                   </div>
