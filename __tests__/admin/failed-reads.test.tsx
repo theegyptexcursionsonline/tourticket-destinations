@@ -159,8 +159,8 @@ test('team: an impatient second press on "Revoke access" does not give the acces
   answers = [[/admin\/team\/m1/, { body: { success: true } }], [/admin\/team/, { body: { success: true, data: [member] } }]];
   render(<TeamPage />);
   fireEvent.click(await screen.findByRole('button', { name: /revoke access/i }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Restore' }));
-  await waitFor(() => expect(sent).toHaveLength(1));
+  fireEvent.click(screen.getByRole('button', { name: 'Restore' })); // at once: no answer yet
+  expect(sent).toHaveLength(1);
   expect(sent[0].body).toEqual({ isActive: false });
   await act(async () => { await Promise.resolve(); });
   fireEvent.click(await screen.findByRole('button', { name: 'Restore' }));
