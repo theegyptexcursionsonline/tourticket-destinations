@@ -197,6 +197,8 @@ jobs:
             sleep 1
           done
 
+          # A live-mode server leaves the database's indexes to the housekeeping job; search needs them.
+          curl -fsS --max-time 120 -H "authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/housekeeping
           env -u NO_COLOR PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e || TEST_EXIT=$?
 
           kill $SERVER_PID 2>/dev/null || true
@@ -204,6 +206,7 @@ jobs:
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017/eeo_ci
           JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-test-jwt-secret-32chars-long!!' }}
+          CRON_SECRET: ci-only-housekeeping-secret
           CI: true
 
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
