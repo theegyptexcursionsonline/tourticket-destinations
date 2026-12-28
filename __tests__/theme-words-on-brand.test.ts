@@ -1,17 +1,35 @@
 /** @jest-environment node */
 import fs from 'node:fs';
 import { contrast } from '@/lib/theme/readableOnDark';
-import { brandFillHover, wordsOnBrand } from '@/lib/theme/wordsOnBrand';
+import { brandFillHover, KEEPS_WHITE, wordsOnBrand } from '@/lib/theme/wordsOnBrand';
 
 const BRANDS = {
   speedboat: '#00CED1', hurghada: '#EA2B16', cairo: '#0F73BA', makadi: '#FF7105', luxor: '#BA9C7E',
   sharm: '#109D58', aswan: '#8C827C', marsaAlam: '#599345', elGouna: '#35CBFE', dahab: '#9ABBDE',
 };
 
-it.each(Object.entries(BRANDS))('%s: the words on a button read, at rest and under the pointer', (_name, color) => {
+// Every brand but the one named exception. A new colour under 4.5 fails here.
+it.each(Object.entries(BRANDS).filter(([name]) => name !== 'hurghada'))('%s: the words on a button read, at rest and under the pointer', (_name, color) => {
   const words = wordsOnBrand(color);
   expect(contrast(words, color)).toBeGreaterThanOrEqual(4.5);
   if (words !== '#ffffff') expect(contrast(words, brandFillHover(color, '#000000'))).toBeGreaterThanOrEqual(4.5);
+});
+
+it('keeps white on one red by name, recorded as just under the line, and on no other', () => {
+  expect(KEEPS_WHITE).toEqual({ 'hurghada-excursions-online': BRANDS.hurghada });
+  expect(BRANDS.hurghada).toBe('#EA2B16');
+  const white = contrast('#ffffff', BRANDS.hurghada);
+  expect([white, contrast('#111827', BRANDS.hurghada), contrast('#000000', BRANDS.hurghada)].map((ratio) => ratio.toFixed(2))).toEqual(['4.32', '4.10', '4.86']);
+  expect(white).toBeLessThan(4.5);
+  expect(contrast('#ffffff', '#E42A15')).toBeGreaterThanOrEqual(4.5);
+
+  expect(wordsOnBrand('#EA2B16', 'hurghada-excursions-online')).toBe('#ffffff');
+  expect(wordsOnBrand('#ea2b16', 'hurghada-excursions-online')).toBe('#ffffff');
+  expect(brandFillHover('#EA2B16', 'usual', 'hurghada-excursions-online')).toBe('usual');
+  // The same red on another brand, and another red on this one, follow the rule.
+  for (const [color, brand] of [['#EA2B16', 'dahab-excursions'], ['#EA2B16', undefined], ['#EA2B17', 'hurghada-excursions-online'], ['#9ABBDE', 'hurghada-excursions-online']] as const) {
+    expect(contrast(wordsOnBrand(color, brand), color)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 it('keeps white, and the usual hover shade, on the one brand where white reads', () => {

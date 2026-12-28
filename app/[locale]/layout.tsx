@@ -256,8 +256,8 @@ export default async function LocaleLayout({
       --primary-hover: ${adjustColor(pc, -10)};
       --primary-light: ${adjustColor(pc, 90)};
       --primary-on-dark: ${readableOnDark(pc)};
-      --on-primary: ${wordsOnBrand(pc)};
-      --primary-fill-hover: ${brandFillHover(pc, 'var(--primary-hover)')};
+      --on-primary: ${wordsOnBrand(pc, tenantId)};
+      --primary-fill-hover: ${brandFillHover(pc, 'var(--primary-hover)', tenantId)};
       --gradient-primary: linear-gradient(135deg, ${pc} 0%, ${adjustColor(pc, -10)} 100%);
       --gradient-secondary: linear-gradient(135deg, ${sc} 0%, ${adjustColor(sc, 20)} 100%);
       --shadow-primary: 0 4px 14px 0 ${pc}40;
@@ -265,7 +265,7 @@ export default async function LocaleLayout({
   ` : '';
 
   // Turns on the dark button words in globals.css. A brand on which white reads never gets it.
-  const darkWords = Boolean(tenantConfig) && wordsOnBrand(pc) !== '#ffffff';
+  const darkWords = Boolean(tenantConfig) && wordsOnBrand(pc, tenantId) !== '#ffffff';
 
   // Font class: use Arabic font family for RTL locales
   const fontClass = dir === 'rtl'

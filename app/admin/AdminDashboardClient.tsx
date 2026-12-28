@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import withAuth from '@/components/admin/withAuth';
+import { useAdminAuth } from '@/contexts/AdminAuthContext';
 
 function timeAgo(dateStr?: string): string {
   if (!dateStr) return 'Just now';
@@ -57,14 +58,16 @@ interface TrendValue { value: number; isPositive: boolean }
 
 interface DashboardStats {
   totalBookings: number;
-  totalRevenue: number;
+  /** Absent for a colleague without the reports permission. */
+  totalRevenue?: number;
   totalTours: number;
   totalUsers: number;
   recentBookingsCount: number;
-  recentActivities: { id: string; text: string; createdAt?: string }[];
+  /** Absent while only the figures kept in this browser are shown. */
+  recentActivities?: { id: string; text: string; createdAt?: string }[];
   trends?: {
     bookings: TrendValue;
-    revenue: TrendValue;
+    revenue?: TrendValue;
     tours: TrendValue;
     users: TrendValue;
   };
@@ -238,7 +241,11 @@ const QuickActionCard = React.memo(({
 });
 QuickActionCard.displayName = 'QuickActionCard';
 
+const KEPT = 'admin-dashboard-cache:';
+
 const AdminDashboard = () => {
+  const { user } = useAdminAuth();
+  const userId = user?.id;
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -250,7 +257,8 @@ const AdminDashboard = () => {
 
   // Memoized fetch function with retry logic
   const fetchDashboardData = useCallback(async (retryCount = 0) => {
-    const cacheKey = `admin-dashboard-cache:${selectedTenantId || 'all'}`;
+    // One entry per colleague: they may share a computer, and may not see the same things.
+    const cacheKey = userId ? `${KEPT}v2:${userId}:${selectedTenantId || 'all'}` : null;
     // Stale-while-revalidate: on the first attempt, paint the last-known data
     // instantly (no skeleton) and refresh in the background. This keeps the
     // dashboard feeling instant even when the serverless function is cold.
@@ -259,7 +267,10 @@ const AdminDashboard = () => {
       try {
         // localStorage (not sessionStorage) so the instant paint also works
         // on the first visit after reopening the browser.
-        const cached = localStorage.getItem(cacheKey);
+        // Until 28 Dec 2026 one entry was kept for all colleagues, with the names of guests in it.
+        Object.keys(localStorage).filter((key) => key.startsWith(KEPT) && !key.startsWith(`${KEPT}v2:`))
+          .forEach((key) => localStorage.removeItem(key));
+        const cached = cacheKey ? localStorage.getItem(cacheKey) : null;
         if (cached) {
           const parsed = JSON.parse(cached);
           if (parsed.stats) setStats(parsed.stats);
@@ -355,7 +366,10 @@ const AdminDashboard = () => {
 
       // Persist for an instant next load (stale-while-revalidate).
       try {
-        localStorage.setItem(cacheKey, JSON.stringify({ stats: dashboardData.data || null, report: reportToUse }));
+        // The figures only: names of guests do not stay in the browser.
+        const { recentActivities: _names, ...figures } = dashboardData.data || {};
+        void _names;
+        if (cacheKey && dashboardData.success) localStorage.setItem(cacheKey, JSON.stringify({ stats: figures, report: reportToUse }));
       } catch { /* ignore storage quota */ }
 
     } catch (err) {
@@ -373,7 +387,7 @@ const AdminDashboard = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedTenantId]);
+  }, [selectedTenantId, userId]);
 
   // Fetch data when tenant changes
   useEffect(() => {
@@ -416,6 +430,8 @@ const AdminDashboard = () => {
     );
   }
 
+  const seesRevenue = stats.totalRevenue !== undefined;
+
   return (
     <div className="p-6 lg:p-8 bg-slate-50/30 min-h-screen">
       {/* Header */}
@@ -448,7 +464,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 ${seesRevenue ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <StatCard
           title="Total Bookings"
           value={stats.totalBookings.toLocaleString()}
@@ -456,13 +472,13 @@ const AdminDashboard = () => {
           color="blue"
           trend={stats.trends?.bookings}
         />
-        <StatCard
+        {seesRevenue && <StatCard
           title="Total Revenue"
-          value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(stats.totalRevenue)}
+          value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(stats.totalRevenue ?? 0)}
           icon={DollarSign}
           color="green"
           trend={stats.trends?.revenue}
-        />
+        />}
         <StatCard
           title="Active Tours"
           value={stats.totalTours.toLocaleString()}
@@ -517,7 +533,7 @@ const AdminDashboard = () => {
       {/* Charts and Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Revenue Chart */}
-        <div className="lg:col-span-3 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+        {seesRevenue && <div className="lg:col-span-3 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl font-bold text-slate-800 mb-2">Revenue Analytics</h2>
@@ -581,10 +597,10 @@ const AdminDashboard = () => {
               </div>
             )}
           </div>
-        </div>
+        </div>}
 
         {/* Recent Activities */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+        <div className={`${seesRevenue ? 'lg:col-span-2' : 'lg:col-span-5'} bg-white rounded-3xl p-8 shadow-sm border border-slate-100`}>
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl">
               <Activity className="h-6 w-6 text-white" />
@@ -596,7 +612,9 @@ const AdminDashboard = () => {
           </div>
 
           <div className="space-y-4 max-h-80 overflow-y-auto">
-            {stats.recentActivities.length > 0 ? (
+            {!stats.recentActivities ? (
+              <p className="py-8 text-center text-slate-500" role="status">Loading the latest bookings…</p>
+            ) : stats.recentActivities.length > 0 ? (
               stats.recentActivities.map((activity) => (
                 <div key={activity.id} className="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl flex items-center justify-center flex-shrink-0">

@@ -2,6 +2,7 @@
 import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
+import { dashboardFor } from '@/lib/admin/dashboardView';
 import dbConnect from '@/lib/dbConnect';
 import { cacheIfAvailable } from '@/lib/cache';
 import Tour from '@/lib/models/Tour';
@@ -135,7 +136,7 @@ async function fetchDashboardStats(
   const recentBookingRows = recentBookingIds.length > 0
     ? await Booking.find({ _id: { $in: recentBookingIds } })
         .populate({ path: 'tour', model: Tour, select: 'title' })
-        .populate({ path: 'user', model: User, select: 'firstName lastName email' })
+        .populate({ path: 'user', model: User, select: 'firstName lastName' })
         .lean()
     : [];
   const recentBookingOrder = new Map<string, number>(
@@ -158,23 +159,12 @@ async function fetchDashboardStats(
   const recentActivities = recentBookings
         .filter((booking: any) => booking && booking.tour && booking.user)
         .map((booking: any) => {
-          try {
-            const tourTitle = booking.tour?.title || 'Unknown Tour';
-            const userName = booking.user
-              ? bookingGuestName(booking, booking.user) || booking.user.email || 'Unknown User'
-              : 'Unknown User';
-            return {
-              id: booking._id.toString(),
-              text: `New booking for "${tourTitle}" by ${userName}`,
-              createdAt: booking.createdAt || booking._id.getTimestamp(),
-            };
-          } catch {
-            return {
-              id: booking._id.toString(),
-              text: 'New booking received',
-              createdAt: booking.createdAt || booking._id.getTimestamp(),
-            };
-          }
+          return {
+            id: booking._id.toString(),
+            tour: booking.tour.title || 'Unknown Tour',
+            guest: bookingGuestName(booking, booking.user) || '',
+            createdAt: booking.createdAt || booking._id.getTimestamp(),
+          };
         });
 
   const previousBookings = bookingFacet?.previousBookings?.[0]?.count || 0;
@@ -198,7 +188,7 @@ function getCachedDashboardStats(tenantKey: string, tenantScopeIds: string[]) {
   const scopeKey = tenantScopeIds.slice().sort().join(',');
   return cacheIfAvailable(
     () => fetchDashboardStats(tenantKey === 'all' ? undefined : tenantKey, tenantScopeIds),
-    [`dashboard-stats-tenant-safe-v2-${tenantKey}-${scopeKey}`],
+    [`dashboard-stats-tenant-safe-v3-${tenantKey}-${scopeKey}`],
     { revalidate: 60, tags: ['dashboard', `dashboard-${tenantKey}`] }
   )();
 }
@@ -223,7 +213,7 @@ export async function GET(request: NextRequest) {
     const tenantScopeIds = tenantKey === 'all' ? authResult.tenantIds : [tenantKey];
     const responseData = await getCachedDashboardStats(tenantKey, tenantScopeIds);
 
-    return NextResponse.json({ success: true, data: responseData });
+    return NextResponse.json({ success: true, data: dashboardFor(authResult, responseData) });
   } catch (error) {
     console.error('Dashboard API error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Failed to load dashboard';
@@ -235,7 +225,6 @@ export async function GET(request: NextRequest) {
         totalTours: 0,
         totalBookings: 0,
         totalUsers: 0,
-        totalRevenue: 0,
         recentBookingsCount: 0,
         recentActivities: []
       }

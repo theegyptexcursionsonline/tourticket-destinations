@@ -59,7 +59,7 @@ export class EmailService {
       companyName: branding?.companyName || 'Excursions Online',
       companyLogo,
       primaryColor: branding?.primaryColor || '#E63946',
-      onPrimaryColor: wordsOnBrand(branding?.primaryColor || '#E63946'),
+      onPrimaryColor: wordsOnBrand(branding?.primaryColor || '#E63946', branding?.tenantId),
       secondaryColor: branding?.secondaryColor || '#1D3557',
       accentColor: branding?.accentColor || '#F4A261',
       // An empty address means the brand has none a guest can reach: the mail offers the contact form.
