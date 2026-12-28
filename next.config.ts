@@ -28,6 +28,11 @@ const contentSecurityPolicy = [
 const nextConfig = {
   reactStrictMode: true,
 
+  // Not on this hosting: a new server would first load the code of every page and route, and its
+  // first visitor, who is waiting already, would wait for them too. Each page's code is loaded
+  // when it is first asked for; keep-warm asks for the ones used most.
+  experimental: { preloadEntriesOnStart: false },
+
   // Server external packages configuration - externalize heavy packages to reduce bundle size
   serverExternalPackages: [
     'mongoose',

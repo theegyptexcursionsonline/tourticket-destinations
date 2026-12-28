@@ -125,4 +125,15 @@ describe('GET /api/admin/pages/options tenant tour search', () => {
     expect(filter.$or).toContainEqual({ 'bookingOptions.id': optionId });
     expect(body.data[0].matchedOptionIds).toEqual([optionId]);
   });
+
+  it('finds trips with German words in the title: staff look for them by that name', async () => {
+    const { GET } = await import('@/app/api/admin/pages/options/route');
+    const titles = ['Reiten am Strand und in der Wüste', 'Kairo Tagesausflug mit Pyramiden', 'Moschee und Museum, 4 Stunden'];
+    mockLean.mockResolvedValue(titles.map((title, index) => ({ _id: `64b64c9bfc13ae1f19e8a00${index}`, tenantId: 'x', title, slug: `trip-${index}` })));
+    const nextUrl = new URL('https://dashboard.egypt-excursionsonline.com/api/admin/pages/options?kind=tours&tenantId=x&q=a');
+
+    const body = await (await GET({ nextUrl } as never)).json();
+
+    expect(body.data.map((tour: { title: string }) => tour.title)).toEqual(titles);
+  });
 });

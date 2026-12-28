@@ -244,7 +244,10 @@ QuickActionCard.displayName = 'QuickActionCard';
 const KEPT = 'admin-dashboard-cache:';
 
 const AdminDashboard = () => {
-  const { user } = useAdminAuth();
+  const { user, hasPermission } = useAdminAuth();
+  const mayTours = hasPermission('manageTours');
+  const mayBookings = hasPermission('manageBookings');
+  const mayContent = hasPermission('manageContent');
   const userId = user?.id;
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [reportData, setReportData] = useState<ReportData | null>(null);
@@ -454,13 +457,13 @@ const AdminDashboard = () => {
             )}
           </p>
         </div>
-        <Link
+        {mayTours && <Link
           href="/admin/tours/new"
           className="mt-4 sm:mt-0 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-105 font-semibold"
         >
           <Plus className="h-5 w-5" />
           Create New Tour
-        </Link>
+        </Link>}
       </div>
 
       {/* Stats Cards */}
@@ -496,7 +499,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="mb-8">
+      {(mayBookings || mayTours || mayContent) && <div className="mb-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl">
             <Zap className="h-5 w-5 text-white" />
@@ -504,31 +507,31 @@ const AdminDashboard = () => {
           <h2 className="text-2xl font-bold text-slate-800">Quick Actions</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <QuickActionCard
+          {mayBookings && <QuickActionCard
             href="/admin/bookings"
             icon={Calendar}
             title="Manage Bookings"
             description="View, edit, and track all tour bookings and customer reservations."
             color="blue"
-          />
-          <QuickActionCard
+          />}
+          {mayTours && <QuickActionCard
             href="/admin/tours"
             icon={List}
             title="Manage Tours"
             description="Create, edit, and organize your tour offerings and itineraries."
             color="green"
-          />
-         <QuickActionCard
+          />}
+         {mayContent && <QuickActionCard
   href="/admin/blog"
   icon={PenSquare}
   title="Manage Blog"
   description="Create engaging content and manage your travel blog posts."
   color="purple"
-/>
+/>}
 
 
         </div>
-      </div>
+      </div>}
 
       {/* Charts and Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

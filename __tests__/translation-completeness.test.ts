@@ -107,8 +107,12 @@ describe('complete translation workflow', () => {
     ]) expect(read(file)).toContain('ContentStructuredTranslationEditor');
   });
 
-  it('keeps the English page picker deduplicated and free of German legacy rows', () => {
+  // Until 28 Dec 2026 this asked for the opposite: the picker ran the guest pages' language rule,
+  // which hid 87 trips on sale at the German brands from the staff who edit their pages. What keeps
+  // another brand's trips out is the brand itself (admin-page-options.test.ts).
+  it('does not run the guest pages’ language rule over the page picker', () => {
     const route = read('app/api/admin/pages/options/route.ts');
-    expect(route).toContain("localizeAndDedupeTours(tours as unknown as Array<Record<string, unknown>>, 'en')");
+    expect(route).not.toContain('localizeAndDedupeTours');
+    expect(route).toContain('return { tenantId: { $in: auth.tenantIds } };');
   });
 });

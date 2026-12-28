@@ -49,4 +49,5 @@ const revenueMaintenance = async () => {
 };
 
 export default revenueMaintenance;
-export const config = { schedule: '*/5 * * * *' };
+// Every five minutes, in a minute of its own (see keep-warm.mjs).
+export const config = { schedule: '1-59/5 * * * *' };

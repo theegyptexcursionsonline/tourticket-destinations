@@ -521,6 +521,12 @@ const AvailabilityManager = ({ availability, setAvailability, CurrencyIcon }: { 
 };
 
 // --- Main Tour Form Component ---
+/** The list as it was when this trip was opened. Any other address is ignored. */
+function toursListAddress(): string {
+  const wanted = new URLSearchParams(window.location.search).get('returnTo') || '';
+  return wanted.startsWith('/admin/tours?') ? wanted : '/admin/tours';
+}
+
 export default function TourForm({ tourToEdit, onSave, fullPage = false }: { tourToEdit?: Tour, onSave?: () => void, fullPage?: boolean }) {
     const router = useRouter();
     const { selectedCurrency } = useSettings();
@@ -3458,7 +3464,7 @@ const addItineraryItem = () => {
                             <div className="flex items-center gap-4">
                                 <button
                                     type="button"
-                                    onClick={() => fullPage ? router.push('/admin/tours') : setIsPanelOpen(false)}
+                                    onClick={() => fullPage ? router.push(toursListAddress()) : setIsPanelOpen(false)}
                                     className="flex-1 px-6 py-3 text-slate-700 font-semibold border border-slate-300 rounded-xl hover:bg-slate-50 transition-all duration-200"
                                 >
                                     Cancel

@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { IBlog } from '@/lib/models/Blog';
 import { useAdminTenant } from '@/contexts/AdminTenantContext';
+import { readListAddress, writeListAddress } from '@/lib/admin/listAddress';
 import ImageSeoFields from '@/components/admin/ImageSeoFields';
 import {
   ensureImageMetadata,
@@ -304,8 +305,13 @@ export default function BlogManager() {
   const [isUploading, setIsUploading] = useState(false);
   const [editingBlog, setEditingBlog] = useState<IBlog | null>(null);
   const [activeTab, setActiveTab] = useState('content');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterCategory, setFilterCategory] = useState('');
+  const [opened] = useState(readListAddress);
+  const [searchTerm, setSearchTerm] = useState(opened.get('q') || '');
+  const [filterCategory, setFilterCategory] = useState(opened.get('category') || '');
+  const [filterStatus, setFilterStatus] = useState(opened.get('status') || '');
+  useEffect(() => {
+    writeListAddress({ q: searchTerm.trim(), category: filterCategory, status: filterStatus }, {});
+  }, [searchTerm, filterCategory, filterStatus]);
 
   // Load the selected brand's posts; a newer request always wins.
   useEffect(() => {
@@ -337,7 +343,6 @@ export default function BlogManager() {
     void loadBlogs();
     return () => controller.abort();
   }, [selectedTenantId, requestKey]);
-  const [filterStatus, setFilterStatus] = useState('');
 
   const [formData, setFormData] = useState<FormData>({
     title: '',

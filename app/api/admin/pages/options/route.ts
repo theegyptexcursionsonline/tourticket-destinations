@@ -12,7 +12,6 @@ import {
   type AdminAuthContext,
 } from '@/lib/auth/adminAuth';
 import { findMatchingTourOptionIds } from '@/lib/admin/tourOptionIdentifiers';
-import { localizeAndDedupeTours } from '@/lib/translation/localizeTourCollection';
 import { SYSTEM_PARENT_PAGES } from '@/lib/content/contentNavigation';
 
 const LIMIT = 20;
@@ -75,16 +74,15 @@ export async function GET(request: NextRequest) {
         ];
       }
       const tours = await Tour.find(filter)
-        .select('tenantId title slug description image isPublished translations bookingOptions.id bookingOptions.pricingKey bookingOptions._id')
+        .select('tenantId title slug image isPublished bookingOptions.id bookingOptions.pricingKey bookingOptions._id')
         .sort({ isFeatured: -1, rating: -1 })
-        .limit(explicitIds ? ids.length : LIMIT * 4)
+        .limit(explicitIds ? ids.length : LIMIT)
         .lean();
-      const visibleTours = explicitIds
-        ? tours
-        : localizeAndDedupeTours(tours as unknown as Array<Record<string, unknown>>, 'en').slice(0, LIMIT);
+      // As stored, in whatever language: a rule for guest pages left out trips that read as German,
+      // and staff could not find them by any name.
       return NextResponse.json({
         success: true,
-        data: (visibleTours as unknown as Array<Record<string, unknown>>).map((tour) => ({
+        data: (tours as unknown as Array<Record<string, unknown>>).map((tour) => ({
           id: String(tour._id),
           tenantId: String(tour.tenantId || ''),
           title: String(tour.title || ''),

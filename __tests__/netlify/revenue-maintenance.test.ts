@@ -43,7 +43,7 @@ function runMaintenance({
 
 describe('RevenuePilot scheduled projection recovery', () => {
   it('fails closed when the secret or canonical HTTPS origin is missing', () => {
-    expect(runMaintenance({})).toMatchObject({ status: 503, request: null, schedule: '*/5 * * * *' });
+    expect(runMaintenance({})).toMatchObject({ status: 503, request: null, schedule: '1-59/5 * * * *' });
     expect(runMaintenance({ baseUrl: 'http://insecure.example', secret: 'test-only-secret' })).toMatchObject({ status: 503, request: null });
   });
 

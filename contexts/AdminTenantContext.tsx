@@ -26,6 +26,8 @@ export interface AdminTenant {
 interface AdminTenantContextType {
   // Selected tenant for filtering
   selectedTenantId: string;
+  /** False until the brand chosen last time has been read from this browser. */
+  isBrandRestored: boolean;
   setSelectedTenantId: (id: string) => void;
   
   // All available tenants
@@ -197,6 +199,7 @@ export function AdminTenantProvider({ children }: AdminTenantProviderProps) {
   // Context value
   const value: AdminTenantContextType = {
     selectedTenantId,
+    isBrandRestored: isInitialized,
     setSelectedTenantId,
     tenants,
     isLoading,

@@ -13,12 +13,20 @@ function getMongoURI(): string {
   return uri;
 }
 
-const connectOptions: mongoose.ConnectOptions = {
+export const connectOptions: mongoose.ConnectOptions = {
   bufferCommands: false,
-  maxPoolSize: 3,
+  // A page asks its questions side by side. With fewer connections than questions, or connections
+  // opened one at a time, they queue and the first visitor after a quiet minute waits for all.
+  maxPoolSize: 12,
   minPoolSize: 0,
-  maxConnecting: 1,
-  maxIdleTimeMS: 60_000,
+  maxConnecting: 12,
+  // Below the 350 seconds after which the network drops a silent connection without a word.
+  maxIdleTimeMS: 240_000,
+  // Otherwise every server that starts asks the database for every index of every model, on the
+  // connections the first visitor is waiting for. In production the five-minute housekeeping job
+  // asks instead, once per release (lib/db/liveIndexes.ts).
+  autoIndex: process.env.NODE_ENV !== 'production',
+  autoCreate: process.env.NODE_ENV !== 'production',
   serverSelectionTimeoutMS: 10_000,
   connectTimeoutMS: 10_000,
   socketTimeoutMS: 45_000,
@@ -27,6 +35,10 @@ const connectOptions: mongoose.ConnectOptions = {
 };
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export function isDatabaseAvailable(): boolean {
+  return !!process.env.MONGODB_URI;
+}
 
 async function connectWithRetry(): Promise<typeof mongoose> {
   return connectWithTransientRetry(
