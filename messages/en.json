@@ -1476,5 +1476,28 @@
       "refunded": "Refunded",
       "completed": "Completed"
     }
+  },
+  "unsubscribePage": {
+    "metaTitle": "Trip reminder emails",
+    "ask": {
+      "title": "Stop trip reminders and after-trip emails?",
+      "text": "You will no longer get a reminder the day before a trip or a thank-you email after it. Booking confirmations, changes and refunds will still reach you."
+    },
+    "stopped": {
+      "title": "These emails are stopped",
+      "text": "You will not get trip reminders or after-trip emails from us. Booking confirmations, changes and refunds will still reach you."
+    },
+    "restarted": {
+      "title": "These emails are on again",
+      "text": "We will remind you the day before your next trip."
+    },
+    "invalid": {
+      "title": "This link does not work",
+      "text": "Please open the link in the latest email from us, or reply to that email and we will stop these messages for you."
+    },
+    "stop": "Stop these emails",
+    "again": "Send them again",
+    "home": "Go to the website",
+    "failed": "That did not work. Please try again in a moment."
   }
 }

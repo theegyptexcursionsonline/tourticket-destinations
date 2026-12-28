@@ -1,5 +1,6 @@
 // app/[locale]/layout.tsx
 import { readableOnDark } from '@/lib/theme/readableOnDark';
+import { brandFillHover, wordsOnBrand } from '@/lib/theme/wordsOnBrand';
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Inter, Almarai } from "next/font/google";
@@ -255,11 +256,16 @@ export default async function LocaleLayout({
       --primary-hover: ${adjustColor(pc, -10)};
       --primary-light: ${adjustColor(pc, 90)};
       --primary-on-dark: ${readableOnDark(pc)};
+      --on-primary: ${wordsOnBrand(pc)};
+      --primary-fill-hover: ${brandFillHover(pc, 'var(--primary-hover)')};
       --gradient-primary: linear-gradient(135deg, ${pc} 0%, ${adjustColor(pc, -10)} 100%);
       --gradient-secondary: linear-gradient(135deg, ${sc} 0%, ${adjustColor(sc, 20)} 100%);
       --shadow-primary: 0 4px 14px 0 ${pc}40;
     }
   ` : '';
+
+  // Turns on the dark button words in globals.css. A brand on which white reads never gets it.
+  const darkWords = Boolean(tenantConfig) && wordsOnBrand(pc) !== '#ffffff';
 
   // Font class: use Arabic font family for RTL locales
   const fontClass = dir === 'rtl'
@@ -267,7 +273,7 @@ export default async function LocaleLayout({
     : `${inter.variable} ${almarai.variable} font-sans`;
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning>
+    <html lang={locale} dir={dir} data-brand-words={darkWords ? 'dark' : undefined} suppressHydrationWarning>
       <head>
         {brandingStyles ? <style>{brandingStyles}</style> : null}
         <script id="storefront-theme-bootstrap" dangerouslySetInnerHTML={{ __html: STOREFRONT_THEME_BOOTSTRAP }} />

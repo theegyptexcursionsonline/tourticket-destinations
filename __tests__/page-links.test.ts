@@ -58,7 +58,7 @@ it('no second list of languages is sent in the answer’s header', () => {
 // A new page has to be placed on purpose: in the table, with its record, or out of search.
 const FROM_RECORD = ['/[slug]', '/[slug]/[child]', '/tour/[slug]', '/experience/[slug]', '/destination/[slug]', '/destinations/[slug]', '/categories/[slug]',
   '/category/[category-name]', '/attraction/[slug]', '/interests/[slug]', '/blog/[slug]', '/author/[slug]', '/tools/[tool]'];
-const NOT_FOR_SEARCH = ['/accept-invitation', '/booking/verify/[reference]', '/checkout', '/checkout/return', '/coming-soon', '/confirm-email', '/forgot', '/login', '/signup',
+const NOT_FOR_SEARCH = ['/accept-invitation', '/booking/verify/[reference]', '/checkout', '/checkout/return', '/coming-soon', '/confirm-email', '/forgot', '/login', '/signup', '/unsubscribe/[token]',
   '/maintenance', '/offline', '/offer/[token]', '/redirecting', '/user/bookings', '/user/bookings/[id]', '/user/dashboard', '/user/favorites', '/user/profile'];
 it('every page of the site is accounted for', () => {
   const pages = (folder: string): string[] => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (

@@ -184,7 +184,8 @@ describe('the row of contact cards', () => {
 });
 
 describe('what a mail says', () => {
-  const guest = { customerName: 'Guest', customerEmail: 'guest@example.com', tourTitle: 'Day trip', bookingDate: 'Monday', bookingTime: '08:00', bookingId: 'B-1', totalPrice: '$10.00' };
+  const guest = { customerName: 'Guest', customerEmail: 'guest@example.com', tourTitle: 'Day trip', bookingDate: 'Monday', bookingTime: '08:00', bookingId: 'B-1', totalPrice: '$10.00',
+    bookingLink: 'https://brand.example/booking/verify/B-1', unsubscribe: { page: 'https://brand.example/unsubscribe/t', oneClick: 'https://brand.example/api/unsubscribe/t' } };
   const mails = async (contact: Record<string, string>) => {
     mockSend.mockClear();
     const brand = record(contact);

@@ -259,6 +259,47 @@
 :root .disabled\:bg-red-400:disabled { background-color: var(--primary-color, #f87171); opacity: 0.7; }
 
 /* ============================================
+   DARK WORDS ON A PALE BRAND COLOUR
+   White cannot be read on nine of the ten brand colours (1.9:1 on El Gouna's
+   blue). The layout marks those brands with data-brand-words and works out
+   the words (lib/theme/wordsOnBrand.ts); the brand colour stays as it is. A brand
+   on which white reads has no mark, so nothing here touches it.
+   ============================================ */
+html[data-brand-words="dark"] body.storefront-theme :is(.bg-red-500, .bg-red-600, .bg-red-700, .from-red-500, .from-red-600, .to-red-500, .to-red-600, .accent-cta, [class^="bg-[var(--primary-color"], [class*=" bg-[var(--primary-color"], [style*="background-color:var(--primary-color"], [style*="background-color: var(--primary-color"], [style*="background:var(--gradient-primary"], [style*="background: var(--gradient-primary"]):is(.text-white, .accent-cta),
+html[data-brand-words="dark"] body.storefront-theme :is(.bg-red-500, .bg-red-600, .bg-red-700, .from-red-500, .from-red-600, .to-red-500, .to-red-600, .accent-cta, [class^="bg-[var(--primary-color"], [class*=" bg-[var(--primary-color"], [style*="background-color:var(--primary-color"], [style*="background-color: var(--primary-color"], [style*="background:var(--gradient-primary"], [style*="background: var(--gradient-primary"]) :is(.text-white, .text-red-100),
+html[data-brand-words="dark"] body.storefront-theme .words-on-brand,
+html[data-brand-words="dark"] body.storefront-theme :is(.hover\:bg-red-500, .hover\:bg-red-600, .hover\:bg-red-700, .hover\:from-red-500, .hover\:from-red-600, [class*="hover:bg-[var(--primary-color)"], [class*="hover:bg-[var(--primary-hover)"]):is(.text-white, .hover\:text-white):hover {
+  color: var(--on-primary) !important;
+}
+
+html[data-brand-words="dark"] body.storefront-theme :is(.bg-red-700, .hover\:bg-red-700:hover, .active\:bg-red-800:active, [class*="hover:bg-[var(--primary-hover)"]:hover) {
+  background-color: var(--primary-fill-hover);
+}
+/* The dark theme holds a white button dark under the pointer too, where dark words would vanish. */
+html[data-brand-words="dark"] body.storefront-theme :is(.hover\:bg-red-500, .hover\:bg-red-600, [class*="hover:bg-[var(--primary-color)"]).hover\:text-white:hover {
+  background-color: var(--primary-color) !important;
+}
+html[data-brand-words="dark"] body.storefront-theme .hover\:from-red-600:hover {
+  --tw-gradient-from: var(--primary-color) var(--tw-gradient-from-position);
+}
+/* A gradient that starts in the brand's colour stays in it, rather than ending in dark red. */
+html[data-brand-words="dark"] body.storefront-theme :is(.to-red-700, .from-red-600.to-red-800, .from-red-600.to-rose-700, .hover\:to-red-800:hover, .group:hover .group-hover\:to-red-700) {
+  --tw-gradient-to: var(--primary-fill-hover) var(--tw-gradient-to-position);
+}
+html[data-brand-words="dark"] body.storefront-theme .from-red-600.via-red-700 {
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html[data-brand-words="dark"] body.storefront-theme :is(.hover\:from-red-700:hover, .group:hover .group-hover\:from-red-700) {
+  --tw-gradient-from: var(--primary-fill-hover) var(--tw-gradient-from-position);
+}
+html[data-brand-words="dark"] body.storefront-theme :is(.hover\:to-orange-700:hover) {
+  --tw-gradient-to: #ea580c var(--tw-gradient-to-position);
+}
+html[data-brand-words="dark"] body.storefront-theme .group:hover .group-hover\:via-orange-700 {
+  --tw-gradient-stops: var(--tw-gradient-from), #ea580c var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+/* ============================================
    GENERIC UTILITIES
    ============================================ */
 

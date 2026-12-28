@@ -1,0 +1,53 @@
+/** @jest-environment node */
+import fs from 'node:fs';
+import { contrast } from '@/lib/theme/readableOnDark';
+import { brandFillHover, wordsOnBrand } from '@/lib/theme/wordsOnBrand';
+
+const BRANDS = {
+  speedboat: '#00CED1', hurghada: '#EA2B16', cairo: '#0F73BA', makadi: '#FF7105', luxor: '#BA9C7E',
+  sharm: '#109D58', aswan: '#8C827C', marsaAlam: '#599345', elGouna: '#35CBFE', dahab: '#9ABBDE',
+};
+
+it.each(Object.entries(BRANDS))('%s: the words on a button read, at rest and under the pointer', (_name, color) => {
+  const words = wordsOnBrand(color);
+  expect(contrast(words, color)).toBeGreaterThanOrEqual(4.5);
+  if (words !== '#ffffff') expect(contrast(words, brandFillHover(color, '#000000'))).toBeGreaterThanOrEqual(4.5);
+});
+
+it('keeps white, and the usual hover shade, on the one brand where white reads', () => {
+  expect(Object.entries(BRANDS).filter(([, color]) => wordsOnBrand(color) === '#ffffff').map(([name]) => name)).toEqual(['cairo']);
+  expect(brandFillHover('#0F73BA', 'usual')).toBe('usual');
+});
+
+it('has readable words for every colour there is', () => {
+  for (let red = 0; red < 256; red += 15) for (let green = 0; green < 256; green += 15) for (let blue = 0; blue < 256; blue += 15) {
+    const color = `#${[red, green, blue].map((part) => part.toString(16).padStart(2, '0')).join('')}`;
+    expect(contrast(wordsOnBrand(color), color)).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+it.each([undefined, null, '', 'red', '#12345', 'url(x)'])('keeps white on a colour it cannot read (%s)', (color) => {
+  expect(wordsOnBrand(color)).toBe('#ffffff');
+});
+
+it('reads a short colour like the long one', () => {
+  expect(wordsOnBrand('#fff')).toBe('#111827');
+  expect(brandFillHover('#0af', 'x')).toBe(brandFillHover('#00aaff', 'x'));
+});
+
+it('changes nothing for a brand without the mark', () => {
+  const css = fs.readFileSync('app/globals.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = css.split('}').filter((rule) => /var\(--(on-primary|primary-fill-hover)\)/.test(rule));
+  expect(rules.length).toBeGreaterThan(3);
+  for (const rule of rules) for (const selector of rule.split('{')[0].split(/,\s*\n/)) {
+    expect(selector.trim()).toMatch(/^html\[data-brand-words="dark"\] /);
+  }
+  expect(fs.readFileSync('app/[locale]/layout.tsx', 'utf8')).toContain("data-brand-words={darkWords ? 'dark' : undefined}");
+});
+
+it('gives the buttons in the mails readable words too', () => {
+  for (const file of fs.readdirSync('lib/email/templates')) {
+    const html = fs.readFileSync(`lib/email/templates/${file}`, 'utf8');
+    expect(html).not.toMatch(/background:\{\{primaryColor\}\}; color:#ffffff/);
+  }
+});

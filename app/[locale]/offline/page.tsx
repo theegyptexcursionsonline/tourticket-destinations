@@ -49,7 +49,7 @@ export default function OfflinePage() {
             {config?.contact?.email ? (
               <a 
                 href={`mailto:${config.contact.email}`}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
+                className="words-on-brand inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
                 style={{ backgroundColor: primaryColor }}
               >
                 <Mail className="w-5 h-5" />
@@ -58,7 +58,7 @@ export default function OfflinePage() {
             ) : (
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
+                className="words-on-brand inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
                 style={{ backgroundColor: primaryColor }}
               >
                 <Mail className="w-5 h-5" />

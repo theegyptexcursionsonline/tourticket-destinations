@@ -91,11 +91,22 @@ interface EmailOptions {
   bcc?: string;
   /** Where an answer goes. The team's inbox unless the caller names another. */
   replyTo?: string;
+  /** Address for the mail program's own unsubscribe button. Only for mails a reader may stop. */
+  listUnsubscribe?: string;
   inlineAttachments?: InlineAttachment[];
   attachments?: Attachment[];
   // Tenant-specific sender (optional)
   fromName?: string;
   fromEmail?: string;
+}
+
+/** RFC 2369 and RFC 8058. Anything but a clean https address is left out, never sent half right. */
+function unsubscribeHeaders(address: string | undefined): Record<string, string> {
+  if (!address || !/^https:\/\/[^\s<>,]+$/.test(address)) return {};
+  return {
+    'h:List-Unsubscribe': `<${address}>`,
+    'h:List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  };
 }
 
 export async function sendEmail(options: EmailOptions): Promise<void> {
@@ -123,6 +134,7 @@ export async function sendEmail(options: EmailOptions): Promise<void> {
       ...(options.bcc && { bcc: [options.bcc] }),
       ...(replyTo && { 'h:Reply-To': replyTo }),
       'h:X-Mailgun-Tag': options.type, // For analytics
+      ...unsubscribeHeaders(options.listUnsubscribe),
     };
 
     // Add inline attachments if present (for embedded images like QR codes)

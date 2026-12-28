@@ -67,7 +67,7 @@ export default function MaintenancePage() {
           {/* Refresh Button */}
           <button
             onClick={handleRefresh}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90 hover:scale-105"
+            className="words-on-brand inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90 hover:scale-105"
             style={{ backgroundColor: primaryColor }}
           >
             <RefreshCw className="w-5 h-5" />

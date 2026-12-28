@@ -54,6 +54,9 @@ export interface IBooking extends Document {
   confirmationEmailFailedAt?: Date;
   confirmationEmailFailureCode?: string;
   operatorNotificationSentAt?: Date;
+  /** One-shot claims for the reminder and the after-trip mail. The main site uses the same names. */
+  tripReminderSentAt?: Date;
+  tripCompletionSentAt?: Date;
   operatorNotificationFailedAt?: Date;
   operatorNotificationFailureCode?: string;
   checkoutItemKey?: string;
@@ -330,6 +333,8 @@ const BookingSchema: Schema<IBooking> = new Schema({
   operatorNotificationSentAt: {
     type: Date,
   },
+  tripReminderSentAt: { type: Date },
+  tripCompletionSentAt: { type: Date },
   operatorNotificationFailedAt: {
     type: Date,
   },

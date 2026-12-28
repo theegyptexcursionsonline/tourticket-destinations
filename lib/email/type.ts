@@ -116,6 +116,12 @@ export interface PaymentEmailData extends BaseEmailData {
   baseUrl?: string;
 }
 
+/** Where a reader stops the reminder and the after-trip mail (lib/email/tripMailOptOut.ts). */
+export interface UnsubscribeLinks {
+  page: string;
+  oneClick: string;
+}
+
 export interface TripReminderData extends BaseEmailData {
   tourTitle: string;
   bookingDate: string;
@@ -126,7 +132,9 @@ export interface TripReminderData extends BaseEmailData {
   whatToBring?: string[];
   importantNotes?: string;
   bookingId: string;
-  baseUrl?: string;
+  /** The guest's booking on the brand's own site. */
+  bookingLink: string;
+  unsubscribe: UnsubscribeLinks;
 }
 
 export interface TripCompletionData extends BaseEmailData {
@@ -140,7 +148,9 @@ export interface TripCompletionData extends BaseEmailData {
     price: string;
     link: string;
   }>;
-  baseUrl?: string;
+  /** The guest's booking on the brand's own site. */
+  bookingLink: string;
+  unsubscribe: UnsubscribeLinks;
 }
 
 export interface CancellationData extends BaseEmailData {

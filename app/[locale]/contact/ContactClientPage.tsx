@@ -530,7 +530,7 @@ export default function ContactClientPage() {
                     disabled={isLoading}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="relative w-full h-16 px-8 rounded-2xl text-white overflow-hidden font-bold text-lg shadow-2xl shadow-red-500/30 disabled:cursor-not-allowed group"
+                    className="words-on-brand relative w-full h-16 px-8 rounded-2xl text-white overflow-hidden font-bold text-lg shadow-2xl shadow-red-500/30 disabled:cursor-not-allowed group"
                   >
                     {/* Animated gradient background */}
                     <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-orange-600 to-red-600 group-hover:from-red-700 group-hover:via-orange-700 group-hover:to-red-700 transition-all duration-300 bg-[length:200%_100%] animate-gradient" />

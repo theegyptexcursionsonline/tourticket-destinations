@@ -1476,5 +1476,28 @@
       "refunded": "Remboursée",
       "completed": "Terminée"
     }
+  },
+  "unsubscribePage": {
+    "metaTitle": "E-mails de rappel",
+    "ask": {
+      "title": "Arrêter les rappels et les e-mails après l’excursion ?",
+      "text": "Vous ne recevrez plus de rappel la veille ni de message de remerciement après l’excursion. Les confirmations, modifications et remboursements vous parviendront toujours."
+    },
+    "stopped": {
+      "title": "Ces e-mails sont arrêtés",
+      "text": "Vous ne recevrez plus nos rappels ni nos e-mails après l’excursion. Les confirmations, modifications et remboursements vous parviendront toujours."
+    },
+    "restarted": {
+      "title": "Ces e-mails sont réactivés",
+      "text": "Nous vous enverrons un rappel la veille de votre prochaine excursion."
+    },
+    "invalid": {
+      "title": "Ce lien ne fonctionne pas",
+      "text": "Ouvrez le lien de notre dernier e-mail, ou répondez-y et nous arrêterons ces messages pour vous."
+    },
+    "stop": "Arrêter ces e-mails",
+    "again": "Les recevoir à nouveau",
+    "home": "Aller sur le site",
+    "failed": "Cela n’a pas fonctionné. Veuillez réessayer dans un instant."
   }
 }

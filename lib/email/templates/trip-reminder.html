@@ -47,7 +47,7 @@
                         <td class="px" align="center" style="padding:40px 48px 0;">
                             <table role="presentation" cellpadding="0" cellspacing="0"><tr>
                                 <td style="width:22px; height:22px; border-radius:999px; background:{{primaryColor}}; text-align:center; vertical-align:middle;">
-                                    <span style="color:#ffffff; font-size:13px; line-height:22px; font-weight:700;">&#8594;</span>
+                                    <span style="color:{{onPrimaryColor}}; font-size:13px; line-height:22px; font-weight:700;">&#8594;</span>
                                 </td>
                                 <td style="padding-left:8px; font-size:13px; font-weight:600; color:{{primaryColor}}; letter-spacing:0.2px;">Tomorrow</td>
                             </tr></table>
@@ -88,7 +88,7 @@
                     <!-- CTA -->
                     <tr>
                         <td class="px btn" align="center" style="padding:28px 48px 8px;">
-                            <a href="{{baseUrl}}/user/bookings" style="display:inline-block; background:{{primaryColor}}; color:#ffffff; font-size:15px; line-height:22px; font-weight:600; padding:12px 32px; border-radius:8px;">View my booking</a>
+                            <a href="{{bookingLink}}" style="display:inline-block; background:{{primaryColor}}; color:{{onPrimaryColor}}; font-size:15px; line-height:22px; font-weight:600; padding:12px 32px; border-radius:8px;">View my booking</a>
                         </td>
                     </tr>
 
@@ -161,6 +161,7 @@
                     <tr>
                         <td align="center" style="padding:24px 48px;">
                             <p style="margin:0; font-size:12px; line-height:19px; color:#8898aa;">{{companyName}} · {{#if supportEmail}}<a href="mailto:{{supportEmail}}" style="color:#8898aa; text-decoration:underline;">{{supportEmail}}</a>{{else}}<a href="{{contactFormUrl}}" style="color:#8898aa; text-decoration:underline;">our contact form</a>{{/if}}</p>
+                            <p style="margin:4px 0 0; font-size:12px; line-height:19px; color:#5b6b7f;">You are receiving this reminder because you have a tour departing tomorrow. <a href="{{unsubscribe.page}}" style="color:#5b6b7f; text-decoration:underline;">Stop trip reminders and after-trip emails</a></p>
                             <p style="margin:4px 0 0; font-size:12px; line-height:19px; color:#aab7c4;">© {{year}} {{companyName}}. All rights reserved.</p>
                         </td>
                     </tr>

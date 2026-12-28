@@ -58,7 +58,7 @@
                         <td class="px" align="center" style="padding:28px 48px 0;">
                             <p style="margin:0 0 16px; font-size:14px; line-height:22px; color:#425466;">How was it? Your review helps other travelers discover trusted experiences — we read every word.</p>
                             <table role="presentation" cellpadding="0" cellspacing="0" class="btn" width="100%"><tr><td align="center">
-                                <a href="{{reviewLink}}" style="display:inline-block; background:{{primaryColor}}; color:#ffffff; font-size:15px; line-height:22px; font-weight:600; padding:12px 32px; border-radius:8px;">Leave a review</a>
+                                <a href="{{reviewLink}}" style="display:inline-block; background:{{primaryColor}}; color:{{onPrimaryColor}}; font-size:15px; line-height:22px; font-weight:600; padding:12px 32px; border-radius:8px;">Leave a review</a>
                             </td></tr></table>
                             {{#if photoSharingLink}}
                             <p style="margin:14px 0 0; font-size:13px; line-height:20px; color:#5b6b7f;">Got great shots? <a href="{{photoSharingLink}}" style="color:{{primaryColor}}; font-weight:600;">Share your photos</a> with us.</p>
@@ -73,7 +73,7 @@
                     <tr>
                         <td class="px" style="padding:28px 48px 0;">
                             <p style="margin:0 0 6px; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.8px; text-transform:uppercase; color:#8898aa;">Good to know</p>
-                            <p style="margin:0; font-size:14px; line-height:22px; color:#425466;">Keep this email for your records — your booking details stay available at <a href="{{baseUrl}}/user/bookings" style="color:{{primaryColor}}; font-weight:600;">{{baseUrl}}/user/bookings</a>. Planning another trip? Reply to this email for a returning-traveler perk.</p>
+                            <p style="margin:0; font-size:14px; line-height:22px; color:#425466;">Keep this email for your records — your booking details stay available at <a href="{{bookingLink}}" style="color:{{primaryColor}}; font-weight:600;">your booking page</a>. Planning another trip? Reply to this email for a returning-traveler perk.</p>
                         </td>
                     </tr>
 
@@ -115,6 +115,7 @@
                     <tr>
                         <td align="center" style="padding:24px 48px;">
                             <p style="margin:0; font-size:12px; line-height:19px; color:#8898aa;">{{companyName}} · {{#if supportEmail}}<a href="mailto:{{supportEmail}}" style="color:#8898aa; text-decoration:underline;">{{supportEmail}}</a>{{else}}<a href="{{contactFormUrl}}" style="color:#8898aa; text-decoration:underline;">our contact form</a>{{/if}}</p>
+                            <p style="margin:4px 0 0; font-size:12px; line-height:19px; color:#5b6b7f;">You are receiving this because you recently travelled with us. <a href="{{unsubscribe.page}}" style="color:#5b6b7f; text-decoration:underline;">Stop trip reminders and after-trip emails</a></p>
                             <p style="margin:4px 0 0; font-size:12px; line-height:19px; color:#aab7c4;">© {{year}} {{companyName}}. All rights reserved.</p>
                         </td>
                     </tr>

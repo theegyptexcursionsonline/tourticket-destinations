@@ -21,6 +21,7 @@ import type {
   TenantEmailBranding
 } from './type';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
+import { wordsOnBrand } from '@/lib/theme/wordsOnBrand';
 
 export class EmailService {
   // Default subjects - {{companyName}} will be replaced with tenant name
@@ -58,6 +59,7 @@ export class EmailService {
       companyName: branding?.companyName || 'Excursions Online',
       companyLogo,
       primaryColor: branding?.primaryColor || '#E63946',
+      onPrimaryColor: wordsOnBrand(branding?.primaryColor || '#E63946'),
       secondaryColor: branding?.secondaryColor || '#1D3557',
       accentColor: branding?.accentColor || '#F4A261',
       // An empty address means the brand has none a guest can reach: the mail offers the contact form.
@@ -261,6 +263,7 @@ export class EmailService {
       subject: template.subject,
       html: template.html,
       type: 'trip-reminder',
+      listUnsubscribe: data.unsubscribe.oneClick,
       fromName: branding?.fromName || branding?.companyName,
       fromEmail: branding?.fromEmail
     });
@@ -275,6 +278,7 @@ export class EmailService {
       subject: template.subject,
       html: template.html,
       type: 'trip-completion',
+      listUnsubscribe: data.unsubscribe.oneClick,
       fromName: branding?.fromName || branding?.companyName,
       fromEmail: branding?.fromEmail
     });

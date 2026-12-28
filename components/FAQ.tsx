@@ -259,7 +259,7 @@ export default function FAQ({ content: dbContent }: FAQProps) {
                         color: 'var(--primary-color)',
                         borderColor: 'var(--primary-color)',
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-color)'; e.currentTarget.style.color = 'white'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-color)'; e.currentTarget.style.color = 'var(--on-primary, #ffffff)'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ''; e.currentTarget.style.color = 'var(--primary-color)'; }}
                       role="button"
                       aria-label={t('viewAllFaqs')}

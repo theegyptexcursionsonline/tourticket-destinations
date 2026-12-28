@@ -239,7 +239,7 @@ export default function PopularInterestServer({ interests, categoryPages }: Popu
       <style jsx global>{`
         .swiper-button-next,
         .swiper-button-prev {
-          color: white;
+          color: var(--on-primary, #ffffff);
           background-color: var(--primary-color);
           backdrop-filter: blur(10px);
           border-radius: 50%;

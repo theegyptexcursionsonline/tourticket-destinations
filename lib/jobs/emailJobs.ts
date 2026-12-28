@@ -1,166 +1,150 @@
 // lib/jobs/emailJobs.ts
-import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import type { Types } from 'mongoose';
-import dbConnect from '@/lib/dbConnect';
-import Booking from '@/lib/models/Booking';
-import Tour from '@/lib/models/Tour';
-import User from '@/lib/models/user';
-import Tenant from '@/lib/models/Tenant';
-import { EmailService } from '@/lib/email/emailService';
-import { getTenantEmailBranding } from '@/lib/tenant';
+import { bookingGuestName } from '@/lib/bookings/accountBookings';
 import { publishedContact } from '@/lib/contact/publishedContact';
+import { contentPath } from '@/lib/content/contentUrl';
+import dbConnect from '@/lib/dbConnect';
+import { EmailService } from '@/lib/email/emailService';
+import { hasStoppedTripMails, unsubscribeLinks } from '@/lib/email/tripMailOptOut';
+import { TRIP_MAIL_SITES } from '@/lib/email/tripMailSites';
+import type { TenantEmailBranding, UnsubscribeLinks } from '@/lib/email/type';
+import Booking, { type IBooking } from '@/lib/models/Booking';
+import Tenant, { type ITenant } from '@/lib/models/Tenant';
+import Tour, { type ITour } from '@/lib/models/Tour';
+import User, { type IUser } from '@/lib/models/user';
+import { getTenantEmailBranding } from '@/lib/tenant';
 
-// Helper to format dates consistently and avoid timezone issues
-function formatBookingDate(dateValue: Date | string | undefined): string {
-  if (!dateValue) return '';
-  const dateStr = dateValue instanceof Date ? dateValue.toISOString() : String(dateValue);
-  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (match) {
-    const [, year, month, day] = match;
-    const localDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-    return localDate.toLocaleDateString('en-US', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-    });
-  }
-  const date = new Date(dateValue);
-  if (isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  });
+type PopulatedBooking = Omit<IBooking, 'tour' | 'user'> & { _id: Types.ObjectId; tour?: ITour; user?: IUser };
+type Claim = 'tripReminderSentAt' | 'tripCompletionSentAt';
+
+/** What a run actually did. Never a row count dressed as a send. */
+export interface EmailJobResult {
+  success: boolean;
+  /** Bookings the day matched, before claiming. */
+  matched: number;
+  sent: number;
+  failed: number;
+  /** Already claimed by another run. */
+  skipped: number;
+  /** Guests who asked that site to stop these mails. */
+  optedOut: number;
 }
 
-// Send trip reminders (run this daily)
-export async function sendTripReminders() {
-  try {
-    await dbConnect();
-
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0, 0, 0, 0);
-
-    const endOfTomorrow = new Date(tomorrow);
-    endOfTomorrow.setHours(23, 59, 59, 999);
-
-    const upcomingBookings = await Booking.find({
-      date: { $gte: tomorrow, $lte: endOfTomorrow },
-      status: 'Confirmed'
-    }).populate([
-      { path: 'tour', model: Tour },
-      { path: 'user', model: User }
-    ]);
-
-    console.log(`Found ${upcomingBookings.length} bookings for tomorrow`);
-
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-
-    for (const booking of upcomingBookings) {
-      try {
-        // Load tenant config for branded emails
-        const tenantConfig = booking.tenantId
-          ? await Tenant.findOne({ tenantId: booking.tenantId }).lean()
-          : null;
-        const tenantBranding = getTenantEmailBranding(tenantConfig as any, baseUrl);
-        const companyName = tenantConfig?.name || 'Excursions Online';
-
-        await EmailService.sendTripReminder({
-          customerName: bookingGuestName(booking, booking.user as any) || 'there',
-          customerEmail: (booking.user as any).email,
-          tourTitle: (booking.tour as any).title,
-          bookingDate: formatBookingDate(booking.date),
-          bookingTime: booking.time,
-          meetingPoint: (booking.tour as any).meetingPoint || "Meeting point will be provided via WhatsApp",
-          contactNumber: publishedContact(tenantConfig?.contact).phone || undefined,
-          weatherInfo: "Sunny, 28°C - Perfect weather for sightseeing!",
-          whatToBring: [
-            "Comfortable walking shoes",
-            "Sun hat and sunglasses",
-            "Camera",
-            "Water bottle",
-            "Light jacket for evening"
-          ],
-          importantNotes: `Please arrive 15 minutes early at the meeting point. Our guide will be wearing a ${companyName} badge.`,
-          bookingId: (booking._id as any).toString(),
-          tenantBranding,
-        });
-
-        console.log(`✅ Trip reminder sent for booking ${booking._id} (tenant: ${booking.tenantId || 'default'})`);
-      } catch (emailError) {
-        console.error(`❌ Failed to send reminder for booking ${booking._id}:`, emailError);
-      }
-    }
-
-    return { success: true, sent: upcomingBookings.length };
-  } catch (error) {
-    console.error('Error sending trip reminders:', error);
-    throw error;
-  }
+/** The day as stored, whatever the server's own time zone. */
+function formatBookingDate(value: Date | string | undefined): string {
+  const day = value ? new Date(value) : null;
+  if (!day || Number.isNaN(day.getTime())) return '';
+  return day.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
-// Send trip completion emails (run this daily)
-export async function sendTripCompletionEmails() {
-  try {
-    await dbConnect();
+function dayWindow(offsetDays: number): { $gte: Date; $lte: Date } {
+  const start = new Date();
+  start.setDate(start.getDate() + offsetDays);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setHours(23, 59, 59, 999);
+  return { $gte: start, $lte: end };
+}
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    yesterday.setHours(0, 0, 0, 0);
+interface ReadyMail {
+  booking: PopulatedBooking;
+  tour: ITour;
+  tenant: ITenant;
+  /** The brand's own site, so no link leads a guest to another brand. */
+  site: string;
+  mail: {
+    customerName: string;
+    customerEmail: string;
+    tourTitle: string;
+    bookingDate: string;
+    bookingLink: string;
+    unsubscribe: UnsubscribeLinks;
+    tenantBranding: TenantEmailBranding;
+  };
+}
 
-    const endOfYesterday = new Date(yesterday);
-    endOfYesterday.setHours(23, 59, 59, 999);
+/**
+ * One run of one mail over one day of these sites' confirmed bookings. A booking is claimed with
+ * a guarded write before its mail goes, so two runs cannot write to a guest twice; a mail that
+ * did not go gives the claim back.
+ */
+async function run(claim: Claim, offsetDays: number, send: (ready: ReadyMail) => Promise<void>): Promise<EmailJobResult> {
+  await dbConnect();
+  const bookings = await Booking.find({
+    tenantId: { $in: TRIP_MAIL_SITES },
+    date: dayWindow(offsetDays),
+    status: 'Confirmed',
+    [claim]: { $exists: false },
+  }).populate([{ path: 'tour', model: Tour }, { path: 'user', model: User }]) as unknown as PopulatedBooking[];
 
-    const completedBookings = await Booking.find({
-      date: { $gte: yesterday, $lte: endOfYesterday },
-      status: 'Confirmed'
-    }).populate([
-      { path: 'tour', model: Tour },
-      { path: 'user', model: User }
-    ]);
-
-    console.log(`Found ${completedBookings.length} completed bookings from yesterday`);
-
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-
-    for (const booking of completedBookings) {
-      try {
-        // Load tenant config for branded emails
-        const tenantConfig = booking.tenantId
-          ? await Tenant.findOne({ tenantId: booking.tenantId }).lean()
-          : null;
-        const tenantBranding = getTenantEmailBranding(tenantConfig as any, baseUrl);
-
-        await EmailService.sendTripCompletion({
-          customerName: bookingGuestName(booking, booking.user as any) || 'there',
-          customerEmail: (booking.user as any).email,
-          tourTitle: (booking.tour as any).title,
-          bookingDate: formatBookingDate(booking.date),
-          reviewLink: `${baseUrl}/tour/${(booking.tour as any).slug}?review=true`,
-          photoSharingLink: `${baseUrl}/share-photos/${booking._id}`,
-          recommendedTours: [
-            {
-              title: "Alexandria Day Trip",
-              image: `${baseUrl}/images/alexandria.jpg`,
-              price: "$75",
-              link: `${baseUrl}/tour/alexandria-day-trip`
-            },
-            {
-              title: "Desert Safari Adventure",
-              image: `${baseUrl}/images/desert.jpg`,
-              price: "$120",
-              link: `${baseUrl}/tour/desert-safari`
-            }
-          ],
-          tenantBranding,
-        });
-
-        console.log(`✅ Trip completion email sent for booking ${booking._id} (tenant: ${booking.tenantId || 'default'})`);
-      } catch (emailError) {
-        console.error(`❌ Failed to send completion email for booking ${booking._id}:`, emailError);
+  const result: EmailJobResult = { success: true, matched: bookings.length, sent: 0, failed: 0, skipped: 0, optedOut: 0 };
+  for (const booking of bookings) {
+    let claimed = false;
+    try {
+      const { tour, user } = booking;
+      const tenant = await Tenant.findOne({ tenantId: booking.tenantId }).lean<ITenant | null>();
+      const tenantBranding = getTenantEmailBranding(tenant);
+      if (!user?.email || !tour?.title || !tour.slug || !tenant || !tenantBranding?.website) {
+        throw new Error('no address, trip or brand to write with');
+      }
+      // Throws when it cannot be read: a mail we are not sure about is not sent.
+      if (await hasStoppedTripMails(booking.tenantId, user.email)) {
+        result.optedOut += 1;
+        continue;
+      }
+      const site = tenantBranding.website;
+      const mail = {
+        customerName: bookingGuestName(booking as never, user as never) || 'there',
+        customerEmail: user.email,
+        tourTitle: tour.title,
+        bookingDate: formatBookingDate(booking.date),
+        bookingLink: `${site}/booking/verify/${encodeURIComponent(booking.bookingReference)}`,
+        unsubscribe: unsubscribeLinks(booking._id, site),
+        tenantBranding,
+      };
+      const taken = await Booking.updateOne(
+        { _id: booking._id, tenantId: booking.tenantId, [claim]: { $exists: false } },
+        { $set: { [claim]: new Date() } },
+      );
+      if (taken.modifiedCount !== 1) {
+        result.skipped += 1;
+        continue;
+      }
+      claimed = true;
+      await send({ booking, tour, tenant, site, mail });
+      result.sent += 1;
+    } catch (error) {
+      result.failed += 1;
+      console.error(`${claim} not sent booking=${String(booking._id)}:`, error instanceof Error ? error.message : 'error');
+      if (claimed) {
+        await Booking.updateOne({ _id: booking._id, tenantId: booking.tenantId }, { $unset: { [claim]: 1 } })
+          .catch(() => console.error(`${claim} claim not given back booking=${String(booking._id)}`));
       }
     }
-
-    return { success: true, sent: completedBookings.length };
-  } catch (error) {
-    console.error('Error sending trip completion emails:', error);
-    throw error;
   }
+  result.success = result.failed === 0;
+  return result;
+}
+
+/** The day before (run once a day). */
+export function sendTripReminders(): Promise<EmailJobResult> {
+  return run('tripReminderSentAt', 1, ({ booking, tour, tenant, mail }) => EmailService.sendTripReminder({
+    ...mail,
+    bookingTime: booking.time,
+    meetingPoint: tour.meetingPoint || 'Meeting point will be confirmed by our team',
+    contactNumber: publishedContact(tenant.contact).phone || undefined,
+    // No weather: nothing here knows it, and a fixed "Sunny, 28°C" is a forecast nobody looked up.
+    whatToBring: ['Comfortable walking shoes', 'Sun hat and sunglasses', 'Water bottle', 'A light layer for the evening'],
+    importantNotes: 'Please arrive 15 minutes early at the meeting point.',
+    bookingId: booking.bookingReference,
+  }));
+}
+
+/** The day after (run once a day). */
+export function sendTripCompletionEmails(): Promise<EmailJobResult> {
+  return run('tripCompletionSentAt', -1, ({ tour, site, mail }) => EmailService.sendTripCompletion({
+    ...mail,
+    // No recommended trips and no photo link: both were made up, with prices and pages that do not exist.
+    reviewLink: `${site}${contentPath('tour', tour.slug, (tour as { urlType?: string }).urlType)}?review=true`,
+  }));
 }

@@ -1476,5 +1476,28 @@
       "refunded": "Reembolsada",
       "completed": "Completada"
     }
+  },
+  "unsubscribePage": {
+    "metaTitle": "Correos de recordatorio",
+    "ask": {
+      "title": "¿Dejar de recibir recordatorios y correos después del tour?",
+      "text": "Ya no recibirás un recordatorio el día anterior ni un mensaje de agradecimiento después del tour. Las confirmaciones, los cambios y los reembolsos te seguirán llegando."
+    },
+    "stopped": {
+      "title": "Estos correos están desactivados",
+      "text": "No recibirás recordatorios ni correos después del tour. Las confirmaciones, los cambios y los reembolsos te seguirán llegando."
+    },
+    "restarted": {
+      "title": "Estos correos están activos de nuevo",
+      "text": "Te avisaremos el día antes de tu próximo tour."
+    },
+    "invalid": {
+      "title": "Este enlace no funciona",
+      "text": "Abre el enlace de nuestro último correo, o respóndelo y dejaremos de enviarte estos mensajes."
+    },
+    "stop": "Dejar de recibir estos correos",
+    "again": "Volver a recibirlos",
+    "home": "Ir al sitio web",
+    "failed": "No ha funcionado. Inténtalo de nuevo en un momento."
   }
 }
