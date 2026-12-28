@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CouldNotLoad from '@/components/admin/CouldNotLoad';
 import toast from 'react-hot-toast';
 import {
@@ -227,8 +227,12 @@ const TeamPage = () => {
     updateMember(member._id, { permissions });
   };
 
+  // The button already says "Restore" while the answer is on its way: a second, impatient
+  // press would send another change, and could give back what was just taken.
+  const statusOnItsWay = useRef(new Set<string>());
   const toggleStatus = async (member: TeamMember) => {
-    if (!token) return;
+    if (!token || statusOnItsWay.current.has(member._id)) return;
+    statusOnItsWay.current.add(member._id);
     const previous = member.isActive;
     setMembers((prev) =>
       prev.map((item) =>
@@ -258,6 +262,8 @@ const TeamPage = () => {
           item._id === member._id ? { ...item, isActive: previous } : item,
         ),
       );
+    } finally {
+      statusOnItsWay.current.delete(member._id);
     }
   };
 

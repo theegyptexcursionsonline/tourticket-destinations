@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
         currentActiveImage: '/hero2.jpg',
         title: {
           main: 'Explore Egypt\'s Pyramids & Nile',
+          highlight: 'Incredible',
         },
         searchSuggestions: [
           "Where are you going?",

@@ -9,12 +9,13 @@ import SecurityPage from '@/app/admin/security/page';
 import DestinationManager from '@/app/admin/destinations/DestinationManager';
 import ListingPicker from '@/components/admin/ListingPicker';
 import { withoutNames } from '@/lib/admin/pickedNames';
+import TeamPage from '@/app/admin/team/page';
 import AttractionPageForm from '@/components/admin/AttractionPageForm';
 
 /** A read that failed is not an empty list, and never the ground for a Save (28 Dec 2026, #3343). */
 jest.mock('@/components/admin/withAuth', () => ({ __esModule: true, default: (Component: React.ComponentType) => Component }));
 jest.mock('@/contexts/AdminTenantContext', () => ({ useAdminTenant: () => ({ selectedTenantId: 'brand', tenants: [], getSelectedTenant: () => ({ tenantId: 'brand', name: 'Selected brand' }), isAllTenantsSelected: () => false }) }));
-jest.mock('@/contexts/AdminAuthContext', () => ({ useAdminAuth: () => ({ token: 'cookie', user: { role: 'super_admin' }, hasAnyPermission: () => true, refreshSession: jest.fn() }) }));
+jest.mock('@/contexts/AdminAuthContext', () => ({ useAdminAuth: () => ({ token: 'cookie', isAuthenticated: true, user: { role: 'super_admin' }, hasAnyPermission: () => true, refreshSession: jest.fn() }) }));
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), back: jest.fn() }), usePathname: () => '/admin', useSearchParams: () => new URLSearchParams(), useParams: () => ({}) }));
 
 type Answer = { status?: number; body: unknown };
@@ -151,4 +152,18 @@ test('chosen listings stay in the picker when their names or the search could no
   fireEvent.click(button);
   fireEvent.click(await screen.findByRole('button', { name: /Blue Hole/ }));
   expect(onChange.mock.calls[0][0].map((one: { id: string }) => one.id)).toEqual(['p1', 'c1', 'p2']);
+});
+
+test('team: an impatient second press on "Revoke access" does not give the access back', async () => {
+  const member = { _id: 'm1', firstName: 'Sample', lastName: 'Colleague', email: 'colleague@example.test', role: 'support', permissions: ['manageDashboard'], isActive: true, tenantIds: ['brand'], createdAt: '2026-12-01T00:00:00Z' };
+  answers = [[/admin\/team\/m1/, { body: { success: true } }], [/admin\/team/, { body: { success: true, data: [member] } }]];
+  render(<TeamPage />);
+  fireEvent.click(await screen.findByRole('button', { name: /revoke access/i }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore' }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0].body).toEqual({ isActive: false });
+  await act(async () => { await Promise.resolve(); });
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore' }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  expect(sent[1].body).toEqual({ isActive: true });
 });
