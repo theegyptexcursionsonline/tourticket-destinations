@@ -41,3 +41,14 @@ export function ratingLabel(rating: unknown, reviews: unknown): string | null {
   if (!provable) return null;
   return `${provable.rating} (${reviewCountLabel(reviews)})`;
 }
+
+/**
+ * A trip as a list, a card or a search answer may show it: with its score only when guests
+ * really gave one. Trips are created with 4.5 in the record, and lists printed it although the
+ * trip's own page said "No reviews yet".
+ */
+export function withProvenScore<T extends object>(tour: T): T {
+  const { rating, reviewCount, reviews } = tour as { rating?: unknown; reviewCount?: unknown; reviews?: unknown };
+  const proven = provableRating(rating, resolveReviewCount(reviewCount) || resolveReviewCount(reviews));
+  return { ...tour, rating: proven?.rating, reviewCount: proven?.reviewCount };
+}

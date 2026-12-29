@@ -20,6 +20,5 @@ describe.each(['components/Header.tsx', 'components/search/HeaderSearchPanel.tsx
 it('a price of 0 or blank shows nothing in the result row', () => {
   const header = read('components/search/HeaderSearchPanel.tsx');
   expect(header).toContain('{Boolean(hit.price || hit.discountPrice) && (');
-  expect(header).toContain('{Boolean(tour.price) && (');
   expect(read('components/Header2.tsx')).toContain('{Boolean(hit.price || hit.discountPrice) && (');
 });

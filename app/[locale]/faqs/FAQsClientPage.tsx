@@ -23,7 +23,7 @@ function DarkHero() {
       <div className="absolute inset-0 z-0 opacity-20">
         <Image
           src="/about.png" // Placeholder for a dark, stylish background image
-          alt="Abstract dark background"
+          alt=""
           layout="fill"
           objectFit="cover"
         />
@@ -90,9 +90,9 @@ export default function FAQsPage() {
       <main className="container mx-auto px-4 py-12 flex-grow">
         <div className="max-w-4xl mx-auto">
           <section className="text-center mb-12">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
+            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
               {ui('faqTitle')}
-            </h1>
+            </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
               {ui('faqText')}
             </p>

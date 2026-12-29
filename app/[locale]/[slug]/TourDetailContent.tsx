@@ -1,4 +1,5 @@
 import { contentPath } from '@/lib/content/contentUrl';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
 import { pageTitle } from '@/lib/seo/pageTitle';
@@ -110,7 +111,7 @@ const getRelatedTours = cacheIfAvailable(
       .limit(3)
       .lean();
 
-    return JSON.parse(JSON.stringify(relatedTours.map((tour: any) => atSellingPrice(tour)))) as TourType[];
+    return JSON.parse(JSON.stringify(relatedTours.map((tour: any) => withProvenScore(atSellingPrice(tour))))) as TourType[];
   } catch (error) {
     console.error('[Tour] Error fetching related tours:', error);
     return [];

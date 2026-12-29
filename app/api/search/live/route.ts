@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { buildStrictTenantQuery, getTenantFromRequest } from '@/lib/tenant';
 import { normalizeSearchText, rankLiveSearchResults } from '@/lib/search/liveSearchRanking';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import { getLocalizedField } from '@/lib/translation/getLocalizedField';
 import { locales } from '@/i18n/config';
@@ -11,7 +12,7 @@ import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentF
 
 // A hit shows the price a guest can book; the options it was worked out from stay here.
 function atHitPrice(tour: any) {
-    const { bookingOptions: _options, discountPercent: _percent, originalPrice: _original, ...hit } = atSellingPrice(tour);
+    const { bookingOptions: _options, discountPercent: _percent, originalPrice: _original, ...hit } = withProvenScore(atSellingPrice(tour));
     return hit;
 }
 

@@ -1,6 +1,7 @@
 // app/HomePageServer.tsx
 // Multi-tenant homepage with tenant-specific content filtering
 import { publicPlace } from '@/lib/content/publicContentFilter';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import React from 'react';
 import dbConnect from '@/lib/dbConnect';
@@ -447,8 +448,8 @@ export default async function HomePageServer() {
   } = await getHomePageData(tenantId);
 
   // Apply translations for the current locale
-  const localizedTours = localizeAndDedupeTours(tours as any[], locale).map((tour: any) => atSellingPrice(tour));
-  const localizedDayTrips = localizeAndDedupeTours(dayTrips as any[], locale).map((tour: any) => atSellingPrice(tour));
+  const localizedTours = localizeAndDedupeTours(tours as any[], locale).map((tour: any) => withProvenScore(atSellingPrice(tour)));
+  const localizedDayTrips = localizeAndDedupeTours(dayTrips as any[], locale).map((tour: any) => withProvenScore(atSellingPrice(tour)));
 
   // Localize destinations and categories
   const destFields = destinationTranslationFields.map(f => f.key);
@@ -653,7 +654,10 @@ export default async function HomePageServer() {
         initialDestinations={localizedHeaderDests as HeaderDestination[]}
         initialCategories={localizedHeaderCats as HeaderCategory[]}
       />
-      <HeroSection initialSettings={effectiveHeroSettings} />
+      <HeroSection
+        initialSettings={effectiveHeroSettings}
+        kinds={localizedHeaderCats.map(({ _id, name, slug, urlType, parentPage, tourCount }: any) => ({ _id, name, slug, urlType, parentPage, tourCount }))}
+      />
 
       {/* Pass pre-fetched data as props */}
       <DestinationsServer destinations={effectiveDestinations} />

@@ -39,6 +39,7 @@ describe('DayTripsSection', () => {
       image: '/images/tour1.jpg',
       duration: '2 hours',
       rating: 4.8,
+      reviewCount: 12,
       bookings: 1500,
       originalPrice: 50,
       discountPrice: 40,
@@ -126,7 +127,7 @@ describe('DayTripsSection', () => {
       expect(screen.getByText('4.8')).toBeInTheDocument()
 
       // Check bookings
-      expect(screen.getByText('(1,500)')).toBeInTheDocument()
+      expect(screen.getByText('(12)')).toBeInTheDocument()
 
       // Check prices
       expect(screen.getByText('$40.00')).toBeInTheDocument()
@@ -159,7 +160,7 @@ describe('DayTripsSection', () => {
         expect(screen.getByText(/somethingWentWrong|Couldn't load/i)).toBeInTheDocument()
       })
 
-      expect(screen.getByText(/Show error details/i)).toBeInTheDocument()
+      expect(screen.getByText('errorDetails')).toBeInTheDocument()
     })
 
     it('should display retry button on error', async () => {
@@ -217,7 +218,7 @@ describe('DayTripsSection', () => {
       })
 
       // Find and click the first "Add to cart" button
-      const addToCartButtons = screen.getAllByLabelText('Add to cart')
+      const addToCartButtons = screen.getAllByLabelText('addToCart')
       await user.click(addToCartButtons[0])
 
       // Check if sidebar opens
@@ -239,7 +240,7 @@ describe('DayTripsSection', () => {
       })
 
       // Open sidebar
-      const addToCartButtons = screen.getAllByLabelText('Add to cart')
+      const addToCartButtons = screen.getAllByLabelText('addToCart')
       await user.click(addToCartButtons[0])
 
       await waitFor(() => {
@@ -286,8 +287,8 @@ describe('DayTripsSection', () => {
         expect(screen.getByText('Amsterdam Canal Tour')).toBeInTheDocument()
       })
 
-      const scrollLeftButton = screen.getByLabelText('Scroll left')
-      const scrollRightButton = screen.getByLabelText('Scroll right')
+      const scrollLeftButton = screen.getByLabelText('ui.scrollLeft')
+      const scrollRightButton = screen.getByLabelText('ui.scrollRight')
 
       expect(scrollLeftButton).toBeInTheDocument()
       expect(scrollRightButton).toBeInTheDocument()
@@ -306,7 +307,7 @@ describe('DayTripsSection', () => {
         expect(screen.getByText('Amsterdam Canal Tour')).toBeInTheDocument()
       })
 
-      const scrollRightButton = screen.getByLabelText('Scroll right')
+      const scrollRightButton = screen.getByLabelText('ui.scrollRight')
       await user.click(scrollRightButton)
 
       expect(scrollBySpy).toHaveBeenCalledWith({ left: 294, behavior: 'smooth' })
@@ -355,7 +356,7 @@ describe('DayTripsSection', () => {
       render(<DayTripsSection />)
 
       await waitFor(() => {
-        expect(screen.getByText('No Image')).toBeInTheDocument()
+        expect(screen.getByText('noPicture')).toBeInTheDocument()
       })
     })
   })
@@ -439,11 +440,11 @@ describe('DayTripsSection', () => {
       render(<DayTripsSection />)
 
       await waitFor(() => {
-        expect(screen.getByLabelText('Scroll left')).toBeInTheDocument()
+        expect(screen.getByLabelText('ui.scrollLeft')).toBeInTheDocument()
       })
 
-      expect(screen.getByLabelText('Scroll right')).toBeInTheDocument()
-      expect(screen.getAllByLabelText('Add to cart').length).toBeGreaterThan(0)
+      expect(screen.getByLabelText('ui.scrollRight')).toBeInTheDocument()
+      expect(screen.getAllByLabelText('addToCart').length).toBeGreaterThan(0)
     })
 
     it('should have proper link structure for tour cards', async () => {
@@ -483,7 +484,8 @@ describe('DayTripsSection', () => {
 
       // Should show default values
       expect(screen.getByText(/durationUnknown|Duration not specified|Dauer nicht angegeben/)).toBeInTheDocument()
-      expect(screen.getByText('0.0')).toBeInTheDocument()
+      // Nobody scored it, so no score stands there, not even a zero.
+      expect(screen.queryByText('0.0')).not.toBeInTheDocument()
       // #2727: a tour with no price says so; it never advertises $0.00.
       expect(screen.getByText('price.onRequest')).toBeInTheDocument()
       expect(screen.queryByText('$0.00')).not.toBeInTheDocument()

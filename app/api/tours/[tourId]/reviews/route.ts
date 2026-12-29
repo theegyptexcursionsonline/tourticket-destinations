@@ -123,7 +123,9 @@ export async function POST(
 
       if (reviewStats.length > 0) {
         await Tour.findByIdAndUpdate(tourId, {
-          rating: Math.round(reviewStats[0].avgRating * 10) / 10
+          rating: Math.round(reviewStats[0].avgRating * 10) / 10,
+          // Lists show a score only when the trip names the reviews behind it.
+          $addToSet: { reviews: review._id },
         });
       }
     } catch (updateError) {

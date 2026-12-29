@@ -1,3 +1,4 @@
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import dbConnect from '@/lib/dbConnect';
 import Blog, { type IBlog } from '@/lib/models/Blog';
@@ -54,7 +55,7 @@ export async function getLocalizedBlogPost(slug: string, tenantId: string, local
     .lean();
   if (!blog) return { blog: null, relatedPosts: [] };
   if (Array.isArray(blog.relatedTours)) {
-    (blog as any).relatedTours = (blog.relatedTours as any[]).map((tour) => atSellingPrice(tour));
+    (blog as any).relatedTours = (blog.relatedTours as any[]).map((tour) => withProvenScore(atSellingPrice(tour)));
   }
 
   // The selector remains tenant-scoped even though _id is globally unique; it

@@ -103,9 +103,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Fetch dynamic content
     const [tours, destinations, categories, blogs, attractionPages] = await Promise.all([
       Tour.find({ ...tenantFilter, ...PUBLIC_CONTENT_FILTER })
-        .select('slug updatedAt')
+        .select('slug updatedAt category destination')
         .lean()
-        .catch(() => []),
+        .catch(() => null),
       Destination.find({ ...tenantFilter, ...PUBLIC_CONTENT_FILTER })
         .select('slug updatedAt')
         .lean()
@@ -124,8 +124,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .catch(() => []),
     ]);
     
+    // A place or a kind with nothing on sale is not offered to search engines. If the trips
+    // could not be read, nothing is concluded from that and every page stays listed.
+    const sold = tours && new Set(tours.flatMap((tour: any) => [tour.destination, ...[tour.category].flat()]).filter(Boolean).map(String));
+    const hasTrips = (record: any) => !sold || sold.has(String(record._id));
+
     // Tour pages (highest priority for booking sites)
-    const tourPages: MetadataRoute.Sitemap = tours.map((tour: any) => ({
+    const tourPages: MetadataRoute.Sitemap = (tours ?? []).map((tour: any) => ({
       url: `${baseUrl}/${tour.slug}`,
       lastModified: tour.updatedAt || new Date(),
       changeFrequency: 'daily' as const,
@@ -133,7 +138,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
     
     // Destination pages
-    const destinationPages: MetadataRoute.Sitemap = destinations.map((dest: any) => ({
+    const destinationPages: MetadataRoute.Sitemap = destinations.filter(hasTrips).map((dest: any) => ({
       url: `${baseUrl}/destinations/${dest.slug}`,
       lastModified: dest.updatedAt || new Date(),
       changeFrequency: 'weekly' as const,
@@ -141,7 +146,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
     
     // Category pages
-    const categoryPages: MetadataRoute.Sitemap = categories.map((cat: any) => ({
+    const categoryPages: MetadataRoute.Sitemap = categories.filter(hasTrips).map((cat: any) => ({
       url: `${baseUrl}/categories/${cat.slug}`,
       lastModified: cat.updatedAt || new Date(),
       changeFrequency: 'weekly' as const,

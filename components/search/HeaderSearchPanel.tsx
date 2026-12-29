@@ -5,17 +5,14 @@
 // the header fetches it once the page is ready, so no menu waits for it.
 
 import React, { useState, useEffect, useRef, FC } from 'react';
-import { Search, X, Star, Clock, Sparkles, Bot, Loader2, ArrowLeft, ArrowRight, Send, MapPin, Compass, Tag, FileText, ChevronLeft, ChevronRight, DollarSign } from 'lucide-react';
+import { Search, X, Clock, MapPin, Compass, Tag, FileText,  } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { InstantSearch, Index, useSearchBox, useHits, Configure } from 'react-instantsearch';
-import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
+import { useSettings } from '@/hooks/useSettings';
+import TripKinds, { type TripKind } from '@/components/search/TripKinds';
 import { useTenant } from '@/contexts/TenantContext';
 import useOnClickOutside from '@/hooks/useOnClickOutside';
 import { isRTL } from '@/i18n/config';
@@ -34,7 +31,6 @@ const INDEX_TOURS = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME || 'foxes_technol
 const INDEX_DESTINATIONS = 'destinations';
 const INDEX_CATEGORIES = 'categories';
 const INDEX_BLOGS = 'blogs';
-const AGENT_ID = 'fb2ac93a-1b89-40e2-a9cb-c85c1bbd978e';
 
 const searchClient = algoliasearch(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
 
@@ -76,9 +72,10 @@ function CustomSearchBox({ searchQuery, onSearchChange: _onSearchChange }: { sea
 }
 
 function TenantSearchScopeNote({ tenantName }: { tenantName: string }) {
+  const g = useTranslations('guest');
   return (
     <div className="px-4 md:px-6 py-3 text-xs font-medium text-gray-500 bg-white/80 border-t border-gray-100">
-      Showing only content available on {tenantName}.
+      {g('onlyThisSite', { brand: tenantName })}
     </div>
   );
 }
@@ -96,6 +93,8 @@ function TourHits({
   locale: string;
   tenantId?: string;
 }) {
+  const t = useTranslations();
+  const { formatPrice } = useSettings();
   const localizedHits = filterTourSearchHitsByTenant(hits, tenantId, locale);
   const limitedHits = localizedHits.slice(0, limit);
 
@@ -109,7 +108,7 @@ function TourHits({
             <MapPin className="w-3 md:w-3.5 h-3 md:h-3.5 text-white" strokeWidth={2.5} />
           </div>
           <span className="text-[11px] md:text-xs font-semibold text-gray-700 tracking-wide">
-            Tours
+            {t('search.tours')}
           </span>
           <span className="ms-auto text-[10px] md:text-xs font-medium text-gray-400 bg-gray-100/80 backdrop-blur-sm px-2 md:px-2.5 py-0.5 md:py-1 rounded-full">
             {localizedHits.length}
@@ -132,7 +131,7 @@ function TourHits({
               {(hit.image || hit.images?.[0] || hit.primaryImage) ? (
                 <Image
                   src={hit.image || hit.images?.[0] || hit.primaryImage}
-                  alt={hit.title || 'Tour'}
+                  alt={hit.title || ''}
                   fill
                   unoptimized
                   sizes="(max-width: 768px) 56px, 80px"
@@ -150,7 +149,7 @@ function TourHits({
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-gray-900 text-sm md:text-[15px] leading-snug mb-1 md:mb-1.5 line-clamp-2 md:truncate group-hover:text-blue-600 transition-colors duration-300">
-                {hit.title || 'Untitled Tour'}
+                {hit.title}
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-1.5 md:gap-2.5 flex-wrap">
                 {hit.location && (
@@ -167,7 +166,7 @@ function TourHits({
                 )}
                 {Boolean(hit.price || hit.discountPrice) && (
                   <span className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md md:rounded-lg font-bold text-blue-600 text-[10px] md:text-xs">
-                    ${hit.discountPrice || hit.price}
+                    {formatPrice(hit.discountPrice || hit.price)}
                   </span>
                 )}
               </div>
@@ -188,6 +187,8 @@ function DestinationHits({
   limit?: number;
   tenantId?: string;
 }) {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   const { hits } = useHits();
   const tenantHits = filterSearchHitsByTenant(hits as any[], tenantId);
   const limitedHits = tenantHits.slice(0, limit);
@@ -202,7 +203,7 @@ function DestinationHits({
             <Compass className="w-3 md:w-3.5 h-3 md:h-3.5 text-white" strokeWidth={2.5} />
           </div>
           <span className="text-[11px] md:text-xs font-semibold text-gray-700 tracking-wide">
-            Destinations
+            {t('search.destinations')}
           </span>
           <span className="ms-auto text-[10px] md:text-xs font-medium text-gray-400 bg-gray-100/80 backdrop-blur-sm px-2 md:px-2.5 py-0.5 md:py-1 rounded-full">
             {tenantHits.length}
@@ -229,7 +230,7 @@ function DestinationHits({
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-gray-900 text-sm md:text-[15px] leading-snug mb-1 md:mb-1.5 truncate group-hover:text-emerald-600 transition-colors duration-300">
-                {hit.name || 'Untitled Destination'}
+                {hit.name}
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-1.5 md:gap-2.5 flex-wrap">
                 {hit.country && (
@@ -237,7 +238,7 @@ function DestinationHits({
                 )}
                 {hit.tourCount > 0 && (
                   <span className="bg-emerald-50/80 backdrop-blur-sm px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md md:rounded-lg font-medium text-emerald-700">
-                    {hit.tourCount} tours
+                    {g('tripCount', { count: Number(hit.tourCount) })}
                   </span>
                 )}
               </div>
@@ -259,6 +260,8 @@ function CategoryHits({
   limit?: number;
   tenantId?: string;
 }) {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   const { hits } = useHits();
   const tenantHits = filterSearchHitsByTenant(hits as any[], tenantId);
   const limitedHits = tenantHits.slice(0, limit);
@@ -273,7 +276,7 @@ function CategoryHits({
             <Tag className="w-3 md:w-3.5 h-3 md:h-3.5 text-white" strokeWidth={2.5} />
           </div>
           <span className="text-[11px] md:text-xs font-semibold text-gray-700 tracking-wide">
-            Categories
+            {t('search.categories')}
           </span>
           <span className="ms-auto text-[10px] md:text-xs font-medium text-gray-400 bg-gray-100/80 backdrop-blur-sm px-2 md:px-2.5 py-0.5 md:py-1 rounded-full">
             {tenantHits.length}
@@ -297,12 +300,12 @@ function CategoryHits({
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-gray-900 text-sm md:text-[15px] leading-snug mb-1 md:mb-1.5 truncate group-hover:text-purple-600 transition-colors duration-300">
-                {hit.name || 'Untitled Category'}
+                {hit.name}
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-1.5 md:gap-2.5">
                 {hit.tourCount > 0 && (
                   <span className="bg-purple-50/80 backdrop-blur-sm px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md md:rounded-lg font-medium text-purple-700">
-                    {hit.tourCount} tours
+                    {g('tripCount', { count: Number(hit.tourCount) })}
                   </span>
                 )}
               </div>
@@ -323,6 +326,7 @@ function BlogHits({
   limit?: number;
   tenantId?: string;
 }) {
+  const g = useTranslations('guest');
   const { hits } = useHits();
   const tenantHits = filterSearchHitsByTenant(hits as any[], tenantId);
   const limitedHits = tenantHits.slice(0, limit);
@@ -337,7 +341,7 @@ function BlogHits({
             <FileText className="w-3 md:w-3.5 h-3 md:h-3.5 text-white" strokeWidth={2.5} />
           </div>
           <span className="text-[11px] md:text-xs font-semibold text-gray-700 tracking-wide">
-            Blog Posts
+            {g('articles')}
           </span>
           <span className="ms-auto text-[10px] md:text-xs font-medium text-gray-400 bg-gray-100/80 backdrop-blur-sm px-2 md:px-2.5 py-0.5 md:py-1 rounded-full">
             {tenantHits.length}
@@ -361,7 +365,7 @@ function BlogHits({
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-gray-900 text-sm md:text-[15px] leading-snug mb-1 md:mb-1.5 truncate group-hover:text-amber-600 transition-colors duration-300">
-                {hit.title || 'Untitled Blog Post'}
+                {hit.title}
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-1.5 md:gap-2.5 flex-wrap">
                 {hit.category && (
@@ -369,7 +373,7 @@ function BlogHits({
                 )}
                 {hit.readTime && (
                   <span className="bg-amber-50/80 backdrop-blur-sm px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md md:rounded-lg font-medium text-amber-700">
-                    {hit.readTime} min read
+                    {g('minutesToRead', { count: hit.readTime })}
                   </span>
                 )}
               </div>
@@ -381,146 +385,31 @@ function BlogHits({
   );
 }
 
-// Tour Card Component for AI Chat
-const TourCard = ({ tour }: { tour: any }) => (
-  <motion.a
-    href={`/${tour.slug}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="group block flex-shrink-0 w-[240px] bg-white rounded-xl overflow-hidden border shadow-sm hover:shadow-lg transition-all duration-300"
-    whileHover={{ y: -4 }}
-  >
-    {tour.image && (
-      <div className="relative h-32 bg-gradient-to-br from-blue-100 to-purple-100 overflow-hidden">
-        <Image
-          src={tour.image}
-          alt={tour.title}
-          fill
-          unoptimized
-          sizes="240px"
-          className="object-cover group-hover:scale-110 transition-transform duration-300"
-        />
-        {tour.duration && (
-          <div className="absolute top-2 end-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-lg text-[10px] font-medium">
-            {tour.duration}
-          </div>
-        )}
-      </div>
-    )}
-    <div className="p-2.5">
-      <h3 className="font-semibold text-xs text-gray-900 mb-1.5 line-clamp-2 group-hover:text-blue-600 transition-colors">
-        {tour.title}
-      </h3>
-      {tour.location && (
-        <div className="flex items-center gap-1 text-[10px] mb-1.5">
-          <MapPin className="w-2.5 h-2.5 text-gray-400" />
-          <span className="line-clamp-1 text-gray-600">{tour.location}</span>
-        </div>
-      )}
-      {Boolean(tour.rating) && (
-        <div className="flex items-center gap-1 mb-1.5">
-          <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
-          <span className="text-[10px] font-medium text-gray-900">{tour.rating}</span>
-          {Boolean(tour.reviews) && <span className="text-[10px] text-gray-400">({tour.reviews})</span>}
-        </div>
-      )}
-      {Boolean(tour.price) && (
-        <div className="flex items-center gap-1 text-blue-600 font-bold text-sm">
-          <DollarSign className="w-3 h-3" />
-          <span>{tour.price}</span>
-        </div>
-      )}
-    </div>
-  </motion.a>
-);
-
-// Tour Slider Component for AI Chat
-const TourSlider = ({ tours }: { tours: any[] }) => {
-  const sliderRef = useRef<HTMLDivElement>(null);
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (!sliderRef.current) return;
-    const scrollAmount = 260;
-    sliderRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
-  return (
-    <div className="relative w-full">
-      {tours.length > 1 && (
-        <>
-          <button
-            onClick={() => scroll('left')}
-            className="absolute start-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:bg-white transition-all"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => scroll('right')}
-            className="absolute end-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:bg-white transition-all"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </>
-      )}
-      <div
-        ref={sliderRef}
-        className="flex gap-2.5 overflow-x-auto scrollbar-hide scroll-smooth py-1 px-1"
-      >
-        {tours.map((tour, idx) => (
-          <TourCard key={idx} tour={tour} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Mobile Inline Search Component with AI
-const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.memo(({ isOpen, onClose }) => {
+// The search box under the header
+const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void; kinds?: readonly TripKind[] }> = React.memo(({ isOpen, onClose, kinds }) => {
+  const g = useTranslations('guest');
   const ui = useTranslations('ui');
-  const t = useTranslations('searchPage');
+  const t = useTranslations();
   const { tenant, getSiteName } = useTenant();
   const tenantId = tenant?.tenantId || 'default';
   const tenantName = getSiteName();
   const locale = useLocale();
   const rtl = isRTL(locale);
-  const BackToSearchIcon = rtl ? ArrowRight : ArrowLeft;
   const [inputValue, setInputValue] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [chatMode, setChatMode] = useState(false);
   const [tourResults, setTourResults] = useState<LiveTourHit[]>([]);
   const [isTourSearching, setIsTourSearching] = useState(false);
   const [tourSearchFailed, setTourSearchFailed] = useState(false);
+  // The words the trips on screen answer. While others are typed there is nothing to conclude.
+  const [answeredFor, setAnsweredFor] = useState('');
   const [tourSearchAsked, setTourSearchAsked] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
-
-  // AI SDK Chat Setup
-  const {
-    messages,
-    sendMessage,
-    status,
-    stop,
-  } = useChat({
-    transport: new DefaultChatTransport({
-      api: `https://${ALGOLIA_APP_ID}.algolia.net/agent-studio/1/agents/${AGENT_ID}/completions?stream=true&compatibilityMode=ai-sdk-5`,
-      headers: {
-        'x-algolia-application-id': ALGOLIA_APP_ID,
-        'x-algolia-api-key': ALGOLIA_SEARCH_KEY,
-      },
-    }),
-  });
-  const isGenerating = status === 'submitted' || status === 'streaming';
-
   useOnClickOutside(containerRef, onClose);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
-        setChatMode(false);
       }
     };
     if (isOpen) {
@@ -549,6 +438,7 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
         const payload = await response.json();
         if (!response.ok || !payload.success || !Array.isArray(payload.data)) throw new Error(`HTTP ${response.status}`);
         setTourResults(payload.data);
+        setAnsweredFor(query);
         setTourSearchFailed(false);
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -567,130 +457,9 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
     };
   }, [searchQuery, tenantId, tourSearchAsked]);
 
-  // Track if user has manually scrolled away from bottom
-  const [userHasScrolledUp, setUserHasScrolledUp] = useState(false);
-  const isScrollingRef = useRef(false);
-  
-  // Auto-scroll only when user hasn't manually scrolled up
-  useEffect(() => {
-    if (!chatContainerRef.current || userHasScrolledUp) return;
-    
-    const container = chatContainerRef.current;
-    setTimeout(() => {
-      if (!userHasScrolledUp && container) {
-        container.scrollTop = container.scrollHeight;
-      }
-    }, 100);
-  }, [messages, isGenerating, userHasScrolledUp]);
-  
-  // Track manual scrolling - let user scroll freely
-  useEffect(() => {
-    const container = chatContainerRef.current;
-    if (!container || !chatMode) return;
-    
-    let scrollTimeout: NodeJS.Timeout | undefined;
-    
-    const handleScroll = () => {
-      // Don't interfere if this is a programmatic scroll
-      if (isScrollingRef.current) return;
-      
-      clearTimeout(scrollTimeout);
-      
-      // Check if user is at the bottom
-      const isAtBottom = Math.abs(container.scrollHeight - container.scrollTop - container.clientHeight) < 5;
-      
-      if (isAtBottom) {
-        // User scrolled back to bottom - re-enable auto-scroll
-        setUserHasScrolledUp(false);
-      } else {
-        // User scrolled away from bottom - disable auto-scroll
-        setUserHasScrolledUp(true);
-      }
-    };
-    
-    container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      container.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
-    };
-  }, [chatMode]);
-
   const handleInputChange = (value: string) => {
     setInputValue(value);
-    if (!chatMode) {
-      setSearchQuery(value);
-    }
-  };
-
-  const handleChatSubmit = () => {
-    const message = inputValue.trim();
-    if (!message) return;
-    sendMessage({ text: message });
-    setInputValue('');
-  };
-
-  const handleAskAI = () => {
-    setChatMode(true);
-    if (searchQuery) {
-      setTimeout(() => sendMessage({ text: searchQuery }), 300);
-      setInputValue('');
-      setSearchQuery('');
-    }
-  };
-
-  const handleBackToSearch = () => {
-    setChatMode(false);
-    setInputValue(searchQuery);
-  };
-
-  // Render tool outputs (tours)
-  const renderToolOutput = (obj: any) => {
-    if (Array.isArray(obj)) {
-      const tours = filterSearchHitsByTenant(
-        obj.filter(item => item.title && item.slug),
-        tenantId
-      );
-      if (tours.length > 0) return <TourSlider tours={tours} />;
-    }
-    if (obj.title && obj.slug && filterSearchHitsByTenant([obj], tenantId).length > 0) {
-      return <TourSlider tours={[obj]} />;
-    }
-    if (obj.hits && Array.isArray(obj.hits)) {
-      const tours = filterSearchHitsByTenant(
-        obj.hits.filter((item: any) => item.title && item.slug),
-        tenantId
-      );
-      if (tours.length > 0) return <TourSlider tours={tours} />;
-    }
-    return (
-      <pre className="bg-gray-900 text-gray-100 p-2 rounded-lg text-[10px] overflow-x-auto">
-        {JSON.stringify(obj, null, 2)}
-      </pre>
-    );
-  };
-
-  // Render message content
-  const renderContent = (parts: any[]) => {
-    return parts.map((p: any, idx: number) => {
-      if (p.type === 'tool-result') {
-        try {
-          const obj = JSON.parse(p.text);
-          return <div key={idx} className="my-2">{renderToolOutput(obj)}</div>;
-        } catch {
-          return <pre key={idx} className="text-[10px]">{p.text}</pre>;
-        }
-      }
-      if (p.type === 'text') {
-        return (
-          <div key={idx} className="prose prose-sm max-w-none text-gray-800 leading-relaxed text-sm sm:text-[15px]">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-              {p.text}
-            </ReactMarkdown>
-          </div>
-        );
-      }
-      return null;
-    });
+    setSearchQuery(value);
   };
 
   if (!isOpen) return null;
@@ -720,16 +489,10 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
                     type="text"
                     value={inputValue}
                     onChange={(e) => handleInputChange(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (chatMode && e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleChatSubmit();
-                      }
-                    }}
-                    placeholder={chatMode ? "Ask AI about tours..." : "Search tours, destinations..."}
-                    className={`w-full ps-14 pe-32 py-4 text-base text-black placeholder:text-gray-500 placeholder:font-normal font-medium bg-transparent outline-none rounded-full ${rtl ? 'text-right' : 'text-left'}`}
+                    placeholder={g('searchHere')}
+                    aria-label={g('searchHere')}
+                    className={`w-full ps-14 pe-14 py-4 text-base text-black placeholder:text-gray-500 placeholder:font-normal font-medium bg-transparent outline-none rounded-full ${rtl ? 'text-right' : 'text-left'}`}
                     style={{ color: '#111827', WebkitTextFillColor: '#111827', caretColor: '#111827' }}
-                    disabled={chatMode && isGenerating}
                   />
 
                   {/* Left Icon */}
@@ -746,44 +509,9 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
 
                   {/* Right Side Buttons */}
                   <div className="absolute end-4 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
-                    {chatMode ? (
-                      <motion.button
-                        onClick={() => {
-                          if (isGenerating) {
-                            stop();
-                          } else {
-                            handleChatSubmit();
-                          }
-                        }}
-                        className={`px-3 py-1.5 rounded-xl font-semibold text-white flex items-center gap-1.5 text-xs ${isGenerating ? 'bg-red-500' : 'bg-gradient-to-r from-blue-600 to-purple-600'}`}
-                      >
-                        {isGenerating ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>{ui('stop')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-3.5 h-3.5" />
-                            <span>{ui('send')}</span>
-                          </>
-                        )}
-                      </motion.button>
-                    ) : (
-                      <motion.button
-                        onClick={handleAskAI}
-                        animate={{ rotate: [0, 15, -15, 0] }}
-                        transition={{ duration: 4, repeat: Infinity }}
-                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold text-xs flex items-center gap-1.5 hover:shadow-lg"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>AI</span>
-                      </motion.button>
-                    )}
                     <button
                       onClick={() => {
                         onClose();
-                        setChatMode(false);
                         setInputValue('');
                         setSearchQuery('');
                       }}
@@ -811,81 +539,17 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
                 <div className="px-5 py-3 border-b border-gray-100/50 bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      {chatMode && (
-                        <button
-                          onClick={handleBackToSearch}
-                          className="me-1 p-1.5 hover:bg-white/80 rounded-lg transition-colors"
-                        >
-                          <BackToSearchIcon className="w-4 h-4 text-gray-600" />
-                        </button>
-                      )}
-                      {chatMode ? (
-                        <>
-                          <Bot className="w-4 h-4 text-blue-500" />
-                          <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            AI Travel Assistant
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4 text-blue-500" />
-                          <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            {searchQuery ? 'Search Results' : 'Popular Searches'}
-                          </span>
-                        </>
-                      )}
+                      <Search className="w-4 h-4 text-blue-500" />
+                      <span className="text-xs font-bold text-gray-700">
+                        {searchQuery ? t('search.searchResults') : t('search.searchTours')}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Results Area */}
-                <div ref={chatContainerRef} className="overflow-y-auto" style={{ maxHeight: 'calc(65vh - 60px)' }}>
-                  {chatMode ? (
-                    /* Chat Interface */
-                    <div className="p-4 space-y-3">
-                      {messages.length === 0 && (
-                        <div className="bg-white p-4 rounded-xl border border-blue-100">
-                          <div className="flex items-start gap-2.5 mb-3">
-                            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
-                              <Bot className="text-white" size={16} />
-                            </div>
-                            <div>
-                              <p className="font-semibold text-gray-800 text-sm mb-1">
-                                {`Hi! I'm your AI Travel Assistant`}
-                              </p>
-                              <p className="text-gray-500 text-xs leading-relaxed">
-                                Ask me anything — I'll help you find tours, trips, prices, destinations & more.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {messages.map((m) => (
-                        <div
-                          key={m.id}
-                          className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                        >
-                          <div
-                            className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm ${
-                              m.role === 'user'
-                                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm'
-                                : 'bg-white text-gray-800 border shadow-sm'
-                            }`}
-                          >
-                            {renderContent(m.parts)}
-                          </div>
-                        </div>
-                      ))}
-
-                      {isGenerating && (
-                        <div className="flex items-center gap-2 text-gray-500 bg-white px-4 py-2.5 rounded-lg border">
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span className="text-sm">AI is thinking...</span>
-                        </div>
-                      )}
-                    </div>
-                  ) : searchQuery ? (
+                <div className="overflow-y-auto" style={{ maxHeight: 'calc(65vh - 60px)' }}>
+                  {searchQuery ? (
                     <>
                       {isTourSearching ? (
                         <div className="space-y-2 border-b border-slate-100 p-3" aria-label={ui('searching')}>
@@ -893,8 +557,13 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
                         </div>
                       ) : tourSearchFailed ? (
                         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-amber-50 px-4 py-3 text-sm text-amber-900 md:px-6">
-                          <span>{t('searchFailedTitle')}</span>
-                          <button type="button" onClick={() => setTourSearchAsked((n) => n + 1)} className="rounded-full border border-amber-400 bg-white px-4 py-1.5 font-semibold text-amber-900 hover:bg-amber-100">{t('searchRetry')}</button>
+                          <span>{t('searchPage.searchFailedTitle')}</span>
+                          <button type="button" onClick={() => setTourSearchAsked((n) => n + 1)} className="rounded-full border border-amber-400 bg-white px-4 py-1.5 font-semibold text-amber-900 hover:bg-amber-100">{t('searchPage.searchRetry')}</button>
+                        </div>
+                      ) : answeredFor === searchQuery.trim() && tourResults.length === 0 ? (
+                        <div role="status" className="border-b border-slate-100 px-5 py-5 text-sm text-gray-800 md:px-6">
+                          <p className="font-semibold">{g('nothingFor', { query: searchQuery.trim() })}</p>
+                          <Link href="/tours" onClick={onClose} className="mt-3 inline-flex rounded-full bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-700">{g('seeAllTrips')}</Link>
                         </div>
                       ) : (
                         <TourHits hits={tourResults} onHitClick={onClose} limit={5} locale={locale} tenantId={tenantId} />
@@ -920,28 +589,7 @@ const HeaderSearchPanel: FC<{ isOpen: boolean; onClose: () => void }> = React.me
                       <TenantSearchScopeNote tenantName={tenantName} />
                     </>
                   ) : (
-                    <div className="p-6">
-                      <div className="flex items-center gap-2 mb-4">
-                        <Sparkles className="w-4 h-4 text-blue-500" />
-                        <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                          Trending Tours
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {['Day Tours', 'Snorkeling', 'Desert Safari', 'Boat Trips', 'Sightseeing', 'Diving'].map((trend) => (
-                          <button
-                            key={trend}
-                            onClick={() => {
-                              setSearchQuery(trend);
-                              setInputValue(trend);
-                            }}
-                            className="px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-medium text-gray-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:border-blue-200 hover:text-blue-700 transition-all duration-200"
-                          >
-                            {trend}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <TripKinds title={t('search.browseByInterest')} kinds={kinds} onOpen={onClose} />
                   )}
                 </div>
               </motion.div>

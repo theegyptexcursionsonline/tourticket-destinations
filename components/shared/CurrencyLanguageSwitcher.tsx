@@ -39,6 +39,8 @@ interface CurrencyModalProps {
 const CurrencyModal: React.FC<CurrencyModalProps> = ({
   isOpen, onClose, title, currencies: items, selectedCurrency, onSelectCurrency, isLoading,
 }) => {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredItems, setFilteredItems] = useState<Currency[]>(items);
 
@@ -83,10 +85,10 @@ const CurrencyModal: React.FC<CurrencyModalProps> = ({
               <div>
                 <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  {filteredItems.length} of {items.length} options
+                  {g('shownOf', { shown: filteredItems.length, total: items.length })}
                 </p>
               </div>
-              <button onClick={onClose} className="p-2 text-slate-500 hover:bg-slate-200 rounded-full transition-colors" aria-label="Close">
+              <button onClick={onClose} className="p-2 text-slate-500 hover:bg-slate-200 rounded-full transition-colors" aria-label={t('ui.close')}>
                 <X size={24} />
               </button>
             </div>
@@ -96,7 +98,7 @@ const CurrencyModal: React.FC<CurrencyModalProps> = ({
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search currencies..."
+                  placeholder={g('searchCurrencies')}
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                   className="w-full ps-10 pe-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -107,8 +109,8 @@ const CurrencyModal: React.FC<CurrencyModalProps> = ({
             <div className="flex-1 overflow-y-auto p-6">
               {filteredItems.length === 0 ? (
                 <div className="text-center py-12">
-                  <div className="text-slate-400 text-lg mb-2">No results found</div>
-                  <div className="text-slate-500 text-sm">Try adjusting your search terms</div>
+                  <div className="text-slate-400 text-lg mb-2">{g('noMatch')}</div>
+                  <div className="text-slate-500 text-sm">{g('otherWords')}</div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -139,8 +141,7 @@ const CurrencyModal: React.FC<CurrencyModalProps> = ({
                             <div className={`text-xs ${
                               selectedCurrency.code === item.code ? 'text-red-100' : 'text-slate-500'
                             }`}>
-                              Used in: {countries.slice(0, 2).join(', ')}
-                              {countries.length > 2 && ` +${countries.length - 2} more`}
+                              {g('usedIn', { places: `${countries.slice(0, 2).join(', ')}${countries.length > 2 ? ` +${countries.length - 2}` : ''}` })}
                             </div>
                           )}
                         </div>

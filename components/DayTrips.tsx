@@ -1,8 +1,9 @@
 // components/DayTrips.tsx
 'use client';
 
-import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useRef, useState, useEffect } from 'react';
+import { provableRating } from '@/lib/tours/ratingDisplay';
+import { formatDuration } from '@/lib/i18n/displayValues';
 import { Star, ChevronLeft, ChevronRight, Heart, ShoppingCart, Image as ImageIcon } from 'lucide-react';
 import BookingSidebar from '@/components/BookingSidebar';
 import { Tour } from '@/types';
@@ -26,6 +27,7 @@ const SafeImage = ({
   alt: string; 
   className?: string; 
 }) => {
+  const g = useTranslations('guest');
   const [imageError, setImageError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,7 +40,7 @@ const SafeImage = ({
     return (
       <div className={`bg-gradient-to-br from-gray-100 to-gray-200 flex flex-col items-center justify-center ${className}`}>
         <ImageIcon size={32} className="text-gray-400 mb-2" />
-        <span className="text-gray-500 text-xs font-medium">No Image</span>
+        <span className="text-gray-500 text-xs font-medium">{g('noPicture')}</span>
       </div>
     );
   }
@@ -73,12 +75,15 @@ const DayTripCard = ({
   trip: Tour;
   onAddToCartClick: (trip: Tour) => void;
 }) => {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   const tPages = useTranslations('sitePages');
   const locale = useLocale();
   const { formatPrice } = useSettings();
   const { addToWishlist, removeFromWishlist, isWishlisted } = useWishlist();
   const tourIsWishlisted = isWishlisted(trip._id || '');
 
+  const score = provableRating(trip.rating, (trip as any).reviewCount ?? (trip as any).reviews);
   return (
     <Link
       href={`/${trip.slug}`}
@@ -87,7 +92,7 @@ const DayTripCard = ({
       <div className="relative h-32 sm:h-36 md:h-40">
         <SafeImage
           src={trip.image}
-          alt={trip.title || 'Tour image'}
+          alt={trip.title || ''}
           className="w-full h-full rounded-t-xl"
         />
         
@@ -109,13 +114,13 @@ const DayTripCard = ({
 
             if (tourIsWishlisted) {
               removeFromWishlist(trip._id || '');
-              toast.success('Removed from wishlist');
+              toast.success(g('removedFromWishlist'));
             } else {
               addToWishlist(trip);
-              toast.success('Added to wishlist!');
+              toast.success(g('addedToWishlist'));
             }
           }}
-          aria-label={tourIsWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={tourIsWishlisted ? g('removeFromWishlist') : t('ui.addToWishlist')}
         >
           <Heart size={20} fill={tourIsWishlisted ? 'currentColor' : 'none'} />
         </button>
@@ -126,7 +131,7 @@ const DayTripCard = ({
             onAddToCartClick(trip);
           }}
           className="absolute bottom-3 end-3 bg-red-600 text-white p-2.5 rounded-full shadow-lg transform opacity-100 md:translate-y-3 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all duration-300 ease-in-out hover:bg-red-700 active:scale-95 hover:scale-110 z-10"
-          aria-label="Add to cart"
+          aria-label={g('addToCart')}
         >
           <ShoppingCart size={20} />
         </button>
@@ -141,18 +146,14 @@ const DayTripCard = ({
           {trip.duration ? formatDuration(trip.duration, locale) : tPages('durationUnknown')}
         </p>
         
-        <div className="flex items-center mt-2 text-xs sm:text-sm">
-          <div className="flex items-center text-yellow-500">
+        {score && (
+          <div className="flex items-center mt-2 text-xs sm:text-sm text-yellow-500">
             <Star size={16} fill="currentColor" />
-            <span className="font-bold text-slate-800 ms-1">
-              {typeof trip.rating === 'number' ? trip.rating.toFixed(1) : trip.rating || '0.0'}
-            </span>
+            <span className="font-bold text-slate-800 ms-1">{score.rating.toFixed(1)}</span>
+            <span className="text-slate-500 ms-2">({score.reviewCount.toLocaleString(locale)})</span>
           </div>
-          <span className="text-slate-500 ms-2">
-            ({(trip.bookings || 0).toLocaleString()})
-          </span>
-        </div>
-        
+        )}
+
         <div className="flex items-baseline justify-end mt-auto pt-2">
           {trip.originalPrice && trip.originalPrice > (trip.discountPrice || trip.originalPrice) && (
             <span className="text-xs sm:text-sm text-slate-500 line-through me-1 sm:me-2">
@@ -174,6 +175,7 @@ interface DayTripsSectionProps {
 }
 
 export default function DayTripsSection({ initialTours }: DayTripsSectionProps = {}) {
+  const g = useTranslations('guest');
   const scrollContainer = useRef<HTMLDivElement>(null);
   const [tours, setTours] = useState<Tour[]>(initialTours || []);
   const [isLoading, setIsLoading] = useState(!initialTours);
@@ -237,7 +239,7 @@ export default function DayTripsSection({ initialTours }: DayTripsSectionProps =
               title: tour.title || 'Untitled Tour',
               originalPrice: typeof tour.originalPrice === 'number' ? tour.originalPrice : null,
               discountPrice: typeof tour.discountPrice === 'number' ? tour.discountPrice : (typeof tour.originalPrice === 'number' ? tour.originalPrice : 0),
-              rating: typeof tour.rating === 'number' ? tour.rating : 0,
+              rating: provableRating(tour.rating, tour.reviewCount ?? tour.reviews)?.rating,
               bookings: typeof tour.bookings === 'number' ? tour.bookings : 0,
             }));
 
@@ -256,7 +258,7 @@ export default function DayTripsSection({ initialTours }: DayTripsSectionProps =
               title: tour.title || 'Untitled Tour',
               originalPrice: typeof tour.originalPrice === 'number' ? tour.originalPrice : null,
               discountPrice: typeof tour.discountPrice === 'number' ? tour.discountPrice : (typeof tour.originalPrice === 'number' ? tour.originalPrice : 0),
-              rating: typeof tour.rating === 'number' ? tour.rating : 0,
+              rating: provableRating(tour.rating, tour.reviewCount ?? tour.reviews)?.rating,
               bookings: typeof tour.bookings === 'number' ? tour.bookings : 0,
             }));
 
@@ -329,7 +331,7 @@ export default function DayTripsSection({ initialTours }: DayTripsSectionProps =
               title: tour.title || 'Untitled Tour',
               originalPrice: typeof tour.originalPrice === 'number' ? tour.originalPrice : null,
               discountPrice: typeof tour.discountPrice === 'number' ? tour.discountPrice : (typeof tour.originalPrice === 'number' ? tour.originalPrice : 0),
-              rating: typeof tour.rating === 'number' ? tour.rating : 0,
+              rating: provableRating(tour.rating, tour.reviewCount ?? tour.reviews)?.rating,
               bookings: typeof tour.bookings === 'number' ? tour.bookings : 0,
             }));
           setTours(dayTrips);
@@ -396,7 +398,7 @@ export default function DayTripsSection({ initialTours }: DayTripsSectionProps =
               </p>
               <details className="mt-4">
                 <summary className="cursor-pointer text-xs sm:text-sm text-slate-500 hover:text-slate-700">
-                  Show error details
+                  {g('errorDetails')}
                 </summary>
                 <pre className="mt-2 text-xs text-start p-3 bg-slate-100 rounded max-w-full overflow-auto break-words whitespace-pre-wrap">
                   {fetchError}
@@ -440,14 +442,14 @@ export default function DayTripsSection({ initialTours }: DayTripsSectionProps =
               <button
                 onClick={() => scroll('left')}
                 className="bg-white p-3 rounded-full shadow-md hover:bg-slate-100 transition-colors border border-slate-200 text-slate-600 hover:shadow-lg"
-                aria-label="Scroll left"
+                aria-label={t('ui.scrollLeft')}
               >
                 <PrevArrowIcon size={20} />
               </button>
               <button
                 onClick={() => scroll('right')}
                 className="bg-white p-3 rounded-full shadow-md hover:bg-slate-100 transition-colors border border-slate-200 text-slate-600 hover:shadow-lg"
-                aria-label="Scroll right"
+                aria-label={t('ui.scrollRight')}
               >
                 <NextArrowIcon size={20} />
               </button>

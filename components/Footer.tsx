@@ -49,6 +49,7 @@ const cardPaymentMethods = [
 // --- FOOTER COMPONENT ---
 // =================================================================
 export default function Footer() {
+  const g = useTranslations('guest');
   const ui = useTranslations('ui');
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [email, setEmail] = useState('');
@@ -402,7 +403,7 @@ export default function Footer() {
                     <div className="mx-auto w-fit rounded-[1.25rem] border border-slate-200 bg-white p-2 shadow-sm">
                       <div className="rounded-[0.9rem] bg-white p-2.5">
                         {qrDataUrl ? (
-                          <Image src={qrDataUrl} alt="Scan to download app" width={120} height={120} className="rounded-xl" />
+                          <Image src={qrDataUrl} alt={g('scanForApp')} width={120} height={120} className="rounded-xl" />
                         ) : (
                           <div className="h-[120px] w-[120px] animate-pulse rounded-xl bg-slate-100" />
                         )}

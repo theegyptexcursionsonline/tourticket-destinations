@@ -1,5 +1,6 @@
 'use client';
 
+import { provableRating } from '@/lib/tours/ratingDisplay';
 import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -58,6 +59,8 @@ const TourCard: React.FC<TourCardProps> = ({
   offerBadge,
   hasOffer = false
 }) => {
+  const g = useTranslations('guest');
+  const score = provableRating(tour.rating, (tour as any).reviewCount ?? (tour as any).reviews);
   const { formatPrice } = useSettings();
   const t = useTranslations();
   const highlights = withoutFeePromises(tour.highlights);
@@ -244,7 +247,7 @@ const TourCard: React.FC<TourCardProps> = ({
                     : 'bg-white/90 text-slate-600 hover:bg-[var(--primary-hover)] hover:text-white'
                 }`}
                 style={tourIsWishlisted ? { backgroundColor: 'var(--primary-color)' } : undefined}
-                aria-label={tourIsWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                aria-label={tourIsWishlisted ? g('removeFromWishlist') : t('ui.addToWishlist')}
               >
                 <Heart size={16} fill={tourIsWishlisted ? 'currentColor' : 'none'} />
               </button>
@@ -256,7 +259,7 @@ const TourCard: React.FC<TourCardProps> = ({
                   className="p-2 bg-white/90 backdrop-blur-sm rounded-full text-slate-600 hover:bg-green-600 hover:text-white transition-all duration-200 opacity-0 group-hover:opacity-100"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  aria-label="Quick add to cart"
+                  aria-label={g('addToCart')}
                 >
                   {isAdding ? (
                     <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -269,10 +272,12 @@ const TourCard: React.FC<TourCardProps> = ({
 
             {/* Bottom Right Rating & Price */}
             <div className="absolute bottom-4 end-4 flex flex-col items-end gap-2">
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 px-3 py-1 text-sm rounded-full flex items-center gap-1 shadow-lg">
-                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                {tour.rating?.toFixed(1) || '4.5'}
-              </div>
+              {score && (
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 px-3 py-1 text-sm rounded-full flex items-center gap-1 shadow-lg">
+                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                  {score.rating.toFixed(1)}
+                </div>
+              )}
 
               <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-xl shadow-lg text-end">
                 <div className="text-lg font-bold text-slate-900">

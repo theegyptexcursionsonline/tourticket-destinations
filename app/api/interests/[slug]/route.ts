@@ -186,7 +186,8 @@ export async function GET(
     tours = (tours as any[]).map(tour => ({
       ...atSellingPrice(tour),
       reviewCount: reviewStatsMap[tour._id.toString()]?.count || 0,
-      rating: reviewStatsMap[tour._id.toString()]?.avgRating || tour.rating || 4.5
+      // Guests' own scores only; the number in the trip's record is nobody's review.
+      rating: reviewStatsMap[tour._id.toString()]?.avgRating,
     }));
 
     // Get related categories (fetch in parallel if possible, but skip during build)
@@ -238,9 +239,9 @@ export async function GET(
       stats: {
         totalTours: totalTours,
         totalReviews: transformedReviews.length,
-        averageRating: tours.length > 0 
-          ? (tours.reduce((acc, tour) => acc + (tour.rating || 0), 0) / tours.length).toFixed(1)
-          : '4.8'
+        averageRating: ((rated) => (rated.length > 0
+          ? (rated.reduce((acc: number, tour: any) => acc + tour.rating, 0) / rated.length).toFixed(1)
+          : null))((tours as any[]).filter((tour) => tour.rating))
       }
     };
 

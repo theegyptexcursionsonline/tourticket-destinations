@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { effectiveOptionPrice, effectiveTourPrice, isRealPrice, percentageOff } from '@/lib/pricing/effectivePrice';
+import { provableRating } from '@/lib/tours/ratingDisplay';
 import { bookableTripPrice } from '@/lib/pricing/displayPrice';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from '@/i18n/navigation';
@@ -58,6 +59,7 @@ interface Tour {
   } | string;
   duration?: string;
   rating?: number;
+  reviewCount?: number;
   bookings?: number;
   reviews?: number | any[];
   description?: string;
@@ -597,6 +599,7 @@ const TourOptionCard: React.FC<{
   expanded?: boolean;
   onToggleExpanded?: () => void;
 }> = ({ option, onSelect, selectedTimeSlot, adults, children, infants, tour, collapsible = false, expanded = true, onToggleExpanded }) => {
+  const g = useTranslations('guest');
   const t = useTranslations();
   const locale = useLocale();
   const { formatPrice } = useSettings();
@@ -665,9 +668,8 @@ const TourOptionCard: React.FC<{
   const savings = originalSubtotal - subtotal;
 
   // Use real tour data instead of hardcoded values
-  const rating = tour.rating || 4.5;
-  const reviewsCount = Array.isArray(tour.reviews) ? tour.reviews.length : tour.reviews;
-  const totalBookings = tour.bookings || reviewsCount || 0;
+  const score = provableRating(tour.rating, tour.reviewCount ?? tour.reviews);
+  const totalBookings = tour.bookings || 0;
   const maxParticipants = tour.maxGroupSize || 15;
 
   return (
@@ -708,7 +710,7 @@ const TourOptionCard: React.FC<{
       {!option.isStopSale && !option.priceUnavailable && option.timeSlots.length === 0 && (
         <div role="status" className="mb-2 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-2 rounded-xl text-sm">
           <AlertCircle size={14} className="shrink-0 mt-0.5" />
-          <p>No departures are available for this date. Please choose another date.</p>
+          <p>{g('noTimes')}</p>
         </div>
       )}
       {/* Header with Badges — the whole summary is the expand/collapse control */}
@@ -753,10 +755,12 @@ const TourOptionCard: React.FC<{
 
           {/* Rating and Bookings Row */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded-full">
-              <Star size={11} className="text-yellow-500 fill-yellow-500" />
-              <span className="text-xs font-semibold text-gray-800">{rating}</span>
-            </div>
+            {score && (
+              <div className="flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded-full">
+                <Star size={11} className="text-yellow-500 fill-yellow-500" />
+                <span className="text-xs font-semibold text-gray-800">{score.rating}</span>
+              </div>
+            )}
             {totalBookings > 0 && (
               <div className="flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded-full">
                 <Users size={11} className="text-blue-500" />
@@ -866,7 +870,7 @@ const TourOptionCard: React.FC<{
       )}
 
       {/* Highlights */}
-      {option.highlights && (
+      {option.highlights && option.highlights.length > 0 && (
         <div className="mb-2">
           <h4 className="font-semibold text-gray-800 text-xs mb-1">{t('tour.includes')}</h4>
           <div className="grid grid-cols-1 gap-1">
@@ -1116,6 +1120,7 @@ const AddOnCard: React.FC<{
   onQuantityChange: (id: string, quantity: number) => void;
   guestCount: number;
 }> = ({ addOn, quantity, onQuantityChange, guestCount }) => {
+  const g = useTranslations('guest');
   const ui = useTranslations('ui');
   const t = useTranslations();
   const { formatPrice } = useSettings();
@@ -1172,7 +1177,7 @@ const AddOnCard: React.FC<{
         <div className="absolute -top-2 end-4">
           <span className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
             <Star size={10} fill="white" />
-            Popular
+            {g('popular')}
           </span>
         </div>
       )}
@@ -1272,6 +1277,7 @@ const BookingSummaryCard: React.FC<{
   availability: AvailabilityData | null;
   onEditClick: (section: 'date' | 'guests' | 'language') => void;
 }> = ({ bookingData, tour, availability, onEditClick }) => {
+  const g = useTranslations('guest');
   const t = useTranslations();
   const locale = useLocale();
   const { formatPrice: _formatPrice } = useSettings();
@@ -1293,8 +1299,8 @@ const BookingSummaryCard: React.FC<{
     title: tour.title,
     image: tour.image,
     duration: tour.duration,
-    rating: tour.rating || 4.5,
-    bookings: tour.bookings || (Array.isArray(tour.reviews) ? tour.reviews.length : tour.reviews) || 0,
+    score: provableRating(tour.rating, tour.reviewCount ?? tour.reviews),
+    bookings: tour.bookings || 0,
     destination: typeof tour.destination === 'string' 
       ? tour.destination 
       : tour.destination?.name || '',
@@ -1460,7 +1466,7 @@ const BookingSummaryCard: React.FC<{
                 {tourDisplayData.title}
               </div>
               <div className="text-xs sm:text-sm text-slate-600 mt-1">
-                {tourDisplayData.duration} • {tourDisplayData.rating} ⭐ ({tourDisplayData.bookings.toLocaleString()} reviews)
+                {[tourDisplayData.duration && formatDuration(tourDisplayData.duration, locale), tourDisplayData.score && `${g('ratingAndReviews', { rating: tourDisplayData.score.rating, count: tourDisplayData.score.reviewCount })} ⭐`].filter(Boolean).join(' • ')}
               </div>
               {tourDisplayData.destination && (
                 <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
@@ -1488,6 +1494,7 @@ interface BookingSidebarProps {
 }
 
 const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, initialStopSaleDates }) => {
+  const g = useTranslations('guest');
   const ui = useTranslations('ui');
   const t = useTranslations();
   const locale = useLocale();
@@ -1694,8 +1701,8 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
       title: tour.title,
       image: tour.image,
       duration: tour.duration,
-      rating: tour.rating || 4.5,
-      bookings: tour.bookings || (Array.isArray(tour.reviews) ? tour.reviews.length : tour.reviews) || 0,
+      score: provableRating(tour.rating, tour.reviewCount ?? tour.reviews),
+      bookings: tour.bookings || 0,
       destination: typeof tour.destination === 'string' 
         ? tour.destination 
         : tour.destination?.name || '',
@@ -1812,7 +1819,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
             id: optionId,
             pricingKey: option.pricingKey,
             type: option.type,
-            title: option.label || option.title || 'Tour Option',
+            title: option.label || option.title || tourDisplayData?.title || '',
             price: optionPrice,
             guestPrices: option.guestPrices,
             originalPrice: pricing.discountApplied
@@ -1820,17 +1827,17 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
               : (option.originalPrice || optionPrice),
             duration: option.duration || tourDisplayData?.duration || '',
             languages: option.languages || tourDisplayData?.languages || ['English'],
-            description: option.description || 'Experience our tour',
+            description: option.description || '',
             timeSlots: bindTimeSlotsToOption(
               optionId,
               optionSlots,
             ),
-            highlights: (option.highlights && withoutFeePromises(option.highlights)) || tourDisplayData?.highlights?.slice(0, 3) || ['Expert guide included', 'Small group experience', 'Photo opportunities'],
-            included: (option.included && withoutFeePromises(option.included)) || tourDisplayData?.includes?.slice(0, 3) || ['Professional guide', 'Entry tickets', 'Group photos'],
-            groupSize: option.groupSize || `Max ${tourDisplayData?.maxGroupSize || 15} people`,
+            highlights: (option.highlights && withoutFeePromises(option.highlights)) || tourDisplayData?.highlights?.slice(0, 3) || [],
+            included: (option.included && withoutFeePromises(option.included)) || tourDisplayData?.includes?.slice(0, 3) || [],
+            groupSize: option.groupSize || g('maxGuests', { count: tourDisplayData?.maxGroupSize || 15 }),
             // Only a difficulty the operator chose; none is not "Easy".
             difficulty: option.difficulty || undefined,
-            badge: option.badge || (index === 0 ? 'Most Popular' : undefined),
+            badge: option.badge || undefined,
             discount: pricing.discountApplied
               ? percentageOff(pricing.originalPrice, pricing.price)
               : option.discount,
@@ -1850,7 +1857,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
           {
             id: 'standard-default',
             pricingKey: 'standard',
-            title: 'Standard Tour Experience',
+            title: g('standardOption'),
             price: standardPrice,
             guestPrices: resolveCatalogueGuestPrices(tourDisplayData, {
               selectedBookingOption: null,
@@ -1859,18 +1866,16 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
             originalPrice: tourBasePricing.discountApplied ? tourBasePricing.originalPrice : standardPrice,
             duration: tourDisplayData?.duration || '',
             languages: tourDisplayData?.languages || ['English'],
-            description: 'Perfect introduction to the destination with expert guide',
+            description: '',
             timeSlots: standardPriced
               ? bindTimeSlotsToOption(
                   'standard-default',
                   generateTimeSlotsFromAvailability(standardPrice, 0).filter((slot) => isRealPrice(slot.price)),
                 )
               : [],
-            highlights: tourDisplayData?.highlights?.slice(0, 3) || ['Expert guide included', 'Small group experience', 'Photo opportunities'],
-            included: tourDisplayData?.includes?.slice(0, 3) || ['Professional guide', 'Entry tickets', 'Group photos'],
-            groupSize: `Max ${tourDisplayData?.maxGroupSize || 15} people`,
-            difficulty: 'Easy',
-            badge: 'Most Popular',
+            highlights: tourDisplayData?.highlights?.slice(0, 3) || [],
+            included: tourDisplayData?.includes?.slice(0, 3) || [],
+            groupSize: g('maxGuests', { count: tourDisplayData?.maxGroupSize || 15 }),
             discount: tourBasePricing.discountApplied
               ? percentageOff(tourBasePricing.originalPrice, tourBasePricing.price)
               : undefined,
@@ -1917,7 +1922,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
           return {
             id: addon.id || addon._id || `addon-${index}`,
             title: addon.name || addon.title || 'Tour Enhancement',
-            description: addon.description || 'Enhance your tour experience',
+            description: addon.description || '',
             price,
             originalPrice: addon.originalPrice ?? (price > 0 ? Math.round(price * 1.3) : undefined),
             required: addon.required ?? false,
@@ -1961,7 +1966,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
     } finally {
       setIsLoading(false);
     }
-  }, [generateTimeSlotsFromAvailability, tour, tourBasePricing, tourDisplayData]);
+  }, [generateTimeSlotsFromAvailability, tour, tourBasePricing, tourDisplayData, g]);
 
   // Enhanced price calculations with savings
   const { subtotal, addOnsTotal, total, totalSavings } = useMemo(() => {
@@ -2651,13 +2656,15 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
           >
             {/* Tour info chips */}
             <div className="flex items-center gap-2 mb-4 flex-wrap">
-              <div className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
-                <Star size={14} className="text-blue-500 fill-current" />
-                {tourDisplayData ? `${tourDisplayData.rating} (${tourDisplayData.bookings.toLocaleString()} reviews)` : 'No ratings yet'}
-              </div>
+              {tourDisplayData?.score && (
+                <div className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                  <Star size={14} className="text-blue-500 fill-current" />
+                  {g('ratingAndReviews', { rating: tourDisplayData.score.rating, count: tourDisplayData.score.reviewCount })}
+                </div>
+              )}
               <div className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
                 <Users size={14} className="text-red-500" />
-                Max {tourDisplayData?.maxGroupSize || 15}
+                {g('maxGuests', { count: tourDisplayData?.maxGroupSize || 15 })}
               </div>
             </div>
 
@@ -2672,7 +2679,7 @@ const BookingSidebar: React.FC<BookingSidebarProps> = ({ isOpen, onClose, tour, 
                 )}
                 {headlinePricing.discountApplied && percentageOff(headlinePricing.originalPrice, headlinePricing.price) > 0 && (
                   <span className="mb-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
-                    {percentageOff(headlinePricing.originalPrice, headlinePricing.price)}% OFF
+                    {t('ui.percentOff', { percent: percentageOff(headlinePricing.originalPrice, headlinePricing.price) })}
                   </span>
                 )}
                 <span className="text-2xl sm:text-3xl font-bold text-red-600 block">

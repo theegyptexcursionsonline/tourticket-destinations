@@ -1,8 +1,8 @@
 // components/FeaturedToursServer.tsx
 'use client';
 
-import { formatDuration } from '@/lib/i18n/displayValues';
 import React, { useState } from 'react';
+import { formatDuration } from '@/lib/i18n/displayValues';
 import { ArrowLeft, ArrowRight, Star, ShoppingCart, Clock, Users, ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import { Tour } from '@/types';
@@ -11,6 +11,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import BookingSidebar from '@/components/BookingSidebar';
 import { Link } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { provableRating } from '@/lib/tours/ratingDisplay';
 import { isRTL } from '@/i18n/config';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { firstRealPrice } from '@/lib/pricing/effectivePrice';
@@ -33,6 +34,7 @@ const SafeImage = ({
   height: number;
   className?: string;
 }) => {
+  const g = useTranslations('guest');
   const [imageError, setImageError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -42,10 +44,10 @@ const SafeImage = ({
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 ${className}`}
         style={{ width, height }}
         role="img"
-        aria-label="No image available"
+        aria-label={g('noPicture')}
       >
         <ImageIcon size={48} className="text-gray-400 mb-3" />
-        <span className="text-gray-500 text-sm font-medium">Image unavailable</span>
+        <span className="text-gray-500 text-sm font-medium">{g('noPicture')}</span>
       </div>
     );
   }
@@ -95,12 +97,14 @@ const getTagColor = (tag: string) => {
 
 // Tour Card Component - NO SHADOWS
 const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (tour: Tour) => void }) => {
+  const g = useTranslations('guest');
   const { formatPrice } = useSettings();
   const { getSiteName } = useTenant();
   const t = useTranslations();
   const tPages = useTranslations('sitePages');
   const locale = useLocale();
   const rtl = isRTL(locale);
+  const rating = provableRating(tour.rating, tour.reviewCount ?? tour.reviews);
   const ViewArrow = rtl ? ArrowLeft : ArrowRight;
 
   return (
@@ -108,12 +112,12 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
       href={`/${tour.slug || '#'}`}
       className="block w-[260px] sm:w-[280px] md:w-[320px] lg:w-[340px] bg-white rounded-2xl overflow-hidden border border-gray-200 transform transition-all duration-300 hover:-translate-y-1 group focus:outline-none"
       style={{ boxShadow: 'none' }}
-      aria-label={`Open tour ${tour.title || 'tour'}`}
+      aria-label={g('openTrip', { name: tour.title || '' })}
     >
       <div className="relative">
         <SafeImage
           src={tour.image}
-          alt={tour.title || 'Tour image'}
+          alt={tour.title || ''}
           width={400}
           height={240}
           className="w-full h-40 sm:h-48 md:h-56 object-cover transition-transform duration-500 group-hover:scale-105"
@@ -143,15 +147,15 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
           </div>
         )}
 
-        {/* Rating Badge */}
-        <div className="absolute top-4 end-4 z-20">
-          <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-full flex items-center gap-2 border border-white/20" style={{ boxShadow: 'none' }}>
-            <Star size={16} className="fill-[var(--primary-color)] text-[var(--primary-color)]" />
-            <span className="text-sm font-bold text-gray-800">
-              {tour.rating ? tour.rating.toFixed(1) : '0.0'}
-            </span>
+        {/* No score from real reviews, no badge: "0.0" looked like a bad mark. */}
+        {rating && (
+          <div className="absolute top-4 end-4 z-20">
+            <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-full flex items-center gap-2 border border-white/20" style={{ boxShadow: 'none' }}>
+              <Star size={16} className="fill-[var(--primary-color)] text-[var(--primary-color)]" />
+              <span className="text-sm font-bold text-gray-800">{rating.rating.toFixed(1)}</span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Price Badge */}
         <div className="absolute start-4 bottom-4 z-20">
@@ -174,8 +178,8 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
           }}
           className="absolute bottom-4 end-4 z-30 bg-white text-red-600 p-3 rounded-full border-2 border-red-100 transition-all duration-300 transform hover:scale-110 hover:bg-red-600 hover:text-white hover:border-red-600 focus:outline-none"
           style={{ boxShadow: 'none' }}
-          aria-label={`Add ${tour.title || 'tour'} to cart`}
-          title="Add to cart"
+          aria-label={g('addTrip', { name: tour.title || '' })}
+          title={g('addToCart')}
         >
           <ShoppingCart size={18} className="transition-transform duration-300 group-hover:scale-110" />
         </button>
@@ -185,11 +189,11 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
       <div className="p-4 sm:p-5 md:p-6 bg-white">
         <div className="mb-3">
           <h3 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-red-600 transition-colors duration-300">
-            {tour.title || 'Untitled Tour'}
+            {tour.title}
           </h3>
 
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed line-clamp-2">
-            {tour.description || 'A beautifully curated experience — enjoy local highlights, guided commentary, and flexible booking.'}
+            {tour.description}
           </p>
         </div>
 
@@ -198,10 +202,12 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
             <Clock size={14} className="text-gray-400" />
             <span className="font-medium">{tour.duration ? formatDuration(tour.duration, locale) : tPages('durationUnknown')}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Users size={14} className="text-gray-400" />
-            <span className="font-medium">{formatBookings(tour.bookings)} booked</span>
-          </div>
+          {Number(tour.bookings) > 0 && (
+            <div className="flex items-center gap-1.5">
+              <Users size={14} className="text-gray-400" />
+              <span className="font-medium">{g('timesBooked', { number: formatBookings(tour.bookings) })}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-gray-100">
@@ -230,6 +236,7 @@ const TourCard = ({ tour, onAddToCartClick }: { tour: Tour; onAddToCartClick: (t
 };
 
 export default function FeaturedToursServer({ tours }: FeaturedToursServerProps) {
+  const g = useTranslations('guest');
   const [isBookingSidebarOpen, setBookingSidebarOpen] = useState(false);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
   const { getSiteName } = useTenant();
@@ -280,7 +287,7 @@ export default function FeaturedToursServer({ tours }: FeaturedToursServerProps)
                 {t('homepage.featuredTours')}
               </h2>
               <p className="mt-2 sm:mt-3 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed">
-                Discover top-rated experiences from {getSiteName()} — handpicked by local experts for unforgettable memories.
+                {g('featuredText', { brand: getSiteName() })}
               </p>
             </div>
 
@@ -289,7 +296,6 @@ export default function FeaturedToursServer({ tours }: FeaturedToursServerProps)
                 href="/tours"
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--primary-color)] px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 sm:px-6 sm:py-3 sm:text-base md:w-auto md:px-8 md:py-4"
                 style={{ boxShadow: 'none' }}
-                aria-label="See all tours"
               >
                 <span>{t('homepage.viewAllTours')}</span>
                 <SeeAllArrow size={18} className={`transition-transform duration-300 flex-shrink-0 ${rtl ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />

@@ -287,7 +287,7 @@ export default function ToursClientPage({ tours }: ToursClientPageProps) {
                 <option value="newest">{ui('sortNewest')}</option>
                 <option value="price-low">{ui('sortPriceLow')}</option>
                 <option value="price-high">{ui('sortPriceHigh')}</option>
-                <option value="rating">{ui('sortRating')}</option>
+                {tours.some((tour) => tour.rating) && <option value="rating">{ui('sortRating')}</option>}
               </select>
             </div>
           </div>

@@ -1,7 +1,12 @@
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import type { LinkedPageCard } from '@/lib/attractionPages/pageContent';
 import { Link } from '@/i18n/navigation';
+
+// What the record says when nobody typed anything of their own.
+const DEFAULT_TITLE = 'Explore more';
+const DEFAULT_SUBTITLE = 'Hand-picked guides and collections related to this page';
 
 interface Props {
   pages: LinkedPageCard[];
@@ -11,17 +16,19 @@ interface Props {
 
 export default function LinkedPageCardsSection({
   pages,
-  title = 'Explore more',
-  subtitle = 'Hand-picked guides and collections related to this page',
+  title = DEFAULT_TITLE,
+  subtitle = DEFAULT_SUBTITLE,
 }: Props) {
+  const g = useTranslations('guest');
   // Nothing curated means no section at all — an empty "Explore more" heading
   // reads as broken rather than as a page with no extras.
   if (pages.length === 0) return null;
 
   // An editor who clears the subtitle means it, so only the missing case gets
   // the default; a deliberate blank stays blank.
-  const heading = title?.trim() || 'Explore more';
-  const strapline = subtitle?.trim();
+  const typed = title?.trim() || DEFAULT_TITLE;
+  const heading = typed === DEFAULT_TITLE ? g('exploreMore') : typed;
+  const strapline = subtitle?.trim() === DEFAULT_SUBTITLE ? g('exploreMoreText') : subtitle?.trim();
 
   return (
     <section className="bg-slate-50 py-12" data-testid="linked-page-listings">

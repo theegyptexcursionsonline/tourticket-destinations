@@ -1,7 +1,12 @@
 'use client';
 
-import { getAuthorRouteSlug } from '@/lib/blogAuthors';
 import React, { useEffect, useState } from 'react';
+import { formatDuration } from '@/lib/i18n/displayValues';
+import { useLocale, useTranslations } from 'next-intl';
+import { useSettings } from '@/hooks/useSettings';
+import { firstRealPrice } from '@/lib/pricing/effectivePrice';
+import ListingPrice from '@/components/pricing/ListingPrice';
+import { getAuthorRouteSlug } from '@/lib/blogAuthors';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import {
@@ -17,7 +22,6 @@ import {
   Copy,
   ChevronLeft,
   ArrowRight,
-  Phone,
   MapPin,
   Star,
 } from 'lucide-react';
@@ -53,6 +57,7 @@ function ReadTimeText(blog: IBlog) {
 
 /* ---------- Share & Like (kept lightweight) ---------- */
 function ShareAndLike({ blog }: { blog: IBlog }) {
+  const g = useTranslations('guest');
   const [open, setOpen] = useState(false);
   const [likes, setLikes] = useState(blog?.likes ?? 0);
   const [liked, setLiked] = useState(false);
@@ -106,7 +111,7 @@ function ShareAndLike({ blog }: { blog: IBlog }) {
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-slate-100 hover:bg-indigo-50 transition"
         >
           <Share2 className="h-4 w-4" />
-          <span>Share</span>
+          <span>{g('share')}</span>
         </button>
 
         {open && (
@@ -118,7 +123,7 @@ function ShareAndLike({ blog }: { blog: IBlog }) {
               <Twitter className="h-4 w-4 text-sky-500" /> Twitter
             </button>
             <button onClick={() => handleShare('copy')} className="w-full text-start px-2 py-2 rounded hover:bg-slate-50 flex items-center gap-2">
-              <Copy className="h-4 w-4" /> Copy link
+              <Copy className="h-4 w-4" /> {g('copyLink')}
             </button>
           </div>
         )}
@@ -129,6 +134,9 @@ function ShareAndLike({ blog }: { blog: IBlog }) {
 
 /* ---------- Small Tour Card used in sidebar CTA ---------- */
 function MiniTourCard({ tour }: { tour: ITour }) {
+  const g = useTranslations('guest');
+  const locale = useLocale();
+  const { formatPrice } = useSettings();
   return (
     <Link href={tour?.slug ? `/${tour.slug}` : '#'} className="flex gap-3 items-center p-3 rounded-lg border hover:shadow-md transition bg-white">
       <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0">
@@ -140,10 +148,10 @@ function MiniTourCard({ tour }: { tour: ITour }) {
       </div>
       <div className="flex-1">
         <div className="text-sm font-semibold text-slate-900 line-clamp-2">{tour?.title}</div>
-        <div className="text-xs text-slate-500 mt-1">{tour?.duration || 'Half day'}</div>
+        {tour?.duration && <div className="text-xs text-slate-500 mt-1">{formatDuration(tour.duration, locale)}</div>}
         <div className="mt-2 flex items-center justify-between">
-          <div className="text-sm font-medium text-indigo-600">{tour?.discountPrice ? `$${tour.discountPrice}` : tour?.price ? `$${tour.price}` : 'From $49'}</div>
-          <div className="text-xs text-slate-500">per person</div>
+          <div className="text-sm font-medium text-indigo-600"><ListingPrice value={firstRealPrice(tour?.discountPrice, tour?.price)} formatPrice={formatPrice} /></div>
+          <div className="text-xs text-slate-500">{g('perPerson')}</div>
         </div>
       </div>
     </Link>
@@ -152,6 +160,7 @@ function MiniTourCard({ tour }: { tour: ITour }) {
 
 /* ---------- Author Card ---------- */
 function AuthorCard({ author }: { author: any }) {
+  const g = useTranslations('guest');
   if (!author) return null;
 
   const avatar = author.avatar || `/api/avatars/${encodeURIComponent(author.name || 'author')}`;
@@ -185,14 +194,14 @@ function AuthorCard({ author }: { author: any }) {
           )}
           {author.website && (
             <a href={author.website} target="_blank" rel="noreferrer" className="ms-auto text-sm text-indigo-600 font-medium hover:underline inline-flex items-center gap-2">
-              Visit site <ArrowRight className="h-3 w-3" />
+              {g('visitSite')} <ArrowRight className="h-3 w-3" />
             </a>
           )}
         </div>
 
         <div className="mt-4 flex gap-3">
-          <Link href={`/author/${getAuthorRouteSlug(author)}`} className="px-3 py-2 border rounded-lg text-sm text-slate-700 hover:bg-slate-50">More articles</Link>
-          {author.email && <a href={`mailto:${author.email}`} className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Contact author</a>}
+          <Link href={`/author/${getAuthorRouteSlug(author)}`} className="px-3 py-2 border rounded-lg text-sm text-slate-700 hover:bg-slate-50">{g('moreArticles')}</Link>
+          {author.email && <a href={`mailto:${author.email}`} className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">{g('contactAuthor')}</a>}
         </div>
       </div>
     </div>
@@ -213,6 +222,8 @@ function CommentsSection({ slug }: { slug: string }) {
 
 /* ---------- Structured Sidebar component (travel-focused) ---------- */
 function Sidebar({ blog }: { blog: IBlog }) {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   // prepare lists from blog.relatedTours / relatedDestinations
   const relatedTours: ITour[] = blog.relatedTours || [];
   const relatedDestinations: IDestination[] = blog.relatedDestinations || [];
@@ -223,27 +234,27 @@ function Sidebar({ blog }: { blog: IBlog }) {
       <div className="space-y-6 sticky top-6">
         {/* Book a tour CTA */}
         <div className="bg-white rounded-2xl shadow p-6">
-          <h4 className="text-lg font-bold mb-3">Book a Tour</h4>
-          <p className="text-sm text-slate-600 mb-4">Want to experience this? Book one of our recommended tours below, or contact our travel team to build a custom itinerary.</p>
+          <h4 className="text-lg font-bold mb-3">{g('bookTrip')}</h4>
+          <p className="text-sm text-slate-600 mb-4">{g('bookTripText')}</p>
 
           {relatedTours.length > 0 ? (
             <div className="space-y-3 mb-4">
-              {relatedTours.slice(0, 2).map((t) => <MiniTourCard key={t._id || t.slug} tour={t} />)}
+              {relatedTours.slice(0, 2).map((trip) => <MiniTourCard key={trip._id || trip.slug} tour={trip} />)}
             </div>
           ) : (
-            <div className="text-sm text-slate-500 mb-4">No direct tours linked — browse all tours <Link href="/tours" className="text-indigo-600 font-medium">here</Link>.</div>
+            <div className="text-sm text-slate-500 mb-4">{g('noLinkedTrips')}</div>
           )}
 
           <Link href="/tours" className="block text-center w-full px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition">
-            Browse All Tours
+            {g('seeAllTrips')}
           </Link>
 
-          <div className="mt-3 text-xs text-slate-500">Need urgent help? <a className="text-indigo-600" href="tel:+201142255624"><Phone className="inline h-3 w-3 me-1" /> +20 11 42255624</a></div>
+          <div className="mt-3 text-xs text-slate-500">{g('needHelp')} <Link href="/contact" className="text-indigo-600 underline">{t('ui.contactUs')}</Link></div>
         </div>
 
         {/* Popular Destinations */}
         <div className="bg-white rounded-2xl shadow p-6">
-          <h4 className="font-semibold mb-3">Popular Destinations</h4>
+          <h4 className="font-semibold mb-3">{g('popularPlaces')}</h4>
           <div className="grid grid-cols-2 gap-3">
             {popularDestinations.length ? popularDestinations.map((d: any) => (
               <Link key={d._id || d.slug} href={contentPath('destination', d.slug, d.urlType, null, d.parentPage?.slug)} className="flex flex-col items-center gap-2 p-2 rounded hover:bg-slate-50 transition">
@@ -253,18 +264,18 @@ function Sidebar({ blog }: { blog: IBlog }) {
                 <div className="text-sm text-center font-medium text-slate-800">{d.name}</div>
               </Link>
             )) : (
-              <div className="text-sm text-slate-500">No destinations available</div>
+              <div className="text-sm text-slate-500">{g('noPlaces')}</div>
             )}
           </div>
         </div>
 
         {/* Travel Essentials */}
         <div className="bg-white rounded-2xl shadow p-6">
-          <h4 className="font-semibold mb-3">Travel Essentials</h4>
+          <h4 className="font-semibold mb-3">{g('beforeYouGo')}</h4>
           <ul className="text-sm text-slate-600 space-y-2">
-            <li className="flex items-start gap-2"><MapPin className="h-4 w-4 text-indigo-500 mt-1" /> Passport & visa check</li>
-            <li className="flex items-start gap-2"><Star className="h-4 w-4 text-indigo-500 mt-1" /> Comfortable walking shoes</li>
-            <li className="flex items-start gap-2"><Clock className="h-4 w-4 text-indigo-500 mt-1" /> Plan mornings & evenings</li>
+            <li className="flex items-start gap-2"><MapPin className="h-4 w-4 text-indigo-500 mt-1" /> {g('tipPassport')}</li>
+            <li className="flex items-start gap-2"><Star className="h-4 w-4 text-indigo-500 mt-1" /> {g('tipShoes')}</li>
+            <li className="flex items-start gap-2"><Clock className="h-4 w-4 text-indigo-500 mt-1" /> {g('tipHours')}</li>
           </ul>
         </div>
 
@@ -275,13 +286,14 @@ function Sidebar({ blog }: { blog: IBlog }) {
 
 /* ---------- Main component ---------- */
 export default function BlogPostClient({ blog, relatedPosts }: Props) {
+  const g = useTranslations('guest');
   return (
     <div className="bg-slate-50 min-h-screen">
       {/* Back / breadcrumb */}
       <div className="bg-white border-b border-slate-200">
         <div className="container mx-auto px-4 py-3">
           <Link href="/blog" className="inline-flex items-center gap-2 text-slate-600 hover:text-indigo-600">
-            <ChevronLeft className="h-4 w-4" /> Back to articles
+            <ChevronLeft className="h-4 w-4" /> {g('backToArticles')}
           </Link>
         </div>
       </div>
@@ -305,7 +317,7 @@ export default function BlogPostClient({ blog, relatedPosts }: Props) {
         <div className="absolute start-0 end-0 bottom-0 p-6 md:p-12 container mx-auto max-w-4xl text-white">
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="px-3 py-1 rounded-full bg-indigo-600/90 text-xs font-semibold">{blog.categoryDisplay || blog.category}</span>
-            {blog.featured && <span className="px-3 py-1 rounded-full bg-yellow-500/90 text-xs font-semibold">Featured</span>}
+            {blog.featured && <span className="px-3 py-1 rounded-full bg-yellow-500/90 text-xs font-semibold">{g('featured')}</span>}
           </div>
 
           <h1 className="text-2xl md:text-4xl font-extrabold leading-tight mb-4">{blog.title}</h1>
@@ -346,7 +358,7 @@ export default function BlogPostClient({ blog, relatedPosts }: Props) {
             {/* Tags */}
             {Array.isArray(blog.tags) && blog.tags.length > 0 && (
               <div className="bg-white rounded-2xl shadow p-6">
-                <h3 className="font-semibold mb-3 flex items-center gap-2"><Tag className="h-4 w-4 text-indigo-600" /> Tags</h3>
+                <h3 className="font-semibold mb-3 flex items-center gap-2"><Tag className="h-4 w-4 text-indigo-600" /> {g('tags')}</h3>
                 <div className="flex flex-wrap gap-2">
                   {blog.tags.map((t: string) => (
                     <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`} className="px-3 py-1 bg-slate-100 rounded-full text-sm hover:bg-indigo-50">
@@ -380,7 +392,7 @@ export default function BlogPostClient({ blog, relatedPosts }: Props) {
             {/* Related posts (inline) */}
             {relatedPosts && relatedPosts.length > 0 && (
               <div className="bg-white rounded-2xl shadow p-6">
-                <h3 className="font-semibold mb-4">Related Articles</h3>
+                <h3 className="font-semibold mb-4">{g('relatedArticles')}</h3>
                 <div className="grid md:grid-cols-3 gap-4">
                   {relatedPosts.map((p) => (
                     <Link key={p._id} href={`/blog/${p.slug}`} className="block p-3 rounded-lg border hover:shadow-md transition bg-white">

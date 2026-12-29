@@ -4,11 +4,13 @@ import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import type { TripKind } from '@/components/search/TripKinds';
 import { getPathname } from '@/i18n/navigation';
 
 interface HeaderSearchProps {
   isOpen: boolean;
   onClose: () => void;
+  kinds?: readonly TripKind[];
 }
 
 const loadPanel = () => import('@/components/search/HeaderSearchPanel');
@@ -39,7 +41,7 @@ const HeaderSearchPanel = dynamic<HeaderSearchProps>(
 );
 
 /** The header's search. Its code comes after the page is ready, or at once when it is opened. */
-export default function HeaderSearch({ isOpen, onClose }: HeaderSearchProps) {
+export default function HeaderSearch({ isOpen, onClose, kinds }: HeaderSearchProps) {
   const [opened, setOpened] = useState(false);
   if (isOpen && !opened) setOpened(true);
 
@@ -56,5 +58,5 @@ export default function HeaderSearch({ isOpen, onClose }: HeaderSearchProps) {
     };
   }, []);
 
-  return opened ? <HeaderSearchPanel isOpen={isOpen} onClose={onClose} /> : null;
+  return opened ? <HeaderSearchPanel isOpen={isOpen} onClose={onClose} kinds={kinds} /> : null;
 }

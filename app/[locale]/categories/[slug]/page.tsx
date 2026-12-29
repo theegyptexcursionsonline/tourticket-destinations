@@ -3,6 +3,7 @@ import { PUBLIC_CONTENT_FILTER, publicPlace } from '@/lib/content/publicContentF
 import { pageTitle, toursOf } from '@/lib/seo/pageTitle';
 import { notFound, permanentRedirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import TourModel from '@/lib/models/Tour';
 import CategoryModel from '@/lib/models/Category';
 import CategoryPageClient from './CategoryPageClient';
@@ -61,7 +62,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         : undefined)
       || `Explore ${localizedCategory.name} tours and activities`;
 
+    const onSale = await TourModel.exists(buildStrictTenantQuery({ category: { $in: [category._id] }, isPublished: true }, tenantId));
+
     return {
+      // Nothing to sell here today: readable for a guest who has the link, kept out of search engines.
+      ...(onSale ? {} : { robots: { index: false, follow: true } }),
       title: pageTitle(title, tenantConfig),
       description,
       keywords: Array.isArray(localizedCategory.keywords)
@@ -110,7 +115,7 @@ async function getPageData(slug: string, tenantId: string) {
     })
     .lean() as any;
   if (!category) {
-    return { category: null, categoryTours: [] };
+    return { category: null, categoryTours: [], otherTours: [] };
   }
 
   const categoryTours = await TourModel.find(
@@ -119,12 +124,22 @@ async function getPageData(slug: string, tenantId: string) {
     .populate({ ...publicPlace(), match: buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId) })
     .lean();
   
+  // A kind with nothing on sale today still has a working page: it offers what the site does sell.
+  const otherTours = categoryTours.length > 0 ? [] : await TourModel.find(
+    buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId)
+  )
+    .sort({ isFeatured: -1, _id: 1 })
+    .limit(8)
+    .populate({ ...publicPlace(), match: buildStrictTenantQuery({ ...PUBLIC_CONTENT_FILTER }, tenantId) })
+    .lean();
+
   const serializedCategory = JSON.parse(JSON.stringify(category));
   const serializedTours = JSON.parse(JSON.stringify(categoryTours));
 
   return { 
     category: serializedCategory, 
     categoryTours: serializedTours,
+    otherTours: JSON.parse(JSON.stringify(otherTours)),
   };
 }
 
@@ -191,7 +206,7 @@ async function getRelatedCategoryInterests(
 export async function renderCategoryPage(slug: string) {
   const tenantId = await getTenantFromRequest();
   const locale = await getLocale();
-  const { category, categoryTours } = await getPageData(slug, tenantId);
+  const { category, categoryTours, otherTours } = await getPageData(slug, tenantId);
 
   if (!category) {
     notFound();
@@ -209,13 +224,14 @@ export async function renderCategoryPage(slug: string) {
   );
 
   // Apply translations for the current locale
-  const localizedTours = localizeAndDedupeTours(categoryTours as any[], locale)
+  const asShown = (tours: any[]) => localizeAndDedupeTours(tours, locale)
     .map((tour: any) => ({
-      ...tour,
+      ...withProvenScore(tour),
       destination: tour.destination && typeof tour.destination === 'object'
         ? localizeDestinationRecord(tour.destination, locale)
         : tour.destination,
     }));
+  const localizedTours = asShown(categoryTours as any[]);
   const catFields = categoryTranslationFields.map(f => f.key);
   const localizedCategoryBase = localizeStructuredEntries(
     localizeEntityFields(category, locale, catFields),
@@ -259,6 +275,7 @@ export async function renderCategoryPage(slug: string) {
       <CategoryPageClient
         category={localizedCategory}
         categoryTours={localizedTours}
+        otherTours={asShown(otherTours as any[])}
         relatedInterests={relatedInterests}
         linkedPages={linkedPages}
       />

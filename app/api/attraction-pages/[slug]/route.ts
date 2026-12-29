@@ -67,7 +67,7 @@ export async function GET(
     const toursWithReviews = tours.map((tour) => ({
       ...tour,
       reviewCount: stats.get(String(tour._id))?.count || 0,
-      rating: stats.get(String(tour._id))?.avgRating || tour.rating || 4.5,
+      rating: stats.get(String(tour._id))?.avgRating,
     }));
     const localized = localizeEntityFields(
       JSON.parse(JSON.stringify(page)) as Record<string, unknown>,

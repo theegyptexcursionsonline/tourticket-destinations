@@ -50,7 +50,7 @@ export default function TourPriceDisplay({
           <span className={originalClassName}>{formatPrice(pricing.originalPrice)}</span>
           {discount > 0 && (
             <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
-              {discount}% OFF
+              {t('ui.percentOff', { percent: discount })}
             </span>
           )}
         </div>

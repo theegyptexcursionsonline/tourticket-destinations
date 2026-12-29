@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Star, Loader2, User, Edit2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 interface ReviewFormProps {
@@ -16,8 +16,10 @@ interface ReviewFormProps {
 }
 
 const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBookNow }) => {
+  const g = useTranslations('guest');
   const { user, isAuthenticated, token, isLoading } = useAuth();
   const t = useTranslations();
+  const locale = useLocale();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -234,7 +236,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
           </div>
           <h3 className="text-xl font-semibold text-gray-800 mb-2">{t('reviews.reviewSubmitted')}</h3>
           <p className="text-gray-600 mb-4">
-            You submitted a review on {new Date(hasExistingReview.createdAt).toLocaleDateString()}.
+            {g('reviewSentOn', { date: new Date(hasExistingReview.createdAt).toLocaleDateString(locale) })}
           </p>
           <div className="bg-white p-4 rounded-lg border border-blue-200 mb-4">
             <div className="flex items-center gap-1 justify-center mb-2">
@@ -256,7 +258,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
           <div className="flex items-center justify-center gap-2 text-blue-600">
             <Edit2 size={16} />
             <p className="text-sm font-medium">
-              To edit or delete your review, use the edit button next to your review above.
+              {g('reviewHowToEdit')}
             </p>
           </div>
         </div>
@@ -274,7 +276,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
           </div>
           <h3 className="text-xl font-semibold text-gray-800 mb-2">{t('reviews.writeReview')}</h3>
           <p className="text-gray-600">
-            Reviews are only available to customers who completed this tour. Eligible guests receive a post-trip review email automatically.
+            {g('reviewWhoCan')}
           </p>
           {onBookNow && (
             <div className="mt-6 flex flex-col items-center gap-3">
@@ -314,7 +316,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
           </div>
           <h3 className="text-xl font-semibold text-gray-800 mb-2">{t('reviews.writeReview')}</h3>
           <p className="text-gray-600">
-            Only customers with a completed booking can leave a review. Once you finish this tour, we&apos;ll send your review link by email.
+            {g('reviewWhoCan')}
           </p>
           {onBookNow && (
             <div className="mt-6 flex flex-col items-center gap-3">
@@ -361,7 +363,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
         <div>
           <h3 className="text-xl font-bold text-gray-800">{t('reviews.writeReview')}</h3>
           <p className="text-sm text-gray-500">
-            Writing as {user?.name || `${user?.firstName} ${user?.lastName}`}
+            {g('reviewAs', { name: user?.name || [user?.firstName, user?.lastName].filter(Boolean).join(' ') })}
           </p>
         </div>
       </div>
@@ -409,7 +411,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
         {/* Title Section */}
         <div>
           <label htmlFor="title" className="block text-sm font-semibold text-gray-700 mb-2">
-            Review Title (Optional)
+            {g('reviewTitle')}
           </label>
           <input
             type="text"
@@ -418,7 +420,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-            placeholder="Summarize your experience..."
+            placeholder={g('reviewTitleHint')}
             maxLength={100}
             disabled={isSubmitting}
           />
@@ -444,8 +446,8 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
             disabled={isSubmitting}
           />
           <div className="mt-1 flex justify-between items-center">
-            <p className="text-xs text-gray-500">Optional - minimum 10 characters if provided</p>
-            <p className="text-xs text-gray-500">{comment.length}/1000 characters</p>
+            <p className="text-xs text-gray-500">{g('reviewTextRule')}</p>
+            <p className="text-xs text-gray-500">{g('charactersUsed', { used: comment.length, limit: 1000 })}</p>
           </div>
         </div>
 
@@ -470,14 +472,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ tourId, onReviewSubmitted, onBo
         {/* Terms Notice */}
         <div className="text-center">
           <p className="text-xs text-gray-500">
-            By submitting a review, you agree to our{' '}
-            <Link href="/terms" className="text-blue-600 hover:underline">
-              Terms of Service
-            </Link>{' '}
-            and{' '}
-            <Link href="/privacy" className="text-blue-600 hover:underline">
-              Privacy Policy
-            </Link>
+            {g.rich('reviewAgree', {
+              terms: (words) => <Link href="/terms" className="text-blue-600 hover:underline">{words}</Link>,
+              privacy: (words) => <Link href="/privacy" className="text-blue-600 hover:underline">{words}</Link>,
+            })}
           </p>
         </div>
       </form>

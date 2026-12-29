@@ -219,7 +219,7 @@ const StatsSection = ({ interest }: { interest: InterestData }) => {
   const totalReviews = interest.reviews?.length || 0;
 
   // Calculate average rating from tours
-  let averageRating = '4.9';
+  let averageRating: string | null = null;
   if (interest.tours && interest.tours.length > 0) {
     const toursWithRatings = interest.tours.filter(t => t.rating);
     if (toursWithRatings.length > 0) {
@@ -229,7 +229,7 @@ const StatsSection = ({ interest }: { interest: InterestData }) => {
   }
 
   // Calculate happy customers from bookings
-  let happyCustomers = '10K+';
+  let happyCustomers: string | null = null;
   if (interest.tours && interest.tours.length > 0) {
     const totalBookings = interest.tours.reduce((acc, t) => acc + ((t as any).bookings || 0), 0);
     if (totalBookings > 0) {
@@ -262,19 +262,23 @@ const StatsSection = ({ interest }: { interest: InterestData }) => {
             <div className="text-gray-600 font-medium">Customer Reviews</div>
           </div>
 
+          {averageRating && (
           <div className="bg-gradient-to-br from-yellow-50 to-white p-6 rounded-xl text-center border border-yellow-100">
             <div className="text-3xl font-bold text-yellow-600 mb-2">
               {averageRating}
             </div>
             <div className="text-gray-600 font-medium">Average Rating</div>
           </div>
+          )}
 
+          {happyCustomers && (
           <div className="bg-gradient-to-br from-green-50 to-white p-6 rounded-xl text-center border border-green-100">
             <div className="text-3xl font-bold text-green-600 mb-2">
               {happyCustomers}
             </div>
             <div className="text-gray-600 font-medium">Happy Customers</div>
           </div>
+          )}
         </div>
       </div>
     </section>

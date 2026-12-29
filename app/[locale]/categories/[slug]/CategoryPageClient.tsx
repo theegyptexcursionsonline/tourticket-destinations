@@ -1,8 +1,9 @@
 'use client';
 
 import { formatDuration } from '@/lib/i18n/displayValues';
+import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/shared/SafeImage';
 import { Link } from '@/i18n/navigation';
 import { Star, Clock, ShoppingCart, Search, MapPin, Users, TrendingUp, CheckCircle2, Tag, Compass, ChevronDown } from 'lucide-react';
 import Header from '@/components/Header';
@@ -696,6 +697,7 @@ const AboutSection = ({
             ))}
           </div>
 
+          {insights.minPriceLabel && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
             <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
               <div className="text-sm font-semibold text-gray-500 mb-2">{copy.startingFrom}</div>
@@ -714,6 +716,7 @@ const AboutSection = ({
               <div className="text-2xl font-bold text-slate-900">{popularDestinations.length}</div>
             </div>
           </div>
+          )}
 
           {highlights.length > 0 && (
             <div className="mb-8">
@@ -981,6 +984,7 @@ const CategoryHeroSection = ({
   rtl: boolean;
   pageTemplate: PageTemplate;
 }) => {
+  const g = useTranslations('guest');
   const heroImage = category.heroImage || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&q=80&fm=jpg';
   const heroSeo = imageMetadataFor(heroImage, category.imageMetadata, category.name);
   const breadcrumbs = buildContentBreadcrumbs({
@@ -1029,7 +1033,7 @@ const CategoryHeroSection = ({
           <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 text-white/90 text-xs sm:text-sm px-4 sm:px-0">
             <span className="flex items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full">
               <Tag size={14} className="sm:w-4 sm:h-4" />
-              <span className="font-semibold">{copy.tourCount(tourCount)}</span>
+              <span className="font-semibold">{tourCount > 0 ? copy.tourCount(tourCount) : g('noTripsHere')}</span>
             </span>
           </div>
         </div>
@@ -1084,7 +1088,7 @@ const TourCard = ({
         </h3>
         <div className="flex items-center gap-4 text-sm text-slate-500 mb-3">
           <div className="flex items-center gap-1"><Clock size={14} /><span>{formatDuration(tour.duration, locale)}</span></div>
-          <div className="flex items-center gap-1"><Star size={14} className="text-yellow-500 fill-current" /><span>{tour.rating}</span></div>
+          {Boolean(tour.rating) && <div className="flex items-center gap-1"><Star size={14} className="text-yellow-500 fill-current" /><span>{tour.rating}</span></div>}
         </div>
         <div className="flex items-center justify-between mt-auto">
           <div>
@@ -1106,11 +1110,14 @@ const TourCard = ({
 export default function CategoryPageClient({
     category,
     categoryTours,
+    otherTours = [],
     relatedInterests = [],
     linkedPages = [],
 }: {
     category: Category;
     categoryTours: Tour[];
+    /** Trips that are on sale, for a kind that has none right now. */
+    otherTours?: Tour[];
     linkedPages?: LinkedPageCard[];
     relatedInterests?: Array<{
       _id: string;
@@ -1122,6 +1129,7 @@ export default function CategoryPageClient({
       image?: string;
     }>;
 }) {
+  const g = useTranslations('guest');
     const locale = useLocale();
     const rtl = isRTL(locale);
     const copy = categoryPageCopyFor(locale);
@@ -1329,7 +1337,7 @@ export default function CategoryPageClient({
             {/* Phones: the first trips follow the hero (flex order); large screens keep the authored section order. */}
             <main data-page-template={pageTemplate} className={`flex min-h-screen flex-col lg:block ${pageTemplate === 'editorial' ? 'bg-[#f7f4ee]' : pageTemplate === 'immersive' ? 'bg-slate-950' : 'bg-slate-50'}`} dir={rtl ? 'rtl' : 'ltr'}>
                 {/* Stats Section */}
-                <StatsSection tours={categoryTours} copy={copy} />
+                {categoryTours.length > 0 && <StatsSection tours={categoryTours} copy={copy} />}
 
                 {/* About Section */}
                 <AboutSection category={category} copy={copy} insights={categoryInsights} />
@@ -1387,16 +1395,22 @@ export default function CategoryPageClient({
                                 </button>
                             </div>
                         ) : (
-                            <div className="text-center py-12">
-                                <div className="text-6xl mb-4">😢</div>
-                                <h3 className="text-xl font-semibold text-slate-700 mb-2">{copy.noToursFound}</h3>
-                                <p className="text-slate-500 mb-4">{copy.noToursInCategory(category.name)}</p>
-                                <div className="flex gap-4 justify-center">
-                                    <Link href="/search" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
-                                        {copy.exploreAllTours}
-                                    </Link>
-                                </div>
-                            </div>
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-900">{copy.noToursInCategory(category.name)}</h2>
+                                {otherTours.length > 0 && (
+                                    <>
+                                        <p className="mt-1 mb-6 text-slate-600">{g('tryTheseTrips')}</p>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+                                            {otherTours.map((tour) => (
+                                                <TourCard key={tour._id} tour={tour} onAddToCartClick={handleTourSelect} copy={copy} />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                                <Link href="/tours" className="inline-flex rounded-lg bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700">
+                                    {copy.exploreAllTours}
+                                </Link>
+                            </section>
                         )}
                     </div>
                 </div>

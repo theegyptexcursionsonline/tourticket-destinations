@@ -13,7 +13,7 @@ describe('storefront taxonomy parity', () => {
     'components/Destinations.tsx',
     'components/DestinationsServer.tsx',
     'components/InterestGridServer.tsx',
-    'components/HeroSection.tsx',
+    'components/search/TripKinds.tsx',
     'components/search/HeroPlaceResults.tsx',
     'app/[locale]/destinations/DestinationsClientPage.tsx',
     'app/[locale]/destinations/[slug]/DestinationPageClient.tsx',

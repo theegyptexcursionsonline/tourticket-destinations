@@ -9,7 +9,7 @@ let aiSearchEnabled = true;
 jest.mock('next/navigation', () => ({ usePathname: () => pathname }));
 jest.mock('next-intl', () => ({ useLocale: () => locale }));
 jest.mock('@/contexts/TenantContext', () => ({
-  useTenant: () => ({ tenant: { features: { enableAISearch: aiSearchEnabled } } }),
+  useTenant: () => ({ tenant: { tenantId: 'default', features: { enableAISearch: aiSearchEnabled } } }),
 }));
 
 describe('EEOSearchConcierge', () => {

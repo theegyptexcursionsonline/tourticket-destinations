@@ -4,9 +4,9 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { useTenant } from '@/contexts/TenantContext';
+import { assistantWidgetFor } from '@/lib/search/assistantWidget';
 
 const SEARCH_ORIGIN = process.env.NEXT_PUBLIC_FOXES_SEARCH_ORIGIN || 'https://search.foxestechnology.com';
-const WIDGET_ID = process.env.NEXT_PUBLIC_FOXES_SEARCH_WIDGET_ID || 'wgt_6JW5umlfasNQfJywtFPs6g';
 const SCRIPT_ID = 'eeo-search-concierge-script';
 const HOST_ID = 'foxes-launcher-host';
 const CLOSE_EVENT = 'foxes:search:close';
@@ -40,7 +40,7 @@ export default function EEOSearchConcierge() {
   const pathname = usePathname() || '';
   const locale = useLocale();
   const { tenant } = useTenant();
-  const enabled = tenant?.features?.enableAISearch !== false;
+  const widgetId = tenant?.features?.enableAISearch === false ? null : assistantWidgetFor(tenant?.tenantId);
 
   useEffect(() => {
     const normalizedPath = pathname.replace(/^\/(en|ar|de|fr|es)(?=\/|$)/, '') || '/';
@@ -85,7 +85,7 @@ export default function EEOSearchConcierge() {
       document.getElementById(HOST_ID)?.remove();
     };
 
-    if (hidden || !enabled) {
+    if (hidden || !widgetId) {
       removeWidget();
       return removeWidget;
     }
@@ -96,7 +96,7 @@ export default function EEOSearchConcierge() {
     script.id = SCRIPT_ID;
     script.src = `${SEARCH_ORIGIN}/widget/foxes-launcher.js?v=${LAUNCHER_RELEASE}`;
     script.async = true;
-    script.dataset.widgetId = WIDGET_ID;
+    script.dataset.widgetId = widgetId;
     script.dataset.apiUrl = SEARCH_ORIGIN;
     script.dataset.style = 'searchbar';
     script.dataset.label = localizedCopy.label;
@@ -126,7 +126,7 @@ export default function EEOSearchConcierge() {
       window.removeEventListener('resize', scheduleSync);
       removeWidget();
     };
-  }, [enabled, locale, pathname]);
+  }, [widgetId, locale, pathname]);
 
   return null;
 }

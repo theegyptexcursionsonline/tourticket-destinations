@@ -150,6 +150,7 @@ const getIconForInterest = (name: string, _slug: string) => {
 };
 
 const InterestCard = ({ interest }: { interest: Interest }) => {
+  const g = useTranslations('guest');
   const ui = useTranslations('ui');
   const linkUrl =
     interest.type === 'attraction' ? `/attraction/${interest.slug}` : `/interests/${interest.slug}`;
@@ -221,7 +222,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
       {interest.featured && (
         <div className="absolute top-4 end-4 z-20 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
           <TrendingUp className="w-3 h-3" />
-          Featured
+          {g('featured')}
         </div>
       )}
     </Link>

@@ -1,4 +1,5 @@
 import { languagesOfRecord, metadataAlternates } from '@/lib/i18n/metadataAlternates';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { pageTitle } from '@/lib/seo/pageTitle';
 import { Metadata } from 'next';
@@ -69,7 +70,7 @@ async function getAttractionPage(slug: string, locale: string) {
     canonicalPath,
     page: {
       ...localized,
-      tours: JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour)))),
+      tours: JSON.parse(JSON.stringify(tours.map((tour: any) => withProvenScore(atSellingPrice(tour))))),
       totalTours,
       linkedPages,
       reviews: [],

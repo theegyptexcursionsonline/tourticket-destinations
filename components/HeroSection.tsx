@@ -3,25 +3,20 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import dynamic from 'next/dynamic';
+import TripKinds, { type TripKind } from '@/components/search/TripKinds';
 import { cdnImg } from '@/utils/cloudinary';
 import { useTenant } from '@/contexts/TenantContext';
-import { Search, MapPin, Clock, X, Sparkles, ChevronUp, Bot, Loader2, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, DollarSign, Star } from "lucide-react";
+import { Search, MapPin, Clock, X, ChevronUp, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import { isRTL } from '@/i18n/config';
-import { filterSearchHitsByTenant } from '@/lib/tenantSearchHitFilter';
-import { contentPath } from '@/lib/content/contentUrl';
 import TourSearchStatus from '@/components/search/TourSearchStatus';
 import { useSiteTourSearch } from '@/hooks/useSiteTourSearch';
-import { findSiteTour, type SiteTourHit } from '@/lib/search/searchSiteTours';
-import { useTravelChat } from '@/hooks/useTravelChat';
-import { PlainText } from '@/components/search/PlainText';
-import { ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY, INDEX_DESTINATIONS } from '@/lib/search/publicSearch';
+import { type SiteTourHit } from '@/lib/search/searchSiteTours';
 
 // Loaded when a guest types or opens the assistant: the page does not wait for them.
 const HeroPlaceResults = dynamic(() => import('@/components/search/HeroPlaceResults').catch(() => () => null), { ssr: false });
-const ChatMarkdown = dynamic(() => import('@/components/search/ChatMarkdown').catch(() => PlainText), { ssr: false });
 
 // --- Types and Constants ---
 interface HeroSettings {
@@ -250,7 +245,7 @@ function TourHits({
                         animate={{ scale: 1 }}
                         className="absolute top-3 end-3 bg-gradient-to-r from-red-500 to-red-600 text-white px-2.5 py-1 rounded-full text-[10px] font-bold shadow-lg"
                       >
-                        -{Math.round(((tour.originalPrice - tour.discountPrice) / tour.originalPrice) * 100)}% OFF
+                        {t('ui.percentOff', { percent: Math.round(((tour.originalPrice - tour.discountPrice) / tour.originalPrice) * 100) })}
                       </motion.div>
                     )}
                     {tour.duration && (
@@ -304,23 +299,6 @@ function TourHits({
   );
 }
 
-// --- Helper Hooks ---
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const useIsMobile = (breakpoint = 768) => {
-  const [isMobile, setIsMobile] = useState(false);
-  
-  useEffect(() => {
-    const checkIsMobile = () => setIsMobile(window.innerWidth < breakpoint);
-    if (typeof window !== "undefined") {
-      checkIsMobile();
-      window.addEventListener("resize", checkIsMobile);
-      return () => window.removeEventListener("resize", checkIsMobile);
-    }
-  }, [breakpoint]);
-  
-  return isMobile;
-};
-
 const useHeroSettings = (initialSettings?: HeroSettings | null) => {
   const [settings, setSettings] = useState<HeroSettings>(initialSettings || DEFAULT_SETTINGS);
   // NOTE: we keep isLoading for internal use, but default it to false so UI doesn't block
@@ -370,305 +348,19 @@ const useSlidingText = (texts: string[], interval = 3000) => {
   return texts[currentIndex] || texts[0] || "Search...";
 };
 
-// --- Enhanced AI Chat Components ---
-const TourCard = ({ tour }: { tour: any }) => {
-  const t = useTranslations();
-  return (
-  <motion.a
-    href={`/${tour.slug}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="group block flex-shrink-0 w-[260px] bg-white rounded-2xl overflow-hidden border-2 border-gray-100 shadow-md hover:shadow-2xl hover:border-blue-200 transition-all duration-300"
-    initial={{ opacity: 0, scale: 0.9 }}
-    animate={{ opacity: 1, scale: 1 }}
-    whileHover={{ y: -6, scale: 1.02 }}
-  >
-    {tour.image && (
-      <div className="relative h-36 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 overflow-hidden">
-        <Image
-          src={cdnImg(tour.image)}
-          alt={tour.title}
-          fill
-          unoptimized
-          sizes="260px"
-          className="object-cover group-hover:scale-110 transition-transform duration-500"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        {tour.duration && (
-          <div className="absolute top-2.5 end-2.5 bg-black/70 backdrop-blur-md text-white px-2.5 py-1 rounded-xl text-[10px] font-bold shadow-lg flex items-center gap-1">
-            <Clock className="w-3 h-3" strokeWidth={2.5} />
-            {tour.duration}
-          </div>
-        )}
-        {tour.isFeatured && (
-          <div className="absolute top-2.5 start-2.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full text-[9px] font-bold shadow-md">
-            {t('tourCard.featured')}
-          </div>
-        )}
-      </div>
-    )}
-    <div className="p-3.5">
-      <h3 className="font-bold text-sm text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors leading-snug min-h-[38px]">
-        {tour.title}
-      </h3>
-      {tour.location && (
-        <div className="flex items-center gap-1.5 text-[11px] mb-2.5">
-          <MapPin className="w-3.5 h-3.5 text-blue-500" strokeWidth={2} />
-          <span className="line-clamp-1 font-medium text-gray-600">{tour.location}</span>
-        </div>
-      )}
-      <div className="flex items-center justify-between pt-2.5 border-t-2 border-gray-50">
-        {tour.rating && (
-          <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg">
-            <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" strokeWidth={2} />
-            <span className="text-[11px] font-bold text-gray-900">{tour.rating}</span>
-            {tour.reviews && <span className="text-[10px] text-gray-400">({tour.reviews})</span>}
-          </div>
-        )}
-        {tour.price && (
-          <div className="flex items-center gap-0.5 text-blue-600 font-black text-base">
-            <DollarSign className="w-4 h-4" strokeWidth={3} />
-            <span>{tour.price}</span>
-          </div>
-        )}
-      </div>
-    </div>
-  </motion.a>
-  );
-};
-
-const TourSlider = ({ tours }: { tours: any[] }) => {
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
-
-  const scroll = useCallback((direction: 'left' | 'right') => {
-    if (!sliderRef.current) return;
-    const scrollAmount = 280;
-    sliderRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  }, []);
-
-  const checkScrollPosition = useCallback(() => {
-    if (!sliderRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-    setShowLeftArrow(scrollLeft > 10);
-    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
-  }, []);
-
-  useEffect(() => {
-    const slider = sliderRef.current;
-    if (slider && tours.length > 0) {
-      slider.addEventListener('scroll', checkScrollPosition);
-      checkScrollPosition();
-      return () => slider.removeEventListener('scroll', checkScrollPosition);
-    }
-  }, [tours.length, checkScrollPosition]);
-
-  return (
-    <div className="relative w-full my-3">
-      {tours.length > 1 && (
-        <>
-          <AnimatePresence>
-            {showLeftArrow && (
-              <motion.button
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                onClick={() => scroll('left')}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="absolute start-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/95 backdrop-blur-md rounded-xl shadow-xl flex items-center justify-center hover:bg-white transition-all border border-gray-100"
-              >
-                <ChevronLeft className="w-4 h-4 text-gray-700" strokeWidth={2.5} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-          <AnimatePresence>
-            {showRightArrow && (
-              <motion.button
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                onClick={() => scroll('right')}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="absolute end-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/95 backdrop-blur-md rounded-xl shadow-xl flex items-center justify-center hover:bg-white transition-all border border-gray-100"
-              >
-                <ChevronRight className="w-4 h-4 text-gray-700" strokeWidth={2.5} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-        </>
-      )}
-      <div
-        ref={sliderRef}
-        className="flex gap-3.5 overflow-x-auto scrollbar-hide scroll-smooth py-2 px-1"
-      >
-        {tours.map((tour, idx) => (
-          <TourCard key={idx} tour={tour} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Destination Slider Component for AI Chat
-const DestinationSlider = ({ destinations }: { destinations: any[] }) => {
-  const t = useTranslations();
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
-
-  const scroll = useCallback((direction: 'left' | 'right') => {
-    if (!sliderRef.current) return;
-    const scrollAmount = 280;
-    sliderRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  }, []);
-
-  const checkScrollPosition = useCallback(() => {
-    if (!sliderRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-    setShowLeftArrow(scrollLeft > 10);
-    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
-  }, []);
-
-  useEffect(() => {
-    const slider = sliderRef.current;
-    if (slider) {
-      slider.addEventListener('scroll', checkScrollPosition);
-      checkScrollPosition();
-      return () => slider.removeEventListener('scroll', checkScrollPosition);
-    }
-  }, [destinations.length, checkScrollPosition]);
-
-  return (
-    <div className="relative w-full my-3">
-      {destinations.length > 1 && (
-        <>
-          <AnimatePresence>
-            {showLeftArrow && (
-              <motion.button
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                onClick={() => scroll('left')}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="absolute start-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/95 backdrop-blur-md rounded-xl shadow-xl flex items-center justify-center hover:bg-white transition-all border border-gray-100"
-              >
-                <ChevronLeft className="w-4 h-4 text-gray-700" strokeWidth={2.5} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-          <AnimatePresence>
-            {showRightArrow && (
-              <motion.button
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                onClick={() => scroll('right')}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="absolute end-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/95 backdrop-blur-md rounded-xl shadow-xl flex items-center justify-center hover:bg-white transition-all border border-gray-100"
-              >
-                <ChevronRight className="w-4 h-4 text-gray-700" strokeWidth={2.5} />
-              </motion.button>
-            )}
-          </AnimatePresence>
-        </>
-      )}
-      <div
-        ref={sliderRef}
-        className="flex gap-3.5 overflow-x-auto scrollbar-hide scroll-smooth py-2 px-1"
-      >
-        {destinations.map((destination, idx) => (
-          <a
-            key={idx}
-            href={contentPath('destination', destination.slug, destination.urlType, null, destination.parentPage?.slug)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block flex-shrink-0 w-[280px] bg-white rounded-2xl overflow-hidden border-2 border-gray-100 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
-          >
-            {destination.image && (
-              <div className="relative h-40 bg-gradient-to-br from-emerald-100 to-teal-100 overflow-hidden">
-                <Image
-                  src={cdnImg(destination.image)}
-                  alt={destination.name}
-                  fill
-                  unoptimized
-                  sizes="280px"
-                  className="object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                {destination.isFeatured && (
-                  <div className="absolute top-3 start-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-md">
-                    <Star className="w-3 h-3 fill-current" />
-                    {t('tourCard.featured')}
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="p-4">
-              <h3 className="font-bold text-base mb-2 line-clamp-2 group-hover:text-emerald-600 transition-colors leading-tight">
-                {destination.name}
-              </h3>
-              {destination.description && (
-                <p className="text-gray-500 text-xs mb-3 line-clamp-2 leading-relaxed">
-                  {destination.description}
-                </p>
-              )}
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                {(Number(destination.tourCount) || 0) > 0 && (
-                  <div className="flex items-center gap-1.5 text-gray-500 text-xs">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2.5} />
-                    <span className="font-medium">
-                      {t('destinations.toursAvailable', { count: destination.tourCount })}
-                    </span>
-                  </div>
-                )}
-                <span className="text-emerald-600 text-xs font-semibold group-hover:translate-x-1 transition-transform">
-                  {t('destinations.exploreAll')} →
-                </span>
-              </div>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 // --- Reusable Components ---
-const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
+const HeroSearchBar = ({ suggestion, kinds }: { suggestion: string; kinds?: TripKind[] }) => {
   const { getSiteName, tenantId } = useTenant();
   const locale = useLocale();
   const rtl = isRTL(locale);
-  const BackToSearchIcon = rtl ? ArrowRight : ArrowLeft;
   const t = useTranslations();
   const [query, setQuery] = useState(''); // Unified input for both search and chat
   const [isExpanded, setIsExpanded] = useState(false);
-  const [chatMode, setChatMode] = useState(false);
-  // Chat text is not a search: nothing is looked up while the guest writes to the assistant.
-  const tourSearch = useSiteTourSearch(chatMode ? '' : query);
+  const tourSearch = useSiteTourSearch(query);
   const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // AI SDK Chat Setup
-  const {
-    messages,
-    sendMessage,
-    status,
-    stop: _stop,
-    engine: chatEngine,
-  } = useTravelChat(chatMode);
-  const isGenerating = status === 'submitted' || status === 'streaming';
 
   // Click outside to close
   useEffect(() => {
@@ -698,401 +390,18 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
 
   const handleCloseDropdown = () => {
     setIsExpanded(false);
-    setChatMode(false);
-  };
-
-  const handleOpenAIChat = () => {
-    setIsExpanded(true);
-    setChatMode(true);
-    if (query) {
-      setTimeout(() => sendMessage({ text: query }), 300);
-      setQuery('');
-    }
-    setTimeout(() => {
-      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 200);
-  };
-
-  const handleBackToSearch = () => {
-    setChatMode(false);
-    setTimeout(() => {
-      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 150);
+    
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
 
-    if (chatMode) {
-      sendMessage({ text: query });
-      setQuery('');
-    } else {
-      setIsExpanded(true);
-    }
+    setIsExpanded(true);
   };
-
-  // Track if user has manually scrolled away from bottom
-  const [userHasScrolledUp, setUserHasScrolledUp] = useState(false);
-  const isScrollingRef = useRef(false);
-  
-  // Auto-scroll only when user hasn't manually scrolled up
-  useEffect(() => {
-    if (!chatContainerRef.current || userHasScrolledUp) return;
-    
-    const container = chatContainerRef.current;
-    setTimeout(() => {
-      if (!userHasScrolledUp && container) {
-        container.scrollTop = container.scrollHeight;
-      }
-    }, 100);
-  }, [messages, isGenerating, userHasScrolledUp]);
-  
-  // Track manual scrolling - let user scroll freely
-  useEffect(() => {
-    const container = chatContainerRef.current;
-    if (!container || !chatMode) return;
-    
-    let scrollTimeout: NodeJS.Timeout | undefined;
-    
-    const handleScroll = () => {
-      // Don't interfere if this is a programmatic scroll
-      if (isScrollingRef.current) return;
-      
-      clearTimeout(scrollTimeout);
-      
-      // Check if user is at the bottom
-      const isAtBottom = Math.abs(container.scrollHeight - container.scrollTop - container.clientHeight) < 5;
-      
-      if (isAtBottom) {
-        // User scrolled back to bottom - re-enable auto-scroll
-        setUserHasScrolledUp(false);
-      } else {
-        // User scrolled away from bottom - disable auto-scroll
-        setUserHasScrolledUp(true);
-      }
-    };
-    
-    container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      container.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
-    };
-  }, [chatMode]);
-
-  // State for detected content - stored per message ID
-  const [detectedToursByMessage, setDetectedToursByMessage] = useState<Record<string, any[]>>({});
-  const [detectedDestinationsByMessage, setDetectedDestinationsByMessage] = useState<Record<string, any[]>>({});
-
-  // Clear chat function
-  const handleClearChat = () => {
-    setDetectedToursByMessage({});
-    setDetectedDestinationsByMessage({});
-    sendMessage({ text: '' }); // Reset chat messages
-    setTimeout(() => {
-      if (chatContainerRef.current) {
-        chatContainerRef.current.scrollTop = 0;
-      }
-    }, 100);
-  };
-
-  // Parse tour information from text and fetch from Algolia
-  const detectAndFetchTours = useCallback(async (text: string) => {
-    try {
-      const tourPatterns = [
-        /(?:^|\n)\s*(?:\d+\.\s*)?(?:Cairo:|Luxor:|Aswan:|Alexandria:|Hurghada:|Sharm El Sheikh:)?\s*([^($\n—]+?)\s+(?:\(\$|—\s*\$)(\d+)\)?/gm,
-        /(?:^|\n)\s*(?:\d+\.\s*)?([A-Z][^($\n—]+?Tour[^($\n—]*?)\s+(?:\(\$|—\s*\$)(\d+)\)?/gm,
-        /\*\*([^*]+?)\*\*\s+(?:\(\$|—\s*\$)(\d+)\)?/g,
-        /(?:^|\n)\s*(?:\d+\.\s*)?([^—\n]{15,}?)\s+—\s*\$(\d+)/gm,
-      ];
-
-      const potentialTours = new Map<string, number>();
-
-      for (const pattern of tourPatterns) {
-        const matches = text.matchAll(pattern);
-        for (const match of matches) {
-          if (match[1]) {
-            const title = match[1].trim().replace(/^(Cairo:|Luxor:|Aswan:|Alexandria:|Hurghada:|Sharm El Sheikh:)\s*/i, '');
-            const price = match[2] ? parseInt(match[2]) : 0;
-            if (title.length > 10) {
-              potentialTours.set(title, price);
-            }
-          }
-        }
-      }
-
-      if (potentialTours.size > 0) {
-        const toursArray = Array.from(potentialTours.entries()).slice(0, 4);
-        const searchPromises = toursArray.map(async ([tourTitle]) => {
-          try {
-            return await findSiteTour(tourTitle);
-          } catch (error) {
-            console.error('Error searching for tour:', tourTitle, error);
-            return null;
-          }
-        });
-
-        const tours = (await Promise.all(searchPromises)).filter(Boolean);
-        if (tours.length > 0) {
-          const uniqueTours = tours.reduce((acc: any[], tour: any) => {
-            const tourId = tour.slug || tour.objectID;
-            if (!acc.find(t => (t.slug || t.objectID) === tourId)) {
-              acc.push(tour);
-            }
-            return acc;
-          }, []);
-
-          return uniqueTours.map((tour: any) => ({
-            slug: tour.slug || tour.objectID,
-            title: tour.title || 'Untitled Tour',
-            image: tour.image || tour.images?.[0] || tour.primaryImage,
-            location: tour.location,
-            duration: tour.duration,
-            rating: tour.rating,
-            reviews: tour.reviews,
-            price: tour.discountPrice || tour.price,
-            discountPrice: tour.discountPrice,
-            originalPrice: tour.price,
-            isFeatured: tour.isFeatured,
-          }));
-        }
-      }
-    } catch (error) {
-      console.error('Error detecting tours:', error);
-    }
-    return [];
-  }, []);
-
-  // Parse destination information from text and fetch from Algolia
-  const detectAndFetchDestinations = useCallback(async (text: string) => {
-    try {
-      const destinationNames = new Map<string, boolean>();
-
-      // Common Egypt destinations to look for
-      const egyptDestinations = ['Cairo', 'Luxor', 'Aswan', 'Alexandria', 'Hurghada', 'Sharm El Sheikh', 'Dahab', 'Makadi Bay', 'Marsa Alam', 'El Gouna'];
-
-      for (const dest of egyptDestinations) {
-        const patterns = [
-          new RegExp(`(?:^|\\n)\\s*(?:\\d+\\.\\s*)?${dest}:`, 'im'),
-          new RegExp(`(?:^|\\n)\\s*(?:\\d+\\.\\s*\\n)?\\s*${dest}\\s*(?:\\n|$)`, 'im'),
-          new RegExp(`\\*\\*${dest}\\*\\*`, 'im')
-        ];
-
-        if (patterns.some(pattern => pattern.test(text))) {
-          destinationNames.set(dest, true);
-        }
-      }
-
-      if (destinationNames.size > 0) {
-        const destsArray = Array.from(destinationNames.keys()).slice(0, 4);
-        const searchPromises = destsArray.map(async (destName) => {
-          try {
-            const { liteClient } = await import('algoliasearch/lite');
-            const response = await liteClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY).search([{
-              indexName: INDEX_DESTINATIONS,
-              params: {
-                query: destName,
-                hitsPerPage: 5,
-              }
-            }]);
-            const firstResult = response.results[0] as any;
-            return filterSearchHitsByTenant((firstResult?.hits || []) as any[], tenantId)[0] || null;
-          } catch (error) {
-            console.error('Error searching for destination:', destName, error);
-            return null;
-          }
-        });
-
-        const destinations = (await Promise.all(searchPromises)).filter(Boolean);
-        if (destinations.length > 0) {
-          const uniqueDestinations = destinations.reduce((acc: any[], dest: any) => {
-            const destId = dest.slug || dest.objectID;
-            if (!acc.find(d => (d.slug || d.objectID) === destId)) {
-              acc.push(dest);
-            }
-            return acc;
-          }, []);
-
-          return uniqueDestinations.map((dest: any) => ({
-            slug: dest.slug || dest.objectID,
-            name: dest.name || 'Untitled Destination',
-            image: dest.image || dest.images?.[0] || dest.primaryImage,
-            description: dest.description,
-            tourCount: dest.tourCount,
-            isFeatured: dest.isFeatured,
-          }));
-        }
-      }
-    } catch (error) {
-      console.error('Error detecting destinations:', error);
-    }
-    return [];
-  }, [tenantId]);
-
-  // Render tool outputs (tours) - enhanced version
-  const renderToolOutput = useCallback((obj: any) => {
-    if (Array.isArray(obj)) {
-      const tours = filterSearchHitsByTenant(obj, tenantId)
-        .filter(item => item.title && item.slug);
-      if (tours.length > 0) return <TourSlider tours={tours} />;
-    }
-    if (obj.title && obj.slug && filterSearchHitsByTenant([obj], tenantId).length > 0) {
-      return <TourSlider tours={[obj]} />;
-    }
-    if (obj.hits && Array.isArray(obj.hits)) {
-      const tours = filterSearchHitsByTenant(obj.hits, tenantId)
-        .filter((item: any) => item.title && item.slug);
-      if (tours.length > 0) return <TourSlider tours={tours} />;
-    }
-    return (
-      <pre className="bg-gray-900 text-gray-100 p-2 rounded-lg text-[10px] overflow-x-auto">
-        {JSON.stringify(obj, null, 2)}
-      </pre>
-    );
-  }, [tenantId]);
-
-  // Detect tours and destinations in messages
-  useEffect(() => {
-    if (isGenerating) return;
-    const lastMessage = messages[messages.length - 1];
-
-    if (!lastMessage || lastMessage.role === 'user') {
-      return;
-    }
-
-    if (lastMessage.role === 'assistant') {
-      const messageId = lastMessage.id;
-      if (detectedToursByMessage[messageId] || detectedDestinationsByMessage[messageId]) {
-        return;
-      }
-
-      const textParts = lastMessage.parts?.filter((p: any) => p.type === 'text') || [];
-      const fullText = textParts.map((p: any) => p.text).join(' ');
-
-      // Detect if it's a destination-focused response (no prices, mentions destinations)
-      const hasDestinationPattern = /destination/i.test(fullText) &&
-                                    !(/\$\d+/i.test(fullText)) &&
-                                    (/(?:^|\n)\s*(?:\d+\.\s*)?\s*(?:Cairo|Luxor|Aswan|Alexandria|Hurghada|Sharm|Dahab)/im.test(fullText) ||
-                                     /\*\*(?:Cairo|Luxor|Aswan|Alexandria|Hurghada|Sharm|Dahab)\*\*/i.test(fullText));
-
-      // Detect if it's a tour-focused response (has prices)
-      const hasTourPattern = /\$\d+/i.test(fullText) ||
-                            (/tour/i.test(fullText) && /\(\$\d+\)/i.test(fullText));
-
-      if (hasDestinationPattern) {
-        detectAndFetchDestinations(fullText).then(destinations => {
-          if (destinations.length > 0) {
-            setDetectedDestinationsByMessage(prev => ({
-              ...prev,
-              [messageId]: destinations
-            }));
-          }
-        });
-      } else if (hasTourPattern) {
-        detectAndFetchTours(fullText).then(tours => {
-          if (tours.length > 0) {
-            setDetectedToursByMessage(prev => ({
-              ...prev,
-              [messageId]: tours
-            }));
-          }
-        });
-      }
-    }
-  }, [messages, isGenerating, detectAndFetchTours, detectAndFetchDestinations, detectedToursByMessage, detectedDestinationsByMessage]);
-
-  // Render message content - enhanced version with hide details option
-  const renderContent = useCallback((parts: any[], messageId?: string, hideDetails: boolean = false, isUser: boolean = false) => {
-    const hasDetectedTours = messageId && detectedToursByMessage[messageId];
-    const _hasDetectedDestinations = messageId && detectedDestinationsByMessage[messageId];
-
-    return parts.map((p: any, idx: number) => {
-      if (p.type === 'tool-result') {
-        try {
-          const obj = JSON.parse(p.text);
-          return <div key={idx} className="my-2">{renderToolOutput(obj)}</div>;
-        } catch {
-          return <pre key={idx} className="text-[10px]">{p.text}</pre>;
-        }
-      }
-      if (p.type === 'text') {
-        // User message styling
-        if (isUser) {
-          return (
-            <div key={idx} className="leading-relaxed font-medium">
-              {p.text}
-            </div>
-          );
-        }
-
-        // If we have detected tours/destinations, show a simplified version of the text
-        if (hideDetails) {
-          const lines = p.text.split('\n');
-          const introLines = [];
-          let foundTourContent = false;
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-
-            // Stop when we hit tour-related content
-            if (
-              /^(?:Luxor|Cairo|Aswan|Alexandria|Hurghada|Sharm El Sheikh|Makadi Bay|From):/i.test(trimmed) ||
-              /^(\d+[\.\)]\s*|^\d+\s*$)/.test(trimmed) ||
-              /^(?:Duration|Highlights?|Why you'?ll love it|Price|From|Perfect for):/i.test(trimmed) ||
-              /\(\$\d+\)/.test(trimmed) ||
-              /^\*\*[A-Z]/.test(trimmed) ||
-              /^[A-Z][a-zA-Z\s]{10,}(?:Tour|Day|Trip|Experience|Adventure)/.test(trimmed) ||
-              /^[•\-\*]\s*(?:Price|Duration|Highlights|Perfect)/i.test(trimmed)
-            ) {
-              foundTourContent = true;
-              break;
-            }
-
-            introLines.push(line);
-          }
-
-          const introText = introLines.join('\n').trim();
-
-          if (foundTourContent && (!introText || introText.length < 20)) {
-            return (
-              <div key={idx} className="text-gray-800 text-sm sm:text-base leading-relaxed">
-                {hasDetectedTours ? t('search.toursFoundForYou') : t('search.destinationsFoundForYou')}
-              </div>
-            );
-          }
-
-          if (introText && introText.length >= 20) {
-            return (
-              <div key={idx} className="prose prose-sm max-w-none text-gray-800 leading-relaxed text-sm sm:text-[15px]">
-                <ChatMarkdown>
-                  {introText}
-                </ChatMarkdown>
-              </div>
-            );
-          }
-
-          return (
-            <div key={idx} className="text-gray-800 text-sm sm:text-base leading-relaxed">
-              {hasDetectedTours ? t('search.toursFoundForYou') : t('search.destinationsFoundForYou')}
-            </div>
-          );
-        }
-
-        return (
-          <div key={idx} className="prose prose-sm max-w-none text-gray-800 leading-relaxed text-sm sm:text-[15px]">
-            <ChatMarkdown>
-              {p.text}
-            </ChatMarkdown>
-          </div>
-        );
-      }
-      return null;
-    }).filter(Boolean);
-  }, [renderToolOutput, detectedToursByMessage, detectedDestinationsByMessage, t]);
 
   return (
     <div className="mt-8 lg:mt-10 w-full flex justify-center md:justify-start pointer-events-auto" ref={containerRef} style={{ position: 'relative', zIndex: 1000 }}>
-      {chatEngine}
       <div className="relative w-full max-w-sm md:max-w-xl pointer-events-auto" style={{ zIndex: 1000 }}>
         <motion.div
           whileHover={{ y: -2, scale: 1.01 }}
@@ -1119,7 +428,7 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                     setIsFocused(true);
                   }}
                   onBlur={() => setIsFocused(false)}
-                  placeholder={chatMode ? t('search.askAiAnything') : suggestion}
+                  placeholder={suggestion}
                   className={`w-full py-4 md:py-5 text-sm md:text-base text-gray-900 placeholder:text-gray-500 placeholder:font-normal font-medium bg-transparent outline-none rounded-full relative z-10 transition-all duration-300 ${
                     rtl ? 'pe-16 md:pe-[70px] ps-14 md:ps-20 text-right' : 'ps-16 md:ps-[70px] pe-14 md:pe-20 text-left'
                   }`}
@@ -1128,7 +437,6 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                     color: '#111827',
                     caretColor: '#111827',
                   }}
-                  disabled={chatMode && isGenerating}
                   autoComplete="off"
                 />
 
@@ -1192,30 +500,7 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                       <ChevronUp className="w-4 h-4 md:w-5 md:h-5 text-white" strokeWidth={2.5} />
                     </div>
                   </motion.div>
-                ) : (
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      setIsExpanded(true);
-                      handleOpenAIChat();
-                    }}
-                    animate={{
-                      rotate: [0, 12, -12, 0],
-                      scale: [1, 1.12, 1]
-                    }}
-                    transition={{
-                      duration: 4.5,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                    whileHover={{ scale: 1.2, rotate: 15 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-slate-950 flex items-center justify-center shadow-lg cursor-pointer hover:bg-slate-800 hover:shadow-2xl transition-all duration-300"
-                    aria-label={t('search.openAiAssistant')}
-                  >
-                    <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-white" strokeWidth={2.5} />
-                  </motion.button>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -1293,37 +578,8 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                 
                 <div className="flex items-center justify-between relative z-10">
                   <div className="flex items-center gap-3">
-                    {chatMode && (
-                      <motion.button
-                        initial={{ x: -10, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        onClick={handleBackToSearch}
-                        className={`${rtl ? 'ms-1' : 'me-1'} p-2 hover:bg-gray-100 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 group`}
-                      >
-                        <BackToSearchIcon className="w-4 h-4 text-gray-600 group-hover:text-gray-900 transition-colors" strokeWidth={2.5} />
-                      </motion.button>
-                    )}
-                    {chatMode ? (
-                      <motion.div 
-                        className="flex items-center gap-2.5"
-                        initial={{ x: -10, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        transition={{ delay: 0.1 }}
-                      >
-                        <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/30 ring-1 ring-white/30">
-                          <Bot className="w-4 h-4 text-white" strokeWidth={2.5} />
-                        </div>
-                        <div>
-                          <span className="text-sm font-bold text-gray-900 tracking-tight block drop-shadow-sm">
-                            {t('search.aiTravelAssistant')}
-                          </span>
-                          <span className="text-[10px] text-gray-600 font-medium drop-shadow-sm">
-                            Powered by AI
-                          </span>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div 
+                    
+                    <motion.div 
                         className="flex items-center gap-3"
                         initial={{ x: -10, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
@@ -1342,33 +598,20 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
                         />
                         <div>
                           <span className="text-sm font-bold text-gray-900 tracking-tight block drop-shadow-sm">
-                            {query ? t('search.searchResults') : getSiteName()}
+                            {query ? t('search.searchResults') : t('search.searchTours')}
                           </span>
                           <span className="text-[10px] text-gray-600 font-medium drop-shadow-sm">
-                            {query ? t('search.handPickedForYou') : t('search.popularSearches')}
+                            {query ? getSiteName() : t('search.browseByInterest')}
                           </span>
                         </div>
                       </motion.div>
-                    )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {chatMode && messages.length > 0 && (
-                      <motion.button
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        onClick={handleClearChat}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 bg-white/80 border-2 border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 shadow-sm hover:shadow-md"
-                      >
-                        <Sparkles className="w-3 h-3" strokeWidth={2.5} />
-                        <span>{t('search.newChat')}</span>
-                      </motion.button>
-                    )}
+                    
                     <motion.button
                       onClick={() => {
                         setIsExpanded(false);
-                        setChatMode(false);
+                        
                         setQuery('');
                       }}
                       whileHover={{ scale: 1.1, rotate: 90 }}
@@ -1383,233 +626,14 @@ const HeroSearchBar = ({ suggestion }: { suggestion: string }) => {
 
               {/* Results Area */}
               <div ref={chatContainerRef} className="overflow-y-auto custom-scrollbar flex-1 min-h-0" style={{ overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                {chatMode ? (
-                  /* Enhanced Chat Interface */
-                  <motion.div 
-                    className="p-5 space-y-4"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {messages.length === 0 && (
-                      <motion.div 
-                        className="bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 p-5 rounded-2xl border-2 border-blue-100 shadow-sm"
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ delay: 0.1 }}
-                      >
-                        <div className="flex items-start gap-3 mb-4">
-                          <motion.div 
-                            className="w-10 h-10 bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30"
-                            animate={{ 
-                              rotate: [0, 5, -5, 0],
-                              scale: [1, 1.05, 1]
-                            }}
-                            transition={{ 
-                              duration: 3,
-                              repeat: Infinity,
-                              ease: "easeInOut"
-                            }}
-                          >
-                            <Bot className="text-white" size={20} strokeWidth={2.5} />
-                          </motion.div>
-                          <div>
-                            <p className="font-bold text-gray-900 text-sm mb-1.5">
-                              {t('search.aiGreeting')}
-                            </p>
-                            <p className="text-gray-600 text-xs leading-relaxed">
-                              {t('search.askAiAnything')}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-2.5">
-                          {["Find me the best tour under $300", "Plan a 7-day itinerary", "What are the top tours?"].map((s, idx) => (
-                            <motion.button
-                              key={s}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: idx * 0.1 }}
-                              whileHover={{ scale: 1.05, y: -2 }}
-                              whileTap={{ scale: 0.95 }}
-                              onClick={() => sendMessage({ text: s })}
-                              className="px-3.5 py-2 bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:to-purple-50 border-2 border-blue-100 hover:border-blue-300 rounded-xl text-xs font-semibold text-gray-700 hover:text-blue-700 transition-all shadow-sm hover:shadow-md"
-                            >
-                              {s}
-                            </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {messages.map((m, idx) => {
-                      const messageTours = detectedToursByMessage[m.id] || [];
-                      const messageDestinations = detectedDestinationsByMessage[m.id] || [];
-                      const hasDetectedTours = messageTours.length > 0;
-                      const hasDetectedDestinations = messageDestinations.length > 0;
-                      const hasDetectedContent = hasDetectedTours || hasDetectedDestinations;
-                      const isUser = m.role === 'user';
-                      const isLastAssistantMessage = m.role === 'assistant' && idx === messages.length - 1;
-                      const isStreaming = isLastAssistantMessage && isGenerating;
-
-                      return (
-                        <div key={m.id}>
-                          <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.05 }}
-                            className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div
-                              className={`max-w-[88%] px-4 py-3 rounded-2xl text-sm sm:text-[15px] ${
-                                isUser
-                                  ? 'bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20'
-                                  : 'bg-white text-gray-800 border-2 border-gray-100 shadow-md'
-                              }`}
-                            >
-                              <div className="space-y-2">
-                                {renderContent(m.parts, m.id, hasDetectedContent, isUser)}
-                              </div>
-                            </div>
-                          </motion.div>
-                          
-                          {/* Show detected tours or destinations for this message (only when not streaming) */}
-                          {!isStreaming && (
-                            <>
-                              {hasDetectedTours && (
-                                <div className="mt-3 mb-2">
-                                  <TourSlider tours={messageTours} />
-                                </div>
-                              )}
-                              {hasDetectedDestinations && (
-                                <div className="mt-3 mb-2">
-                                  <DestinationSlider destinations={messageDestinations} />
-                                </div>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      );
-                    })}
-
-                    {isGenerating && (
-                      <motion.div 
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="flex items-center gap-3 text-gray-600 bg-white px-4 py-3 rounded-2xl border-2 border-gray-100 shadow-md"
-                      >
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        >
-                          <Loader2 className="w-5 h-5 text-blue-500" strokeWidth={2.5} />
-                        </motion.div>
-                        <div>
-                          <span className="text-sm font-semibold text-gray-900">{t('search.aiThinking')}</span>
-                          <p className="text-[10px] text-gray-500">{t('search.handPickedForYou')}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </motion.div>
-                ) : query ? (
+                {query ? (
                   <>
                     <TourSearchStatus search={tourSearch} query={query} />
                     <TourHits hits={tourSearch.tours} onHitClick={handleCloseDropdown} limit={5} />
                     <HeroPlaceResults query={query} onHitClick={handleCloseDropdown} tenantId={tenantId} />
                   </>
                 ) : (
-                  // Enhanced Trending Searches
-                  <motion.div 
-                    className="p-6 md:p-7"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <motion.div
-                        animate={{ 
-                          rotate: [0, 10, -10, 0],
-                          scale: [1, 1.1, 1]
-                        }}
-                        transition={{ 
-                          duration: 3,
-                          repeat: Infinity,
-                          ease: "easeInOut"
-                        }}
-                      >
-                        <Sparkles className="w-5 h-5 text-blue-500" strokeWidth={2.5} />
-                      </motion.div>
-                      <div>
-                        <span className="text-sm font-bold text-gray-900 tracking-tight block">
-                          {t('homepage.trendingNow')}
-                        </span>
-                        <span className="text-[10px] text-gray-500 font-medium">
-                          {t('search.mostPopular')}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2.5">
-                      {['Day Tours', 'Snorkeling', 'Desert Safari', 'Boat Trips', 'Sightseeing', 'Diving'].map((trend, idx) => (
-                        <motion.button
-                          key={trend}
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: idx * 0.05 }}
-                          whileHover={{ scale: 1.05, y: -2 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => {
-                            setQuery(trend);
-                            setIsExpanded(true);
-                            setChatMode(false);
-                          }}
-                          className="px-4 py-2.5 bg-gradient-to-br from-white to-gray-50 backdrop-blur-sm border-2 border-gray-100 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gradient-to-br hover:from-blue-50 hover:to-purple-50 hover:border-blue-300 hover:text-blue-700 hover:shadow-lg transition-all duration-300 group"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <Search className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" strokeWidth={2.5} />
-                            {trend}
-                          </span>
-                        </motion.button>
-                      ))}
-                    </div>
-
-                    {/* Enhanced AI Assistant CTA */}
-                    <motion.div 
-                      className="mt-7 pt-6 border-t-2 border-gray-100"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 }}
-                    >
-                      <motion.button
-                        onClick={handleOpenAIChat}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full relative overflow-hidden flex items-center justify-center gap-2.5 px-5 py-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 group"
-                      >
-                        <motion.div
-                          className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent"
-                          animate={{
-                            x: ['-100%', '200%'],
-                          }}
-                          transition={{
-                            duration: 2,
-                            repeat: Infinity,
-                            ease: "linear"
-                          }}
-                        />
-                        <Sparkles className="w-5 h-5 group-hover:rotate-12 transition-transform relative z-10" strokeWidth={2.5} />
-                        <span className="text-sm font-bold relative z-10">{t('search.aiTravelAssistant')}</span>
-                        <motion.div
-                          animate={{ x: [0, 4, 0] }}
-                          transition={{ duration: 1.5, repeat: Infinity }}
-                          className="relative z-10"
-                        >
-                          <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
-                        </motion.div>
-                      </motion.button>
-                      <p className="text-center text-[11px] text-gray-500 mt-3 font-medium">
-                        {t('search.handPickedForYou')}
-                      </p>
-                    </motion.div>
-                  </motion.div>
+                  <TripKinds title={t('search.browseByInterest')} kinds={kinds} onOpen={handleCloseDropdown} />
                 )}
               </div>
               </div>
@@ -1702,10 +726,13 @@ const BackgroundSlideshow = ({
 
 // --- Main HeroSection Component ---
 interface HeroSectionProps {
+  /** The kinds of trip this site sells, offered before a guest has typed anything. */
+  kinds?: TripKind[];
   initialSettings?: HeroSettings | null;
 }
 
-export default function HeroSection({ initialSettings }: HeroSectionProps = {}) {
+export default function HeroSection({ initialSettings, kinds }: HeroSectionProps = {}) {
+  const g = useTranslations('guest');
   const { settings } = useHeroSettings(initialSettings);
   const locale = useLocale();
   const rtl = isRTL(locale);
@@ -1755,11 +782,12 @@ export default function HeroSection({ initialSettings }: HeroSectionProps = {}) 
               )}
             </h1>
             <p className="mt-4 text-base sm:text-lg md:text-xl text-shadow font-light max-w-md mx-auto md:mx-0">
-              {settings.subtitle || 'Unforgettable excursions — discover amazing tours and experiences.'}
+              {settings.subtitle || g('heroText')}
             </p>
 
             <HeroSearchBar
               suggestion={currentSuggestion}
+              kinds={kinds}
             />
 
             {/* Trust Indicators */}

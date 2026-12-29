@@ -27,7 +27,7 @@ describe('rendered no-option catalogue tour', () => {
     const day = new Date().getDate();
     fireEvent.click(screen.getByRole('button', { name: String(day) }));
     fireEvent.click(screen.getByRole('button', { name: 'booking.checkAvailability' }));
-    await waitFor(() => expect(screen.getByText('Standard Tour Experience')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('standardOption')).toBeInTheDocument());
     expect(screen.getByText('09:00')).toBeInTheDocument();
     expect(screen.queryByText('Pricing option unavailable')).not.toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe('rendered civil-date request consistency', () => {
     expect(screen.getByRole('button', { name: '4 — booking.unavailable' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: '3' }));
     fireEvent.click(screen.getByRole('button', { name: 'booking.checkAvailability' }));
-    await waitFor(() => expect(screen.getByText('Standard Tour Experience')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('standardOption')).toBeInTheDocument());
     const availabilityUrl = mockFetch.mock.calls.map(([url]) => String(url)).find(url => url.includes('?date='));
     expect(new URL(availabilityUrl!, 'https://example.test').searchParams.get('date')).toBe('2026-10-03');
     fireEvent.click(screen.getByRole('button', { name: /09:00/ }));
@@ -65,8 +65,8 @@ describe('rendered departure availability state', () => {
     fireEvent.click(screen.getByRole('button', { name: 'booking.selectDate' }));
     fireEvent.click(screen.getByRole('button', { name: String(new Date().getDate()) }));
     fireEvent.click(screen.getByRole('button', { name: 'booking.checkAvailability' }));
-    await screen.findByText('Standard Tour Experience');
-    const message = 'No departures are available for this date. Please choose another date.';
+    await screen.findByText('standardOption');
+    const message = 'noTimes';
     if (future) {
       expect(screen.queryByText(message)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /09:00/ })).toBeEnabled();

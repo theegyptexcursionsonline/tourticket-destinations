@@ -60,7 +60,7 @@ async function DarkHero() {
       <div className="absolute inset-0 z-0 opacity-20">
         <Image
           src="/about.png" // Placeholder for a dark, stylish background image
-          alt="Abstract dark background"
+          alt=""
           layout="fill"
           objectFit="cover"
         />
@@ -97,9 +97,9 @@ export default async function AboutUsPage() {
         <div className="max-w-6xl mx-auto">
           {/* Hero Section */}
           <section className="text-center mb-16">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
+            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4">
               {t('about.title')}
-            </h1>
+            </h2>
             <p className="text-lg text-slate-600 max-w-3xl mx-auto">
               {t('about.aboutDescription')}
             </p>
@@ -110,7 +110,7 @@ export default async function AboutUsPage() {
             <div className="relative h-64 sm:h-80 lg:h-96 w-full rounded-lg overflow-hidden shadow-xl">
               <Image
                 src="/about.png" // Placeholder image
-                alt="A beautiful view of an ancient Egyptian site"
+                alt=""
                 layout="fill"
                 objectFit="cover"
               />

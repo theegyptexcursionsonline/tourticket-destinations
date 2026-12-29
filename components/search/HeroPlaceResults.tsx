@@ -88,7 +88,7 @@ function DestinationHits({
             </motion.div>
             <div className="flex-1 min-w-0">
               <div className="font-bold text-gray-900 text-sm md:text-base leading-snug mb-1.5 truncate group-hover:text-emerald-600 transition-colors duration-300">
-                {hit.name || 'Untitled Destination'}
+                {hit.name }
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-2 flex-wrap">
                 {hit.country && (
@@ -98,7 +98,7 @@ function DestinationHits({
                 )}
                 {hit.tourCount > 0 && (
                   <span className="bg-emerald-100 backdrop-blur-sm px-2.5 py-1 rounded-lg font-semibold text-emerald-700">
-                    {hit.tourCount} tours
+                    {t('guest.tripCount', { count: Number(hit.tourCount) })}
                   </span>
                 )}
               </div>
@@ -173,12 +173,12 @@ function CategoryHits({
             </motion.div>
             <div className="flex-1 min-w-0">
               <div className="font-bold text-gray-900 text-sm md:text-base leading-snug mb-1.5 truncate group-hover:text-purple-600 transition-colors duration-300">
-                {hit.name || 'Untitled Category'}
+                {hit.name }
               </div>
               <div className="text-[10px] md:text-xs text-gray-500 flex items-center gap-2 flex-wrap">
                 {hit.tourCount > 0 && (
                   <span className="bg-purple-100 backdrop-blur-sm px-2.5 py-1 rounded-lg font-semibold text-purple-700">
-                    {hit.tourCount} tours
+                    {t('guest.tripCount', { count: Number(hit.tourCount) })}
                   </span>
                 )}
               </div>

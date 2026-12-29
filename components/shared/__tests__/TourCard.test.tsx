@@ -33,8 +33,11 @@ describe('TourCard', () => {
     expect(screen.getByText('4 hours')).toBeInTheDocument()
   })
 
-  it('should render tour rating', () => {
+  it('shows a score only when guests gave one', () => {
     render(<TourCard tour={mockTour as any} />)
+    // 4.8 stands in the record, but no guest gave it.
+    expect(screen.queryByText('4.8')).not.toBeInTheDocument()
+    render(<TourCard tour={{ ...mockTour, reviewCount: 3 } as any} />)
     expect(screen.getByText('4.8')).toBeInTheDocument()
   })
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { provableRating } from '@/lib/tours/ratingDisplay';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { Tour } from '@/types';
@@ -20,6 +21,7 @@ interface TourCardProps {
 
 // Generic TourCard for general listings (e.g., search results)
 const TourCard: React.FC<{ tour: Tour }> = ({ tour }) => {
+  const score = provableRating(tour.rating, (tour as any).reviewCount ?? (tour as any).reviews);
   const { formatPrice } = useSettings();
   const t = useTranslations();
   const locale = useLocale();
@@ -58,7 +60,7 @@ const TourCard: React.FC<{ tour: Tour }> = ({ tour }) => {
           </h3>
           <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
             <div className="flex items-center gap-1.5"><Clock size={14} /><span>{formatDuration(tour.duration, locale)}</span></div>
-            <div className="flex items-center gap-1.5"><Star size={14} className="text-yellow-400 fill-current" /><span>{tour.rating?.toFixed(1) || 'N/A'}</span></div>
+            {score && <div className="flex items-center gap-1.5"><Star size={14} className="text-yellow-400 fill-current" /><span>{score.rating.toFixed(1)}</span></div>}
           </div>
           {/* The same price as the trip page heading, with "From" in the page language. */}
           <div className="mt-auto flex items-center justify-between">
@@ -76,6 +78,7 @@ export default TourCard;
 
 // Specialized UserTourCard for wishlists or user-specific areas
 export const UserTourCard: React.FC<TourCardProps> = ({ tour, onRemove }) => {
+  const score = provableRating(tour.rating, (tour as any).reviewCount ?? (tour as any).reviews);
   const { formatPrice } = useSettings();
   const { removeFromWishlist } = useWishlist();
 
@@ -112,7 +115,7 @@ export const UserTourCard: React.FC<TourCardProps> = ({ tour, onRemove }) => {
           </h3>
           <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
             <div className="flex items-center gap-1.5"><Clock size={14} /><span>{tour.duration}</span></div>
-            <div className="flex items-center gap-1.5"><Star size={14} className="text-yellow-500 fill-current" /><span>{tour.rating}</span></div>
+            {score && <div className="flex items-center gap-1.5"><Star size={14} className="text-yellow-500 fill-current" /><span>{score.rating.toFixed(1)}</span></div>}
           </div>
           <div className="mt-auto flex items-end justify-between">
             <div className="text-end">

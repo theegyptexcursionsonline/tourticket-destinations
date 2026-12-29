@@ -1,6 +1,5 @@
 // components/PopularInterestServer.tsx
 'use client';
-
 import React from 'react';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
@@ -56,6 +55,8 @@ const InterestCard = ({
   categoryPage?: CategoryPage;
   rtl: boolean;
 }) => {
+  const g = useTranslations('guest');
+  const t = useTranslations();
   const linkUrl = categoryPage?.isPublished
     ? `/category/${categoryPage.slug}`
     : interest.type === 'attraction'
@@ -94,7 +95,7 @@ const InterestCard = ({
       {interest.featured && (
         <div className={`absolute top-4 ${rtl ? 'right-4' : 'left-4'} z-20 flex items-center gap-1 rounded-full bg-[var(--primary-color)] px-4 py-1.5 text-xs font-bold text-white shadow-lg`}>
           <Sparkles className="w-3 h-3" />
-          Featured
+          {g('featured')}
         </div>
       )}
 
@@ -102,7 +103,7 @@ const InterestCard = ({
       {(interest.products ?? 0) > 50 && (
         <div className={`absolute top-4 ${rtl ? 'left-4' : 'right-4'} z-20 flex items-center gap-1 rounded-full border border-white/50 bg-white/90 px-4 py-1.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-sm`}>
           <TrendingUp className="w-3 h-3" />
-          Trending
+          {g('trending')}
         </div>
       )}
 
@@ -114,7 +115,7 @@ const InterestCard = ({
         <div className="flex items-center justify-between">
           {typeof interest.products === 'number' ? (
             <p className="text-white/90 font-medium">
-              {interest.products} experiences
+              {t('ui.experienceCount', { count: interest.products })}
             </p>
           ) : <span />}
           <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-all">

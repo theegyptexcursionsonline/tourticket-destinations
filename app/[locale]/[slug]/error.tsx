@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 
 export default function TourDetailError({
@@ -10,6 +11,7 @@ export default function TourDetailError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const g = useTranslations('guest');
   useEffect(() => {
     console.error('[TourDetail] Page error:', {
       message: error.message,
@@ -28,26 +30,26 @@ export default function TourDetailError({
             </svg>
           </div>
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{g('pageFailedTitle')}</h1>
         <p className="text-gray-600 mb-6">
-          We couldn&apos;t load this page. This might be a temporary issue — please try again.
+          {g('pageFailedText')}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={reset}
             className="px-6 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium"
           >
-            Try Again
+            {g('tryAgain')}
           </button>
           <Link
             href="/"
             className="px-6 py-2.5 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
           >
-            Go Home
+            {g('toHome')}
           </Link>
         </div>
         {error.digest && (
-          <p className="mt-6 text-xs text-gray-400">Error ID: {error.digest}</p>
+          <p className="mt-6 text-xs text-gray-400">{g('errorNumber', { code: error.digest })}</p>
         )}
       </div>
     </div>

@@ -1,7 +1,8 @@
 // app/egypt/page.tsx
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import React from 'react';
-import Image from 'next/image';
+import Image from '@/components/shared/SafeImage';
 import { Link } from '@/i18n/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -60,7 +61,7 @@ async function fetchTours(tenantId: string): Promise<Tour[] | null> {
       .exec();
 
     // Convert MongoDB documents to plain objects
-    return JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour))));
+    return JSON.parse(JSON.stringify(tours.map((tour: any) => withProvenScore(atSellingPrice(tour)))));
   } catch (error) {
     console.error('Failed to fetch tours:', error);
     return null;

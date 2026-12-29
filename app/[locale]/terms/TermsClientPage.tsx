@@ -19,7 +19,7 @@ function DarkHero() {
       <div className="absolute inset-0 z-0 opacity-20">
         <Image
           src="/about.png" // Placeholder for a dark, stylish background image
-          alt="Abstract dark background"
+          alt=""
           layout="fill"
           objectFit="cover"
         />

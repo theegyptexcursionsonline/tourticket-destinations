@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import TourPriceDisplay from '@/components/pricing/TourPriceDisplay';
 
+jest.mock('next-intl', () => require('@/test-support/realIntl').realIntl(() => 'en'));
 const formatPrice = (value: number) => `$${value.toFixed(2)}`;
 
 describe('TourPriceDisplay', () => {
@@ -42,7 +43,7 @@ describe('TourPriceDisplay', () => {
   it('says price on request when nothing is priced', () => {
     render(<TourPriceDisplay tour={{ discountPrice: 0, bookingOptions: [{ price: 0 }] }} formatPrice={formatPrice} />);
     expect(screen.getByTestId('tour-base-price')).toHaveAttribute('data-price-state', 'on-request');
-    expect(screen.getByText('price.onRequest')).toBeInTheDocument();
+    expect(screen.getByText('Price on request')).toBeInTheDocument();
     expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
   });
 });

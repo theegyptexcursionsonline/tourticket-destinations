@@ -1,5 +1,6 @@
 // app/tours/page.tsx
 import { publicPlace } from '@/lib/content/publicContentFilter';
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice } from '@/lib/pricing/displayPrice';
 import { pageWords } from '@/lib/seo/pageWords';
 import React from 'react';
@@ -49,7 +50,7 @@ async function getAllTours(tenantId: string): Promise<ITour[]> {
     .lean();
   
   // Serialize the data to pass to the client component
-  return JSON.parse(JSON.stringify(tours.map((tour: any) => atSellingPrice(tour))));
+  return JSON.parse(JSON.stringify(tours.map((tour: any) => withProvenScore(atSellingPrice(tour)))));
 }
 
 // The main server component for the /tours route

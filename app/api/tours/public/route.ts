@@ -1,4 +1,5 @@
 // app/api/tours/public/route.ts (PUBLIC API)
+import { withProvenScore } from '@/lib/tours/ratingDisplay';
 import { atSellingPrice, OPTION_PRICE_FIELDS } from '@/lib/pricing/displayPrice';
 import dbConnect from '@/lib/dbConnect';
 import Tour from '@/lib/models/Tour';
@@ -41,7 +42,7 @@ export async function GET(_request: NextRequest) {
     
     const response = NextResponse.json({
       success: true,
-      data: tours.map((tour: any) => atSellingPrice(tour))
+      data: tours.map((tour: any) => withProvenScore(atSellingPrice(tour)))
     });
 
     // NO CACHING - Real-time data from admin panel

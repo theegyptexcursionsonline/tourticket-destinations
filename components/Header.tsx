@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import type { TripKind } from '@/components/search/TripKinds';
 import { Link } from '@/i18n/navigation';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/contexts/AuthContext';
@@ -466,7 +467,7 @@ const MobileMenu: FC<{
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 <button onClick={() => { onOpenSearch(); onClose(); }} className="w-full flex items-center gap-3 p-4 rounded-lg text-start bg-slate-100">
                   <Search size={20} className="text-slate-500" />
-                  <span className="text-slate-700">Search tours & tickets</span>
+                  <span className="text-slate-700">{t('search.searchTours')}</span>
                 </button>
 
                 <div>
@@ -724,6 +725,7 @@ export default function Header({
       <HeaderSearch
         isOpen={isMobileSearchOpen}
         onClose={handleMobileSearchClose}
+        kinds={categories as TripKind[]}
       />
 
       {/* Auth modal */}

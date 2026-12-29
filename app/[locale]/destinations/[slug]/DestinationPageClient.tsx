@@ -4,12 +4,12 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from '@/components/shared/SafeImage';
 import { Link } from '@/i18n/navigation';
 import {
-    ArrowRight, Star, Tag, Clock, Users, ChevronLeft, ChevronRight,
+    ArrowRight, Star, Tag, Clock, ChevronLeft, ChevronRight,
     ShoppingCart, Award, MapPin, CheckCircle2,
     Calendar, Shield, Heart, MessageCircle,
     Sun, DollarSign, Languages, Phone,
-    Search, Plus, Minus, ChevronUp, X, Sparkles, Compass,
-    Bot, Loader2, ArrowLeft, Send
+    Search, Plus, Minus, ChevronUp, X, Compass,
+    ArrowLeft, 
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -18,20 +18,13 @@ import { useSettings } from '@/hooks/useSettings';
 import { useLocale } from 'next-intl';
 import { isRTL } from '@/i18n/config';
 import BookingSidebar from '@/components/BookingSidebar';
-import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { motion, AnimatePresence } from 'framer-motion';
 import 'instantsearch.css/themes/satellite.css';
-import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
 import {
   getDestinationCategories,
   getDestinationPageSearchResults,
   getDestinationTrendingSearches,
 } from '@/lib/destinationPageSearch';
-import { filterSearchHitsByTenant } from '@/lib/tenantSearchHitFilter';
 import { imageMetadataFor } from '@/lib/content/imageMetadata';
 import { curateDestinationTours } from '@/lib/content/destinationTourCuration';
 import { buildContentBreadcrumbs } from '@/lib/content/breadcrumbs';
@@ -39,7 +32,6 @@ import ContentBreadcrumbs from '@/components/navigation/ContentBreadcrumbs';
 import { contentPath } from '@/lib/content/contentUrl';
 import ListingPrice from '@/components/pricing/ListingPrice';
 import { bookingTerms } from '@/lib/policy/bookingTerms';
-import { findSiteTour } from '@/lib/search/searchSiteTours';
 
 const DESTINATION_HERO_FALLBACK_IMAGE = '/hero2.jpg';
 
@@ -1006,14 +998,6 @@ function useDestinationPageLocale() {
 
 const hasArabicChars = (value: string): boolean => /[\u0600-\u06FF]/.test(value);
 
-// Algolia Configuration
-const ALGOLIA_APP_ID = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || 'WMDNV9WSOI';
-const ALGOLIA_SEARCH_KEY = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY || 'f485b4906072cedbd2f51a46e5ac2637';
-const INDEX_DESTINATIONS = 'destinations';
-const AGENT_ID = 'fb2ac93a-1b89-40e2-a9cb-c85c1bbd978e';
-
-const searchClient = algoliasearch(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
-
 // --- Hero Helper Hooks ---
 const useSlidingText = (texts: string[], interval = 3000) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -1138,98 +1122,6 @@ const TourSlider = ({ tours, onHitClick }: { tours: any[]; onHitClick?: () => vo
       >
         {tours.map((tour, idx) => (
           <TourCard key={`${tour.slug}-${idx}`} tour={tour} onHitClick={onHitClick} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Destination Slider Component for AI Chat
-const DestinationSlider = ({ destinations }: { destinations: any[] }) => {
-  const { rtl, copy } = useDestinationPageLocale();
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const PrevArrow = rtl ? ChevronRight : ChevronLeft;
-  const NextArrow = rtl ? ChevronLeft : ChevronRight;
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (!sliderRef.current) return;
-    const scrollAmount = 280;
-    const baseOffset = direction === 'left' ? -scrollAmount : scrollAmount;
-    sliderRef.current.scrollBy({
-      left: rtl ? -baseOffset : baseOffset,
-      behavior: 'smooth',
-    });
-  };
-
-  return (
-    <div className="relative w-full my-3">
-      {destinations.length > 1 && (
-        <>
-          <button
-            onClick={() => scroll('left')}
-            aria-label={copy.scrollLeft}
-            className="absolute start-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:bg-white transition-all"
-          >
-            <PrevArrow className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => scroll('right')}
-            aria-label={copy.scrollRight}
-            className="absolute end-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full shadow-lg flex items-center justify-center hover:bg-white transition-all"
-          >
-            <NextArrow className="w-3.5 h-3.5" />
-          </button>
-        </>
-      )}
-      <div
-        ref={sliderRef}
-        className="flex gap-2.5 overflow-x-auto scrollbar-hide scroll-smooth py-1 px-1"
-      >
-        {destinations.map((destination, idx) => (
-          <a
-            key={idx}
-            href={contentPath('destination', destination.slug, destination.urlType, null, destination.parentPage?.slug)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block flex-shrink-0 w-[260px] bg-white rounded-xl overflow-hidden border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-          >
-            {destination.image && (
-              <div className="relative h-36 bg-gradient-to-br from-emerald-100 to-teal-100 overflow-hidden">
-                <Image
-                  src={destination.image}
-                  alt={destination.name}
-                  fill
-                  unoptimized
-                  sizes="260px"
-                  className="object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                {destination.isFeatured && (
-                  <div className="absolute top-2 start-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-0.5 shadow-md">
-                    <Star className="w-2.5 h-2.5 fill-current" />
-                    {copy.featured}
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="p-3">
-              <h3 className="font-semibold text-sm mb-2 line-clamp-2 group-hover:text-emerald-600 transition-colors leading-tight">
-                {destination.name}
-              </h3>
-              {destination.description && (
-                <p className="text-gray-500 text-[11px] mb-2 line-clamp-2">
-                  {destination.description}
-                </p>
-              )}
-              {(Number(destination.tourCount) || 0) > 0 && (
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                  <div className="flex items-center gap-1 text-gray-500 text-[11px]">
-                    <MapPin className="w-3 h-3 text-emerald-500" />
-                    <span>{copy.toursCount(destination.tourCount)}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </a>
         ))}
       </div>
     </div>
@@ -1412,17 +1304,11 @@ const HeroSearchBar = ({
   allCategories: Category[];
 }) => {
   const { rtl, copy } = useDestinationPageLocale();
-  const BackArrow = rtl ? ArrowRight : ArrowLeft;
   const [query, setQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [chatMode, setChatMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [detectedToursByMessage, setDetectedToursByMessage] = useState<Record<string, any[]>>({});
-  const [detectedDestinationsByMessage, setDetectedDestinationsByMessage] = useState<Record<string, any[]>>({});
-  const activeTenantId = tenantId || 'default';
   const searchResults = getDestinationPageSearchResults({
     query,
     destination,
@@ -1441,29 +1327,12 @@ const HeroSearchBar = ({
     searchResults.categories.length > 0;
   const shouldShowSearchDropdown = isExpanded || (isSearchFocused && Boolean(query.trim()));
 
-  const {
-    messages,
-    sendMessage,
-    status,
-    stop,
-    setMessages,
-  } = useChat({
-    transport: new DefaultChatTransport({
-      api: `https://${ALGOLIA_APP_ID}.algolia.net/agent-studio/1/agents/${AGENT_ID}/completions?stream=true&compatibilityMode=ai-sdk-5`,
-      headers: {
-        'x-algolia-application-id': ALGOLIA_APP_ID,
-        'x-algolia-api-key': ALGOLIA_SEARCH_KEY,
-      },
-    }),
-  });
-  const isGenerating = status === 'submitted' || status === 'streaming';
-
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsExpanded(false);
         setIsSearchFocused(false);
-        setChatMode(false);
+        
       }
     };
 
@@ -1483,405 +1352,17 @@ const HeroSearchBar = ({
     }
   }, [isExpanded]);
 
-  // Track if user has manually scrolled away from bottom
-  const [userHasScrolledUp, setUserHasScrolledUp] = useState(false);
-  const isScrollingRef = useRef(false);
-  
-  // Auto-scroll only when user hasn't manually scrolled up
-  useEffect(() => {
-    if (!chatContainerRef.current || userHasScrolledUp) return;
-    
-    const container = chatContainerRef.current;
-    setTimeout(() => {
-      if (!userHasScrolledUp && container) {
-        container.scrollTop = container.scrollHeight;
-      }
-    }, 100);
-  }, [messages, isGenerating, userHasScrolledUp]);
-  
-  // Track manual scrolling - let user scroll freely
-  useEffect(() => {
-    const container = chatContainerRef.current;
-    if (!container || !chatMode) return;
-    
-    let scrollTimeout: NodeJS.Timeout | undefined;
-    
-    const handleScroll = () => {
-      // Don't interfere if this is a programmatic scroll
-      if (isScrollingRef.current) return;
-      
-      clearTimeout(scrollTimeout);
-      
-      // Check if user is at the bottom
-      const isAtBottom = Math.abs(container.scrollHeight - container.scrollTop - container.clientHeight) < 5;
-      
-      if (isAtBottom) {
-        // User scrolled back to bottom - re-enable auto-scroll
-        setUserHasScrolledUp(false);
-      } else {
-        // User scrolled away from bottom - disable auto-scroll
-        setUserHasScrolledUp(true);
-      }
-    };
-    
-    container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      container.removeEventListener('scroll', handleScroll);
-      clearTimeout(scrollTimeout);
-    };
-  }, [chatMode]);
-
   const handleCloseDropdown = useCallback(() => {
     setIsExpanded(false);
     setIsSearchFocused(false);
-    setChatMode(false);
+    
   }, []);
-
-  const handleClearChat = () => {
-    setDetectedToursByMessage({});
-    setDetectedDestinationsByMessage({});
-    setMessages([]);
-    setTimeout(() => {
-      if (chatContainerRef.current) {
-        chatContainerRef.current.scrollTop = 0;
-      }
-    }, 100);
-  };
-
-  const handleOpenAIChat = () => {
-    setIsExpanded(true);
-    setChatMode(true);
-    if (query) {
-      setTimeout(() => sendMessage({ text: query }), 300);
-      setQuery('');
-    }
-    setTimeout(() => {
-      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 200);
-  };
-
-  const handleBackToSearch = () => {
-    setChatMode(false);
-    setTimeout(() => {
-      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 150);
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-    if (chatMode) {
-      sendMessage({ text: query });
-      setQuery('');
-    } else {
-      setIsExpanded(true);
-    }
+    setIsExpanded(true);
   };
-
-  const detectAndFetchTours = useCallback(async (text: string) => {
-    try {
-      const tourPatterns = [
-        /(?:^|\n)\s*(?:\d+\.\s*)?(?:Cairo:|Luxor:|Aswan:|Alexandria:|Hurghada:|Sharm El Sheikh:)?\s*([^($\n—]+?)\s+(?:\(\$|—\s*\$)(\d+)\)?/gm,
-        /(?:^|\n)\s*(?:\d+\.\s*)?([A-Z][^($\n—]+?Tour[^($\n—]*?)\s+(?:\(\$|—\s*\$)(\d+)\)?/gm,
-        /\*\*([^*]+?)\*\*\s+(?:\(\$|—\s*\$)(\d+)\)?/g,
-        /(?:^|\n)\s*(?:\d+\.\s*)?([^—\n]{15,}?)\s+—\s*\$(\d+)/gm,
-      ];
-
-      const potentialTours = new Map<string, number>();
-
-      for (const pattern of tourPatterns) {
-        const matches = text.matchAll(pattern);
-        for (const match of matches) {
-          if (match[1]) {
-            const title = match[1].trim().replace(/^(Cairo:|Luxor:|Aswan:|Alexandria:|Hurghada:|Sharm El Sheikh:)\s*/i, '');
-            const price = match[2] ? parseInt(match[2]) : 0;
-            if (title.length > 10) {
-              potentialTours.set(title, price);
-            }
-          }
-        }
-      }
-
-      if (potentialTours.size > 0) {
-        const toursArray = Array.from(potentialTours.entries()).slice(0, 4);
-        const searchPromises = toursArray.map(async ([tourTitle]) => {
-          try {
-            return await findSiteTour(tourTitle);
-          } catch (error) {
-            console.error('Error searching for tour:', tourTitle, error);
-            return null;
-          }
-        });
-
-        const tours = (await Promise.all(searchPromises)).filter(Boolean);
-        if (tours.length > 0) {
-          const uniqueTours = tours.reduce((acc: any[], tour: any) => {
-            const tourId = tour.slug || tour.objectID;
-            if (!acc.find(t => (t.slug || t.objectID) === tourId)) {
-              acc.push(tour);
-            }
-            return acc;
-          }, []);
-
-          return uniqueTours.map((tour: any) => ({
-            slug: tour.slug || tour.objectID,
-            title: tour.title || copy.untitledTour,
-            image: tour.image || tour.images?.[0] || tour.primaryImage,
-            location: tour.location,
-            duration: tour.duration,
-            rating: tour.rating,
-            reviews: tour.reviews,
-            price: tour.discountPrice || tour.price,
-            discountPrice: tour.discountPrice,
-            originalPrice: tour.price,
-            isFeatured: tour.isFeatured,
-          }));
-        }
-      }
-    } catch (error) {
-      console.error('Error detecting tours:', error);
-    }
-    return [];
-  }, [copy.untitledTour]);
-
-  const detectAndFetchDestinations = useCallback(async (text: string) => {
-    try {
-      const destinationNames = new Map<string, boolean>();
-
-      const egyptDestinations = ['Cairo', 'Luxor', 'Aswan', 'Alexandria', 'Hurghada', 'Sharm El Sheikh', 'Dahab', 'Makadi Bay', 'Marsa Alam', 'El Gouna'];
-
-      for (const dest of egyptDestinations) {
-        const patterns = [
-          new RegExp(`(?:^|\\n)\\s*(?:\\d+\\.\\s*)?${dest}:`, 'im'),
-          new RegExp(`(?:^|\\n)\\s*(?:\\d+\\.\\s*\\n)?\\s*${dest}\\s*(?:\\n|$)`, 'im'),
-          new RegExp(`\\*\\*${dest}\\*\\*`, 'im')
-        ];
-
-        if (patterns.some(pattern => pattern.test(text))) {
-          destinationNames.set(dest, true);
-        }
-      }
-
-      if (destinationNames.size > 0) {
-        const destsArray = Array.from(destinationNames.keys()).slice(0, 4);
-        const searchPromises = destsArray.map(async (destName) => {
-          try {
-            const response = await searchClient.search([{
-              indexName: INDEX_DESTINATIONS,
-              params: {
-                query: destName,
-                hitsPerPage: 8,
-              }
-            }]);
-            const firstResult = response.results[0] as any;
-            return filterSearchHitsByTenant((firstResult?.hits || []) as any[], activeTenantId)[0];
-          } catch (error) {
-            console.error('Error searching for destination:', destName, error);
-            return null;
-          }
-        });
-
-        const destinations = (await Promise.all(searchPromises)).filter(Boolean);
-        if (destinations.length > 0) {
-          const uniqueDestinations = destinations.reduce((acc: any[], dest: any) => {
-            const destId = dest.slug || dest.objectID;
-            if (!acc.find(d => (d.slug || d.objectID) === destId)) {
-              acc.push(dest);
-            }
-            return acc;
-          }, []);
-
-          return uniqueDestinations.map((dest: any) => ({
-            slug: dest.slug || dest.objectID,
-            name: dest.name || copy.untitledDestination,
-            image: dest.image || dest.images?.[0] || dest.primaryImage,
-            description: dest.description,
-            tourCount: dest.tourCount,
-            isFeatured: dest.isFeatured,
-          }));
-        }
-      }
-    } catch (error) {
-      console.error('Error detecting destinations:', error);
-    }
-    return [];
-  }, [activeTenantId, copy.untitledDestination]);
-
-  const renderToolOutput = useCallback((obj: any) => {
-    if (Array.isArray(obj)) {
-      const tours = filterSearchHitsByTenant(obj as any[], activeTenantId)
-        .map((item) => ({
-          slug: item.slug || item.objectID,
-          title: item.title,
-          image: item.image || item.images?.[0] || item.primaryImage,
-          location: item.location,
-          duration: item.duration,
-          rating: item.rating,
-          reviews: item.reviews,
-          price: item.discountPrice || item.price,
-        }))
-        .filter((item) => item.title && item.slug);
-      if (tours.length > 0) return <TourSlider tours={tours} onHitClick={handleCloseDropdown} />;
-    }
-    if (obj?.hits && Array.isArray(obj.hits)) {
-      const tours = filterSearchHitsByTenant(obj.hits as any[], activeTenantId)
-        .map((item: any) => ({
-          slug: item.slug || item.objectID,
-          title: item.title,
-          image: item.image || item.images?.[0] || item.primaryImage,
-          location: item.location,
-          duration: item.duration,
-          rating: item.rating,
-          reviews: item.reviews,
-          price: item.discountPrice || item.price,
-        }))
-        .filter((item: any) => item.title && item.slug);
-      if (tours.length > 0) return <TourSlider tours={tours} onHitClick={handleCloseDropdown} />;
-    }
-    if (obj?.title && obj?.slug && filterSearchHitsByTenant([obj], activeTenantId).length > 0) {
-      return <TourSlider tours={[obj]} onHitClick={handleCloseDropdown} />;
-    }
-    return (
-      <pre className="bg-gray-900 text-gray-100 p-2 rounded-lg text-[10px] overflow-x-auto">
-        {JSON.stringify(obj, null, 2)}
-      </pre>
-    );
-  }, [activeTenantId, handleCloseDropdown]);
-
-  useEffect(() => {
-    if (isGenerating) return;
-    const lastMessage = messages[messages.length - 1];
-
-    if (!lastMessage || lastMessage.role === 'user') {
-      return;
-    }
-
-    if (lastMessage.role === 'assistant') {
-      const messageId = lastMessage.id;
-      if (detectedToursByMessage[messageId] || detectedDestinationsByMessage[messageId]) {
-        return;
-      }
-
-      const textParts = lastMessage.parts?.filter((p: any) => p.type === 'text') || [];
-      const fullText = textParts.map((p: any) => p.text).join(' ');
-
-      // Detect if it's a destination-focused response (no prices, mentions destinations)
-      const hasDestinationPattern = /destination/i.test(fullText) &&
-                                    !(/\$\d+/i.test(fullText)) &&
-                                    (/(?:^|\n)\s*(?:\d+\.\s*)?\s*(?:Cairo|Luxor|Aswan|Alexandria|Hurghada|Sharm|Dahab)/im.test(fullText) ||
-                                     /\*\*(?:Cairo|Luxor|Aswan|Alexandria|Hurghada|Sharm|Dahab)\*\*/i.test(fullText));
-
-      // Detect if it's a tour-focused response (has prices)
-      const hasTourPattern = /\$\d+/i.test(fullText) ||
-                            (/tour/i.test(fullText) && /\(\$\d+\)/i.test(fullText));
-
-      if (hasDestinationPattern) {
-        detectAndFetchDestinations(fullText).then(destinations => {
-          if (destinations.length > 0) {
-            setDetectedDestinationsByMessage(prev => ({
-              ...prev,
-              [messageId]: destinations
-            }));
-          }
-        });
-      } else if (hasTourPattern) {
-        detectAndFetchTours(fullText).then(tours => {
-          if (tours.length > 0) {
-            setDetectedToursByMessage(prev => ({
-              ...prev,
-              [messageId]: tours
-            }));
-          }
-        });
-      }
-    }
-  }, [messages, isGenerating, detectAndFetchTours, detectAndFetchDestinations, detectedToursByMessage, detectedDestinationsByMessage]);
-
-  const renderContent = useCallback((parts: any[], messageId?: string, hideDetails: boolean = false, isUser: boolean = false) => {
-    const hasDetectedTours = messageId && detectedToursByMessage[messageId];
-
-    return parts.map((part: any, idx: number) => {
-      if (part.type === 'tool-result') {
-        try {
-          const obj = JSON.parse(part.text);
-          return <div key={idx} className="my-2">{renderToolOutput(obj)}</div>;
-        } catch {
-          return <pre key={idx} className="text-[10px]">{part.text}</pre>;
-        }
-      }
-      if (part.type === 'text') {
-        // User message styling
-        if (isUser) {
-          return (
-            <div key={idx} className="leading-relaxed font-medium">
-              {part.text}
-            </div>
-          );
-        }
-
-        // If we have detected tours/destinations, show a simplified version of the text
-        if (hideDetails) {
-          const lines = part.text.split('\n');
-          const introLines = [];
-          let foundTourContent = false;
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-
-            if (
-              /^(?:Luxor|Cairo|Aswan|Alexandria|Hurghada|Sharm El Sheikh|Makadi Bay|From):/i.test(trimmed) ||
-              /^(\d+[\.\)]\s*|^\d+\s*$)/.test(trimmed) ||
-              /^(?:Duration|Highlights?|Why you'?ll love it|Price|From|Perfect for):/i.test(trimmed) ||
-              /\(\$\d+\)/.test(trimmed) ||
-              /^\*\*[A-Z]/.test(trimmed) ||
-              /^[A-Z][a-zA-Z\s]{10,}(?:Tour|Day|Trip|Experience|Adventure)/.test(trimmed) ||
-              /^[•\-\*]\s*(?:Price|Duration|Highlights|Perfect)/i.test(trimmed)
-            ) {
-              foundTourContent = true;
-              break;
-            }
-
-            introLines.push(line);
-          }
-
-          const introText = introLines.join('\n').trim();
-
-          if (foundTourContent && (!introText || introText.length < 20)) {
-            return (
-              <div key={idx} className="text-gray-800 text-sm leading-relaxed">
-                {hasDetectedTours ? copy.hereAreTours : copy.hereAreDestinations}
-              </div>
-            );
-          }
-
-          if (introText && introText.length >= 20) {
-            return (
-              <div key={idx} className="prose prose-sm max-w-none text-gray-800 leading-relaxed text-sm sm:text-[15px]">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                  {introText}
-                </ReactMarkdown>
-              </div>
-            );
-          }
-
-          return (
-            <div key={idx} className="text-gray-800 text-sm leading-relaxed">
-              {hasDetectedTours ? copy.hereAreTours : copy.hereAreDestinations}
-            </div>
-          );
-        }
-
-        return (
-        <div key={idx} className="prose prose-sm max-w-none text-gray-800 leading-relaxed text-sm sm:text-[15px]">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-            {part.text}
-          </ReactMarkdown>
-        </div>
-        );
-      }
-      return null;
-    }).filter(Boolean);
-  }, [copy.hereAreDestinations, copy.hereAreTours, detectedToursByMessage, renderToolOutput]);
 
   return (
     <div className="mt-4 sm:mt-6 lg:mt-8 w-full flex justify-center md:justify-start px-2 sm:px-4 md:px-0" ref={containerRef}>
@@ -1912,16 +1393,9 @@ const HeroSearchBar = ({
                     setIsSearchFocused(true);
                     setIsExpanded(true);
                   }}
-                  onKeyDown={(e) => {
-                    if (chatMode && e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSubmit(e);
-                    }
-                  }}
-                  placeholder={chatMode ? copy.askAiAnything : suggestion}
+                  placeholder={suggestion}
                   className={`w-full py-3 md:py-4 text-sm md:text-base text-gray-900 placeholder-gray-400 font-medium bg-transparent outline-none rounded-full relative z-10 ${rtl ? 'pe-14 md:pe-16 ps-24 md:ps-28 text-right' : 'ps-14 md:ps-16 pe-24 md:pe-28 text-left'}`}
                   style={{ cursor: 'text' }}
-                  disabled={chatMode && isGenerating}
                 />
 
                 <div className={`absolute top-1/2 transform -translate-y-1/2 z-10 ${rtl ? 'end-4 md:end-5' : 'start-4 md:start-5'}`}>
@@ -1953,7 +1427,7 @@ const HeroSearchBar = ({
                         setQuery('');
                         setIsExpanded(false);
                         setIsSearchFocused(false);
-                        setChatMode(false);
+                        
                       }}
                       className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
                       aria-label={copy.clearSearch}
@@ -1962,74 +1436,16 @@ const HeroSearchBar = ({
                     </button>
                   ) : null}
 
-                  {chatMode ? (
-                    <>
-                      <motion.button
-                        type="button"
-                        onClick={() => {
-                          if (isGenerating) {
-                            stop();
-                          } else {
-                            handleSubmit(new Event('submit') as any);
-                          }
-                        }}
-                        className={`px-3 md:px-3.5 py-1.5 md:py-2 rounded-xl font-semibold text-white flex items-center gap-1.5 transition-all ${
-                          isGenerating ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-md'
-                        }`}
-                      >
-                        {isGenerating ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                            <span className="text-[11px] md:text-xs">{copy.stop}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-3.5 md:w-4 h-3.5 md:h-4" />
-                            <span className="text-[11px] md:text-xs">{copy.send}</span>
-                          </>
-                        )}
-                      </motion.button>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ rotate: 180, opacity: 0, scale: 0.5 }}
-                          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                        >
-                          <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                            <ChevronUp className="w-4 h-4 text-white" />
-                          </div>
-                        </motion.div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <motion.button
-                        type="button"
-                        onClick={handleOpenAIChat}
-                        animate={{
-                          rotate: [0, 15, -15, 0],
-                          scale: [1, 1.1, 1]
-                        }}
-                        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                        whileHover={{ scale: 1.15 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-md cursor-pointer hover:shadow-lg hover:from-blue-500 hover:to-purple-600 transition-all"
-                        aria-label={copy.openAiAssistant}
-                      >
-                        <Sparkles className="w-4 h-4 text-white" />
-                      </motion.button>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ rotate: 180, opacity: 0, scale: 0.5 }}
-                          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                        >
-                          <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                            <ChevronUp className="w-4 h-4 text-white" />
-                          </div>
-                        </motion.div>
-                      )}
-                    </>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ rotate: 180, opacity: 0, scale: 0.5 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                    >
+                      <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                        <ChevronUp className="w-4 h-4 text-white" />
+                      </div>
+                    </motion.div>
                   )}
                 </div>
               </div>
@@ -2051,20 +1467,7 @@ const HeroSearchBar = ({
               <div className="px-6 py-4 border-b border-gray-100/50 bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 backdrop-blur-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    {chatMode ? (
-                      <>
-                        <button
-                          onClick={handleBackToSearch}
-                          className={`${rtl ? 'ms-1' : 'me-1'} p-1.5 hover:bg-white/80 rounded-lg transition-colors`}
-                        >
-                          <BackArrow className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <Bot className="w-4 h-4 text-blue-500" />
-                        <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                          {copy.aiDestinationAssistant}
-                        </span>
-                      </>
-                    ) : (
+                    {(
                       <>
                         <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                         <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -2074,19 +1477,7 @@ const HeroSearchBar = ({
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    {chatMode && messages.length > 0 && (
-                      <motion.button
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        onClick={handleClearChat}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition-all duration-200 bg-white/80 border border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        <span className="hidden sm:inline">{copy.newChat}</span>
-                      </motion.button>
-                    )}
+                    
                     <button
                       onClick={handleCloseDropdown}
                       className="text-gray-400 hover:text-gray-700 transition-all duration-200 p-2 rounded-full hover:bg-white/80 hover:shadow-md group"
@@ -2097,65 +1488,8 @@ const HeroSearchBar = ({
                 </div>
               </div>
 
-              <div ref={chatContainerRef} className="overflow-y-auto custom-scrollbar" style={{ maxHeight: 'calc(65vh - 120px)' }}>
-                {chatMode ? (
-                  <div className="p-4 sm:p-6 space-y-4">
-                    {messages.length === 0 ? (
-                      <div className="text-center py-12">
-                        <Bot className="w-12 h-12 text-blue-400 mx-auto mb-3 opacity-60" />
-                        <p className="text-gray-500 text-sm">{copy.askDestinationPrompt}</p>
-                      </div>
-                    ) : (
-                      messages.map((msg, idx) => {
-                        const messageTours = detectedToursByMessage[msg.id] || [];
-                        const messageDestinations = detectedDestinationsByMessage[msg.id] || [];
-                        const hasDetectedTours = messageTours.length > 0;
-                        const hasDetectedDestinations = messageDestinations.length > 0;
-                        const hasDetectedContent = hasDetectedTours || hasDetectedDestinations;
-                        const isUser = msg.role === 'user';
-                        const isLastAssistantMessage = msg.role === 'assistant' && idx === messages.length - 1;
-                        const isStreaming = isLastAssistantMessage && isGenerating;
-
-                        return (
-                          <div key={msg.id}>
-                            <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-                              <div className={`max-w-[85%] ${isUser ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl rounded-be-sm px-4 py-3' : 'bg-gray-50 text-gray-800 rounded-2xl rounded-bs-sm px-4 py-3 border border-gray-200'}`}>
-                                {isUser ? (
-                                  <p className="text-sm leading-relaxed">{(msg as any).content}</p>
-                                ) : (
-                                  renderContent(msg.parts, msg.id, hasDetectedContent, isUser)
-                                )}
-                              </div>
-                            </div>
-                            
-                            {/* Show detected tours or destinations for this message (only when not streaming) */}
-                            {!isStreaming && (
-                              <>
-                                {hasDetectedTours && (
-                                  <div className="mt-3 mb-2">
-                                    <TourSlider tours={messageTours} onHitClick={handleCloseDropdown} />
-                                  </div>
-                                )}
-                                {hasDetectedDestinations && (
-                                  <div className="mt-3 mb-2">
-                                    <DestinationSlider destinations={messageDestinations} />
-                                  </div>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                    {isGenerating && (
-                      <div className="flex justify-start">
-                        <div className="bg-gray-50 rounded-2xl rounded-bs-sm px-4 py-3 border border-gray-200">
-                          <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : query ? (
+              <div className="overflow-y-auto custom-scrollbar" style={{ maxHeight: 'calc(65vh - 120px)' }}>
+                {query ? (
                   hasLocalSearchResults ? (
                     <div>
                       <TourSearchResults tours={searchResults.tours} onHitClick={handleCloseDropdown} />
@@ -2442,8 +1776,7 @@ const Top10Card = ({ tour, index, onAddToCartClick }: { tour: Tour, index: numbe
         <div className="flex items-center gap-2 mt-1 text-xs sm:text-sm text-slate-500">
           <Clock size={14} />
           <span>{tour.duration}</span>
-          <Star size={14} className="ms-2 text-yellow-500 fill-current" />
-          <span>{tour.rating}</span>
+          {Boolean(tour.rating) && <><Star size={14} className="ms-2 text-yellow-500 fill-current" /><span>{tour.rating}</span></>}
         </div>
         <div className="mt-2 text-sm flex items-center gap-2">
           {tour.originalPrice && tour.originalPrice > tour.discountPrice && <span className="text-slate-500 line-through text-xs sm:text-sm">{formatPrice(tour.originalPrice)}</span>}
@@ -2503,9 +1836,11 @@ const CombiDealCard = ({ tour, onAddToCartClick }: { tour: Tour, onAddToCartClic
           <span className="flex items-center gap-1">
             <Clock size={14} />{tour.duration}
           </span>
-          <span className="flex items-center gap-1">
-            <Star size={14} fill="currentColor" className="text-yellow-500" />{tour.rating}
-          </span>
+          {Boolean(tour.rating) && (
+            <span className="flex items-center gap-1">
+              <Star size={14} fill="currentColor" className="text-yellow-500" />{tour.rating}
+            </span>
+          )}
           {(tour.bookings || 0) > 0 && <span>{copy.bookings(tour.bookings || 0)}</span>}
         </div>
         <div className="flex items-end justify-end mt-3 sm:mt-4">

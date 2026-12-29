@@ -36,7 +36,7 @@ function ModernHero() {
       <div className="absolute inset-0">
         <Image
           src="/about.png"
-          alt="Contact us background"
+          alt=""
           fill
           className="object-cover opacity-10"
           priority

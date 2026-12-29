@@ -411,6 +411,7 @@ const ItineraryIcon = ({ iconType, className = "w-5 h-5" }: { iconType?: string,
 };
 
 const ItinerarySection = ({ itinerary, tourLocation, tourTitle, sectionRef }: { itinerary: ItineraryItem[], tourLocation?: string, tourTitle?: string, sectionRef: React.RefObject<HTMLDivElement | null> }) => {
+  const locale = useLocale();
   const t = useTranslations('tour');
   // Recomputed only when the itinerary changes, not on every scroll tick.
   const stops = useMemo(() => itineraryMapStops(itinerary), [itinerary]);
@@ -486,7 +487,7 @@ const ItinerarySection = ({ itinerary, tourLocation, tourTitle, sectionRef }: { 
                       </span>
                       {item.duration && (
                         <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">
-                          {item.duration}
+                          {formatDuration(item.duration, locale)}
                         </span>
                       )}
                     </div>
@@ -1219,9 +1220,17 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
   // every scroll tick, which tore down and re-created the WebGL map.
   const enhancement = useMemo(() => extractEnhancementData(tour), [tour]);
 
-  const tourImages = Array.from(
+  // A picture that cannot be loaded leaves the row instead of standing there as an empty box.
+  const allTourImages = Array.from(
     new Set([tour.image, ...(tour.images || [])].map(getSafeTourImage))
   );
+  const [lostImages, setLostImages] = useState<string[]>([]);
+  const loadedImages = allTourImages.filter((image) => !lostImages.includes(image));
+  const tourImages = loadedImages.length > 0 ? loadedImages : allTourImages.slice(0, 1);
+  const loseImage = (image: string) => {
+    setLostImages((lost) => (lost.includes(image) ? lost : [...lost, image]));
+    setSelectedImageIndex(0);
+  };
   const selectedImageSeo = imageMetadataFor(tourImages[selectedImageIndex], tour.imageMetadata, `${tour.title} image ${selectedImageIndex + 1}`);
 
   // A tab is only offered when its section will actually render.
@@ -1327,7 +1336,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                       const imageSeo = imageMetadataFor(image, tour.imageMetadata, `${tour.title} image ${index + 1}`);
                       return (
                       <button
-                        key={index}
+                        key={image}
                         onClick={() => setSelectedImageIndex(index)}
                         className={`relative w-20 h-16 rounded-lg overflow-hidden border-2 transition-all transform ${
                             selectedImageIndex === index
@@ -1338,6 +1347,7 @@ export default function TourPageClient({ tour, relatedTours, initialReviews = []
                       >
                         <SafeImage
                           src={image}
+                          onError={() => loseImage(image)}
                           fallbackSrc={TOUR_IMAGE_FALLBACK}
                           alt={imageSeo.alt}
                           title={imageSeo.title}

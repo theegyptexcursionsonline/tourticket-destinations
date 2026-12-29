@@ -16,6 +16,7 @@ interface ReviewListProps {
 }
 
 const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onReviewDeleted }) => {
+  const g = useTranslations('guest');
   const { user, token } = useAuth();
   const t = useTranslations();
   const [editingReview, setEditingReview] = useState<string | null>(null);
@@ -219,8 +220,8 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                               onClick={() => handleUpdate(review._id)}
                               disabled={isUpdating || editRating === 0 || !editComment.trim()}
                               className="inline-flex items-center justify-center p-2 rounded-full hover:bg-green-50 transition disabled:opacity-50"
-                              title="Save changes"
-                              aria-label="Save review"
+                              title={g('saveReview')}
+                              aria-label={g('saveReview')}
                             >
                               <Save className="h-4 w-4 text-green-600" />
                             </button>
@@ -229,8 +230,8 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                               onClick={cancelEdit}
                               disabled={isUpdating}
                               className="inline-flex items-center justify-center p-2 rounded-full hover:bg-gray-50 transition"
-                              title="Cancel editing"
-                              aria-label="Cancel edit"
+                              title={g('cancelEdit')}
+                              aria-label={g('cancelEdit')}
                             >
                               <X className="h-4 w-4 text-gray-600" />
                             </button>
@@ -240,8 +241,8 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                             <button
                               onClick={() => startEdit(review)}
                               className="inline-flex items-center justify-center p-2 rounded-full hover:bg-blue-50 transition"
-                              title="Edit review"
-                              aria-label="Edit review"
+                              title={g('editReview')}
+                              aria-label={g('editReview')}
                             >
                               <Edit2 className="h-4 w-4 text-blue-600" />
                             </button>
@@ -250,8 +251,8 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                               onClick={() => handleDelete(review._id)}
                               disabled={isDeleting === review._id}
                               className="inline-flex items-center justify-center p-2 rounded-full hover:bg-red-50 transition disabled:opacity-50"
-                              title="Delete review"
-                              aria-label="Delete review"
+                              title={g('deleteReview')}
+                              aria-label={g('deleteReview')}
                             >
                               <Trash2 className="h-4 w-4 text-red-600" />
                             </button>
@@ -272,10 +273,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                       rows={4}
                       placeholder={t('reviews.reviewPlaceholder')}
                       maxLength={1000}
-                      aria-label="Edit review comment"
+                      aria-label={g('editReviewText')}
                     />
                     <div className="mt-2 flex items-center justify-between">
-                      <p className="text-xs text-gray-500">{editComment.length}/1000 characters</p>
+                      <p className="text-xs text-gray-500">{g('charactersUsed', { used: editComment.length, limit: 1000 })}</p>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={cancelEdit}
@@ -299,7 +300,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviews, onReviewUpdated, onRev
                     {review.comment ? (
                       <p className="mt-3 text-gray-700 leading-relaxed text-sm">{review.comment}</p>
                     ) : (
-                      <p className="mt-3 text-gray-500 italic text-sm">⭐ Rated this experience</p>
+                      <p className="mt-3 text-gray-500 italic text-sm">{g('ratedOnly')}</p>
                     )}
                   </>
                 )}

@@ -13,6 +13,7 @@ interface StickyBookButtonProps {
 }
 
 const StickyBookButton: React.FC<StickyBookButtonProps> = ({ price, currency: _currency, onClick }) => {
+  const g = useTranslations('guest');
   const [isVisible, setIsVisible] = useState(false);
   const { formatPrice } = useSettings();
   const t = useTranslations();
@@ -87,7 +88,7 @@ const StickyBookButton: React.FC<StickyBookButtonProps> = ({ price, currency: _c
             className="shimmer-effect bg-red-600 text-white font-bold py-3 px-6 rounded-full hover:bg-red-700 transition-colors shadow-md"
           >
             <span className="shimmer-line"></span>
-            Book now
+            {g('bookNow')}
           </button>
         </div>
       </div>
