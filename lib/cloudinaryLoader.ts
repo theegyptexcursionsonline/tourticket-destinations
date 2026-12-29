@@ -30,6 +30,10 @@ const LIGHT_COPIES: Record<string, string> = {
   '/tenants/hurghada-speedboat/hero/hero-3.png': '/tenants/hurghada-speedboat/hero/hero-3.webp',
 };
 
+// Outside photos that no longer exist. Two trips and several places still name one, and showed
+// an empty box; they get our own picture until somebody gives them the right photo.
+const GONE = /images\.unsplash\.com\/photo-1565108941489-e2d8f69f15d8/;
+
 interface LoaderArgs {
   src: string;
   width: number;
@@ -37,6 +41,7 @@ interface LoaderArgs {
 }
 
 export default function cloudinaryLoader({src, width, quality}: LoaderArgs): string {
+  if (GONE.test(src)) return '/hero1.webp';
   // Cloudinary delivery URLs look like: .../image/upload/<transforms?>/<public_id>
   if (src.includes('res.cloudinary.com') && src.includes('/upload/')) {
     const [base, rest] = src.split('/upload/');

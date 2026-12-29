@@ -26,3 +26,8 @@ it('the small picture in the browser tab is small', () => {
 it('leaves other pictures as they are', () => {
   expect(loader({ src: '/hero2.jpg', width: 640 })).toBe('/hero2.jpg');
 });
+
+it('puts our own picture where an outside photo is gone', () => {
+  expect(loader({ src: 'https://images.unsplash.com/photo-1565108941489-e2d8f69f15d8?w=1200&q=80', width: 640 })).toBe('/hero1.webp');
+  expect(loader({ src: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800', width: 640 })).not.toBe('/hero1.webp');
+});
