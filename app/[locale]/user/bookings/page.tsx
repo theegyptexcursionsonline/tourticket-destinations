@@ -128,7 +128,7 @@ const BookingCard = ({ booking }: { booking: Booking }) => {
         {/* Tour Image */}
         <div className="relative w-full h-48 sm:w-64 sm:h-40 flex-shrink-0">
           <Image
-            src={booking.tour.image || '/bg.png'}
+            src={booking.tour.image || '/hero1.jpg'}
             alt={booking.tour.title}
             fill
             className="object-cover"

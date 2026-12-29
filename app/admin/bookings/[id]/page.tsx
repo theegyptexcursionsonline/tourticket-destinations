@@ -808,7 +808,7 @@ const BookingDetailPage = () => {
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
             <div className="aspect-video rounded-t-lg overflow-hidden bg-slate-100">
               <Image
-                src={booking.tour.image || booking.tour.images?.[0] || '/bg.png'}
+                src={booking.tour.image || booking.tour.images?.[0] || '/hero1.jpg'}
                 alt={booking.tour.title}
                 width={500}
                 height={300}

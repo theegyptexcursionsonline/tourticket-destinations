@@ -26,7 +26,7 @@ export default function TripKinds({ title, kinds, onOpen }: { title: string; kin
   const shown = kindsWithTrips(kinds);
   if (shown.length === 0) return null;
   return (
-    <div className="p-5 md:p-6">
+    <div className="p-5 text-start md:p-6">
       <p className="mb-3 text-sm font-bold text-gray-900">{title}</p>
       <div className="flex flex-wrap gap-2.5">
         {shown.map((kind) => (

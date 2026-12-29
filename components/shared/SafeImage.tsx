@@ -18,7 +18,8 @@ function normalizeSrc(src: ImageProps['src'], fallbackSrc: string): ImageProps['
 
 export default function SafeImage({
   src,
-  fallbackSrc = '/bg.png',
+  // Egypt, for a site that sells Egypt: the old stand-in was a canal in Venice.
+  fallbackSrc = '/hero1.jpg',
   onError,
   ...props
 }: SafeImageProps) {

@@ -24,5 +24,5 @@ it('the small picture in the browser tab is small', () => {
 });
 
 it('leaves other pictures as they are', () => {
-  expect(loader({ src: '/hero1.jpg', width: 640 })).toBe('/hero1.jpg');
+  expect(loader({ src: '/hero2.jpg', width: 640 })).toBe('/hero2.jpg');
 });

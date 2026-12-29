@@ -23,6 +23,7 @@
 const LIGHT_COPIES: Record<string, string> = {
   '/about.png': '/about.webp',
   '/bg.png': '/bg.webp',
+  '/hero1.jpg': '/hero1.webp',
   '/tenants/hurghada-speedboat/logo.png': '/tenants/hurghada-speedboat/logo.webp',
   '/tenants/hurghada-speedboat/hero/hero-1.png': '/tenants/hurghada-speedboat/hero/hero-1.webp',
   '/tenants/hurghada-speedboat/hero/hero-2.png': '/tenants/hurghada-speedboat/hero/hero-2.webp',

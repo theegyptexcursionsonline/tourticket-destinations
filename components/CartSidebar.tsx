@@ -136,7 +136,7 @@ const CartSidebar: FC = () => {
                                                 {/* Main Item Info */}
                                                 <div className="flex items-start gap-3 p-4">
                                                     <SafeImage
-                                                        src={item.image || '/bg.png'}
+                                                        src={item.image || '/hero1.jpg'}
                                                         alt={item.title}
                                                         width={80}
                                                         height={80}

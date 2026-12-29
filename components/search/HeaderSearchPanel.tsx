@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { InstantSearch, Index, useSearchBox, useHits, Configure } from 'react-instantsearch';
+import { formatDuration } from '@/lib/i18n/displayValues';
 import { useSettings } from '@/hooks/useSettings';
 import TripKinds, { type TripKind } from '@/components/search/TripKinds';
 import { useTenant } from '@/contexts/TenantContext';
@@ -161,7 +162,7 @@ function TourHits({
                 {hit.duration && (
                   <span className="flex items-center gap-1 md:gap-1.5 bg-gray-50/80 backdrop-blur-sm px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md md:rounded-lg">
                     <Clock className="w-2.5 md:w-3 h-2.5 md:h-3 text-gray-400" strokeWidth={2.5} />
-                    <span className="font-medium">{hit.duration}</span>
+                    <span className="font-medium">{formatDuration(hit.duration, locale)}</span>
                   </span>
                 )}
                 {Boolean(hit.price || hit.discountPrice) && (

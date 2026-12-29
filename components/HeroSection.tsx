@@ -601,7 +601,7 @@ const HeroSearchBar = ({ suggestion, kinds }: { suggestion: string; kinds?: Trip
                             {query ? t('search.searchResults') : t('search.searchTours')}
                           </span>
                           <span className="text-[10px] text-gray-600 font-medium drop-shadow-sm">
-                            {query ? getSiteName() : t('search.browseByInterest')}
+                            {getSiteName()}
                           </span>
                         </div>
                       </motion.div>
