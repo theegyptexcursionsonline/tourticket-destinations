@@ -10,7 +10,7 @@ import Tour from '@/lib/models/Tour';
 import { Loader2 } from 'lucide-react';
 import { buildStrictTenantQuery, getTenantFromRequest, getTenantPublicConfig } from '@/lib/tenant';
 import { filterVisibleTaxonomyEntries } from '@/lib/utils/taxonomy';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { localizeEntityFields } from '@/lib/i18n/contentLocalization';
 import {
   categoryTranslationFields,
@@ -140,11 +140,12 @@ async function getFilters(locale: string) {
 }
 
 // A fallback component to show while the client component is loading
-function Loading() {
+async function Loading() {
+    const t = await getTranslations('searchPage');
     return (
         <div className="flex items-center justify-center min-h-screen">
             <Loader2 className="h-12 w-12 animate-spin text-red-600" />
-            <p className="ms-4 text-slate-500">Loading tours...</p>
+            <p className="ms-4 text-slate-500">{t('loadingTours')}</p>
         </div>
     );
 }

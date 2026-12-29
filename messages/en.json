@@ -1576,6 +1576,9 @@
     "scanForApp": "Scan the code to get the app",
     "exploreMore": "Explore more",
     "exploreMoreText": "Hand-picked guides and collections related to this page",
+    "eTicket": "E-ticket",
+    "bookingState": "Status",
+    "guestName": "Name",
     "noTripsHere": "No trips of this kind right now",
     "tryTheseTrips": "These are on sale at the moment:"
   }

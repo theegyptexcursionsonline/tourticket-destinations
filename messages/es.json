@@ -1576,6 +1576,9 @@
     "scanForApp": "Escanea el código para descargar la app",
     "exploreMore": "Descubre más",
     "exploreMoreText": "Guías y colecciones relacionadas con esta página",
+    "eTicket": "Billete electrónico",
+    "bookingState": "Estado",
+    "guestName": "Nombre",
     "noTripsHere": "Ahora no hay excursiones de este tipo",
     "tryTheseTrips": "Estas sí se pueden reservar:"
   }

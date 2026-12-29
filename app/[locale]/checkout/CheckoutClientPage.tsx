@@ -903,7 +903,7 @@ const handleDownloadReceipt = async () => {
                       {t('checkoutPage.confirmed')}
                     </span>
                     <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-[10px] font-medium uppercase tracking-wider rounded-full">
-                      E-Ticket
+                      {t('guest.eTicket')}
                     </span>
                   </div>
                   <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight mb-1">
@@ -949,7 +949,7 @@ const handleDownloadReceipt = async () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Status</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">{t('guest.bookingState')}</p>
                   <p className="font-bold text-sm text-emerald-600 flex items-center gap-1">
                     <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
                     {t('checkoutPage.confirmed')}
@@ -995,7 +995,7 @@ const handleDownloadReceipt = async () => {
                         <User size={16} className="text-slate-600" />
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400">Name</p>
+                        <p className="text-xs text-slate-400">{t('guest.guestName')}</p>
                         <p className="font-semibold text-sm text-slate-900">{customer.firstName} {customer.lastName}</p>
                       </div>
                     </div>
@@ -1004,7 +1004,7 @@ const handleDownloadReceipt = async () => {
                         <Mail size={16} className="text-slate-600" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs text-slate-400">Email</p>
+                        <p className="text-xs text-slate-400">{t('booking.email')}</p>
                         <p className="font-semibold text-sm text-slate-900 truncate">{customer.email}</p>
                       </div>
                     </div>

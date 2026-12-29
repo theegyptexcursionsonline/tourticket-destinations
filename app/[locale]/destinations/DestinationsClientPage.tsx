@@ -120,7 +120,8 @@ export default function DestinationsClientPage({ destinations }: DestinationsCli
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder={"Search destinations..."}
+                    placeholder={t('ui.searchDestinations')}
+                    aria-label={t('ui.searchDestinations')}
                     className="w-full ps-14 md:ps-16 pe-24 md:pe-28 py-4 text-sm md:text-base text-gray-900 placeholder:text-gray-400/70 placeholder:font-normal font-medium bg-transparent outline-none rounded-full relative z-10"
                   />
 
@@ -138,7 +139,7 @@ export default function DestinationsClientPage({ destinations }: DestinationsCli
                       type="button"
                       onClick={() => setQuery('')}
                       className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
-                      aria-label="Clear search"
+                      aria-label={t('search.clearSearch')}
                     >
                       <X className="w-4 h-4 text-gray-400" />
                     </button>
@@ -189,7 +190,7 @@ export default function DestinationsClientPage({ destinations }: DestinationsCli
           {query ? (
             <>
               <p className="text-slate-500 mb-4">
-                No destinations found matching "{query}"
+                {t('guest.nothingFor', { query })}
               </p>
               <button
                 onClick={() => setQuery('')}

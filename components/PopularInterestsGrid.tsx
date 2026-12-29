@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { motion } from 'framer-motion';
 import SafeImage from '@/components/shared/SafeImage';
@@ -152,6 +153,8 @@ const getIconForInterest = (name: string, _slug: string) => {
 };
 
 const InterestCard = ({ interest }: { interest: Interest }) => {
+  const g = useTranslations('guest');
+  const ui = useTranslations('ui');
   const linkUrl =
     interest.type === 'attraction' ? `/attraction/${interest.slug}` : `/interests/${interest.slug}`;
   const fallbackImageUrl = getInterestImage(interest.name);
@@ -201,7 +204,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
                   : 'bg-blue-100 text-blue-700'
               }`}
             >
-              {interest.type === 'attraction' ? 'Attraction' : 'Category'}
+              {ui(interest.type === 'attraction' ? 'attraction' : 'category')}
             </span>
           </div>
 
@@ -209,7 +212,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
             {interest.name}
           </h3>
           <p className="text-sm text-slate-700 font-medium">
-            {interest.products} {interest.products === 1 ? 'tour' : 'tours'}
+            {g('tripCount', { count: interest.products })}
           </p>
         </div>
       </div>
@@ -218,7 +221,7 @@ const InterestCard = ({ interest }: { interest: Interest }) => {
       {interest.featured && (
         <div className="absolute top-4 end-4 z-20 bg-gradient-to-r from-red-500 to-orange-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
           <Star className="w-3 h-3 fill-current" />
-          Featured
+          {g('featured')}
         </div>
       )}
     </Link>
@@ -233,6 +236,8 @@ const PopularInterestsGrid: React.FC<PopularInterestsGridProps> = ({
   subtitle = 'Discover the most popular experiences chosen by travelers',
   columns = 4,
 }) => {
+  const g = useTranslations('guest');
+  const ui = useTranslations('ui');
   const [interests, setInterests] = useState<Interest[]>([]);
   const [loading, setLoading] = useState(!initialInterests);
 
@@ -340,7 +345,7 @@ const PopularInterestsGrid: React.FC<PopularInterestsGridProps> = ({
         >
           <div className="inline-flex items-center gap-2 bg-gradient-to-r from-red-100 to-orange-100 text-red-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
             <Sparkles className="w-4 h-4" />
-            {showFeaturedOnly ? 'Featured Experiences' : 'Popular Categories'}
+            {g(showFeaturedOnly ? 'featured' : 'popular')}
           </div>
           <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
             {title}
@@ -374,7 +379,7 @@ const PopularInterestsGrid: React.FC<PopularInterestsGridProps> = ({
             href="/interests"
             className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 text-white font-bold rounded-xl hover:from-red-700 hover:to-red-800 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
           >
-            Explore All Categories
+            {ui('viewAllInterests')}
             <ArrowRight className="w-5 h-5" />
           </Link>
         </motion.div>

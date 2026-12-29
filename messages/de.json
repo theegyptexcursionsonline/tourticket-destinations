@@ -1576,6 +1576,9 @@
     "scanForApp": "Code scannen, um die App zu laden",
     "exploreMore": "Mehr entdecken",
     "exploreMoreText": "Ausgewählte Reiseführer und Sammlungen zu dieser Seite",
+    "eTicket": "E-Ticket",
+    "bookingState": "Status",
+    "guestName": "Name",
     "noTripsHere": "Derzeit keine Touren dieser Art",
     "tryTheseTrips": "Diese Touren sind gerade buchbar:"
   }

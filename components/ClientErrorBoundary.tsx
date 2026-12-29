@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -21,6 +22,19 @@ interface State {
  *     <SomeClientComponent />
  *   </ClientErrorBoundary>
  */
+/** The error itself goes to our log; a guest gets words in their own language and a way on. */
+function PartNotLoaded({ onAgain }: { onAgain: () => void }) {
+  const g = useTranslations('guest');
+  return (
+    <div role="alert" className="p-6 bg-red-50 border border-red-200 rounded-lg m-4">
+      <p className="text-red-800 mb-4">{g('pageFailedText')}</p>
+      <button type="button" onClick={onAgain} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+        {g('tryAgain')}
+      </button>
+    </div>
+  );
+}
+
 export default class ClientErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -65,20 +79,7 @@ export default class ClientErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="p-6 bg-red-50 border border-red-200 rounded-lg m-4">
-          <h2 className="text-lg font-semibold text-red-800 mb-2">
-            Something went wrong
-          </h2>
-          <p className="text-sm text-red-600 mb-4">
-            {this.state.error?.message || 'An unexpected error occurred'}
-          </p>
-          <button
-            onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
-          >
-            Try Again
-          </button>
-        </div>
+        <PartNotLoaded onAgain={() => this.setState({ hasError: false, error: null })} />
       );
     }
 
