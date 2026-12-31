@@ -20,6 +20,7 @@ import {
   isAdminPagePath,
   isAdminSignInPath,
 } from './lib/routing/adminSessionGate';
+import { preferredHostRedirect } from './lib/routing/preferredHost';
 
 // ============================================================================
 // NEXT-INTL LOCALE MIDDLEWARE
@@ -599,9 +600,25 @@ function createTenantResponse(
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const requestHost = getRequestHost(request);
+
+  // One public address per site: a public read (GET/HEAD) of the retired www
+  // twin of a listed site moves to its published address before anything else
+  // runs, so no page, sitemap or robots file is written under two names.
+  // Writes, APIs, staff, sign-in, account, basket, checkout, payment and
+  // booking paths keep their existing routing (lib/routing/preferredHost.ts).
+  const hostMove = preferredHostRedirect(
+    requestHost.hostname,
+    pathname,
+    request.nextUrl.search,
+    request.method,
+  );
+  if (hostMove) {
+    return NextResponse.redirect(hostMove.url, hostMove.status);
+  }
+
   const visitor = await edgeVisitor(request);
   const hostname = request.headers.get('host') || 'localhost:3000';
-  const requestHost = getRequestHost(request);
   const isDashboardSubdomain = isAdminDashboardHostname(requestHost.hostname);
 
   // Netlify executes this proxy before Next.js config rewrites. Preserve old
